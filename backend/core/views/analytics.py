@@ -473,6 +473,7 @@ def planning_policy_payload():
     latest = AnalyticsPlanningPolicy.objects.select_related("reviewer").order_by("-pk").first()
     return {
         "values": stock_policy(), "revision": latest.pk if latest else 0,
+        "allow_internal_validation_forecasts": bool(latest and latest.allow_internal_validation_forecasts),
         "reviewer": latest.reviewer.get_username() if latest and latest.reviewer else None,
         "reviewed_at": latest.created_at if latest else None, "reason": latest.reason if latest else "",
     }
@@ -494,7 +495,8 @@ def planning_policy(request):
         if revision != (latest.pk if latest else 0):
             raise serializers.ValidationError({"revision": "Planning settings changed. Reload the settings before saving."})
         AnalyticsPlanningPolicy.objects.create(values={key: value for key, value in values.items() if key != "reason"},
-                                               reviewer=request.user, reason=values["reason"])
+                                               reviewer=request.user, reason=values["reason"],
+                                               allow_internal_validation_forecasts=bool(latest and latest.allow_internal_validation_forecasts))
     return Response(planning_policy_payload())
 
 

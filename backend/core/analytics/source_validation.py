@@ -1,9 +1,13 @@
 from django.conf import settings
-from core.models.analytics import AnalyticsImportBatch, AnalyticsVerificationScope, DiseaseSourceApproval
+from core.models.analytics import AnalyticsImportBatch, AnalyticsPlanningPolicy, AnalyticsVerificationScope, DiseaseSourceApproval
 
 
 def internal_validation_enabled():
-    return bool(settings.DEBUG and settings.ANALYTICS_INTERNAL_VALIDATION_ENABLED)
+    if settings.DEBUG and settings.ANALYTICS_INTERNAL_VALIDATION_ENABLED:
+        return True
+    return bool(AnalyticsPlanningPolicy.objects.order_by("-pk").values_list(
+        "allow_internal_validation_forecasts", flat=True,
+    ).first())
 
 
 def usage_batches():

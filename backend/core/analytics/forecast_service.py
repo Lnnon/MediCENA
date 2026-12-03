@@ -103,6 +103,7 @@ def build_disease_series(filters):
         approvals[(approval.disease_id, approval.barangay, approval.fingerprint)] = approval
         approvals_by_series[(approval.disease_id, approval.barangay)].append(approval)
     diseases = []
+    allow_internal = internal_validation_enabled()
     for (disease_id, name, barangay), observations in sorted(grouped.items()):
         series = monthly_forecast(observations, start, end, horizon)
         # Tie approval to the observed monthly series, independent of leading missing months and forecast horizon.
@@ -117,7 +118,7 @@ def build_disease_series(filters):
                     break
         internal = bool(approval and approval.verification_scope == AnalyticsVerificationScope.INTERNAL)
         source_verified = bool(approval and not internal)
-        eligible = source_verified or (internal and internal_validation_enabled())
+        eligible = source_verified or (internal and allow_internal)
         if series["status"] == "ready" and not eligible:
             series.update(status="unverified_source", reason="CHO source verification is required before forecasting this disease series.",
                           forecasts=[], trend=None)

@@ -277,5 +277,6 @@ SURVEILLANCE_MIN_CASE_INCREASE = max(1, int(os.environ.get("SURVEILLANCE_MIN_CAS
 SURVEILLANCE_MIN_PERCENT_INCREASE = max(1, int(os.environ.get("SURVEILLANCE_MIN_PERCENT_INCREASE", 50)))
 DEMO_TEST_NOTIFICATIONS_ENABLED = os.environ.get("DEMO_TEST_NOTIFICATIONS_ENABLED", "true" if DEBUG else "false").lower() in {"1", "true", "yes"}
 # Explicit internal approvals can enable projections in the private development system.
-# They never count as official CHO verification and cannot enable production forecasts.
+# Hosted internal forecasts require a separate explicit planning-policy opt-in.
+# Neither mode counts generated records as official CHO reports.
 ANALYTICS_INTERNAL_VALIDATION_ENABLED = DEBUG and config("ANALYTICS_INTERNAL_VALIDATION_ENABLED", default=True, cast=bool)

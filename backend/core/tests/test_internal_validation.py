@@ -9,7 +9,7 @@ from core.analytics.forecast_math import shift_month
 from core.analytics.forecast_service import build_disease_series, build_forecast_analysis, forecast_filters
 from core.analytics.source_validation import first_complete_history_month, usage_batches
 from core.models.accounts import User
-from core.models.analytics import AnalyticsImportBatch, AnalyticsVerificationScope, DiseaseSourceApproval, DiseaseSurveillanceSignal
+from core.models.analytics import AnalyticsImportBatch, AnalyticsPlanningPolicy, AnalyticsVerificationScope, DiseaseSourceApproval, DiseaseSurveillanceSignal
 
 
 class InternalValidationTests(TestCase):
@@ -58,6 +58,46 @@ class InternalValidationTests(TestCase):
         self.assertEqual(self.series()["status"], "unverified_source")
         self.assertEqual(self.series()["forecasts"], [])
 
+    @override_settings(DEBUG=False)
+    def test_explicit_hosted_opt_in_enables_internal_forecasts_and_usage_without_official_verification(self):
+        self.approve_internal()
+        AnalyticsPlanningPolicy.objects.create(values={}, reason="Enable internal projections",
+                                              allow_internal_validation_forecasts=True)
+        item = self.series()
+        self.assertEqual(item["status"], "ready")
+        self.assertEqual(len(item["forecasts"]), 3)
+        self.assertTrue(item["forecast_source_eligible"])
+        self.assertFalse(item["source_verified"])
+        self.assertEqual(item["verification_scope"], AnalyticsVerificationScope.INTERNAL)
+        batch = AnalyticsImportBatch.objects.create(name="Internal usage", verification_scope=AnalyticsVerificationScope.INTERNAL,
+            is_test=False, status="applied", records=[], source_reference="Internal", uploaded_by=self.cho)
+        self.assertTrue(usage_batches().filter(pk=batch.pk).exists())
+        self.rows[-1]["cases"] += 1
+        self.assertEqual(self.series()["forecasts"], [])
+        AnalyticsPlanningPolicy.objects.create(values={}, reason="Disable internal projections")
+        self.assertFalse(usage_batches().filter(pk=batch.pk).exists())
+
+    @override_settings(DEBUG=False)
+    def test_internal_opt_in_does_not_accept_unreviewed_records(self):
+        AnalyticsPlanningPolicy.objects.create(values={}, reason="Enable internal projections",
+                                              allow_internal_validation_forecasts=True)
+        self.assertEqual(self.series()["status"], "unverified_source")
+        self.assertEqual(self.series()["forecasts"], [])
+
+    def test_stock_policy_edits_preserve_the_explicit_internal_forecast_opt_in(self):
+        original = AnalyticsPlanningPolicy.objects.create(values={}, reason="Enable internal projections",
+                                                         allow_internal_validation_forecasts=True)
+        client = APIClient()
+        client.force_authenticate(self.cho)
+        endpoint = "/api/analytics/planning-policy/"
+        before = client.get(endpoint)
+        self.assertTrue(before.data["allow_internal_validation_forecasts"])
+        response = client.patch(endpoint, {**before.data["values"], "revision": original.pk,
+                                          "reason": "Updated supplier lead time", "lead_time_days": 12}, format="json")
+        self.assertEqual(response.status_code, 200, response.data)
+        self.assertTrue(response.data["allow_internal_validation_forecasts"])
+        self.assertEqual(response.data["values"]["lead_time_days"], 12)
+
     def test_five_year_history_is_supported_but_six_years_is_rejected(self):
         with patch("django.utils.timezone.localdate", return_value=date(2026, 12, 2)):
             params = {"start_date": "2021-12-02", "end_date": "2026-12-02"}
@@ -75,6 +115,8 @@ class InternalValidationTests(TestCase):
             self.assertEqual(usage_batches().count(), 1)
 
     def test_generated_increase_cannot_send_an_official_advisory(self):
+        AnalyticsPlanningPolicy.objects.create(values={}, reason="Enable internal projections",
+                                              allow_internal_validation_forecasts=True)
         signal = DiseaseSurveillanceSignal.objects.create(disease_id=1, disease_name="Dengue", barangay="North",
             period=date(2026, 11, 1), status="verified", evidence={"internal_validation": True})
         client = APIClient()

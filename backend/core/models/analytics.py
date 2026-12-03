@@ -128,6 +128,7 @@ class DiseaseMedicineAssociation(models.Model):
 
 class AnalyticsPlanningPolicy(models.Model):
     values = models.JSONField()
+    allow_internal_validation_forecasts = models.BooleanField(default=False)
     reviewer = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL)
     reason = models.CharField(max_length=500)
     created_at = models.DateTimeField(auto_now_add=True)
