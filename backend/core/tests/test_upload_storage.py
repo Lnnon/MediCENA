@@ -51,6 +51,14 @@ class PersistentUploadTests(TestCase):
             expired = self.storage.url(name)
         self.assertEqual(self.client.get(expired).status_code, 403)
 
+    def test_supported_webp_prescriptions_can_be_previewed(self):
+        name = self.storage.save('patient_prescriptions/sample.webp', ContentFile(b'webp image'))
+        result = self.client.get(self.storage.url(name))
+        self.assertEqual(result.status_code, 200)
+        self.assertEqual(result['Content-Type'], 'image/webp')
+        self.assertTrue(result['Content-Disposition'].startswith('inline;'))
+        result.close()
+
     def test_receipt_proofs_stay_behind_the_authenticated_receipt_endpoint(self):
         storage = SupplyReceiptStorage()
         name = storage.save('supply_receipts/1/sample.pdf', ContentFile(b'private receipt'))

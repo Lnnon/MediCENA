@@ -29,7 +29,7 @@ def stored_upload(request):
         upload = StoredUpload.objects.get(pk=payload["key"])
     except StoredUpload.DoesNotExist as exc:
         raise Http404() from exc
-    preview_types = {"image/jpeg", "image/png", "application/pdf"}
+    preview_types = {"image/jpeg", "image/png", "image/webp", "application/pdf"}
     content_type = upload.content_type if upload.content_type in preview_types else "application/octet-stream"
     filename = PurePosixPath(upload.name).name
     response = FileResponse(ContentFile(bytes(upload.data), name=filename), content_type=content_type,
