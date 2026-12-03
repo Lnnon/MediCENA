@@ -146,6 +146,25 @@ class MedicineRequest(models.Model):
 
 @deconstructible
 class SupplyReceiptStorage(FileSystemStorage):
+    def _database(self):
+        from core.services.upload_storage import DatabaseUploadStorage
+        return DatabaseUploadStorage(prefix="private_media")
+
+    def _open(self, name, mode="rb"):
+        return self._database().open(name, mode) if settings.DATABASE_UPLOADS_ENABLED else super()._open(name, mode)
+
+    def _save(self, name, content):
+        return self._database()._save(name, content) if settings.DATABASE_UPLOADS_ENABLED else super()._save(name, content)
+
+    def exists(self, name):
+        return self._database().exists(name) if settings.DATABASE_UPLOADS_ENABLED else super().exists(name)
+
+    def size(self, name):
+        return self._database().size(name) if settings.DATABASE_UPLOADS_ENABLED else super().size(name)
+
+    def delete(self, name):
+        return self._database().delete(name) if settings.DATABASE_UPLOADS_ENABLED else super().delete(name)
+
     @cached_property
     def base_location(self):
         return str(settings.PRIVATE_MEDIA_ROOT)

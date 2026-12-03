@@ -41,6 +41,7 @@ from core.views.password_reset import (
 from core.views.verification import verify_login_code, resend_login_code
 from core.views.registration import StaffRegistrationViewSet, own_face_photo, register_staff
 from core.views.patient_account import patient_account
+from core.views.uploads import stored_upload
 
 
 router = DefaultRouter()
@@ -61,6 +62,7 @@ router.register("patient-medicine-requests", PatientMedicineRequestViewSet)
 router.register("notifications", SystemNotificationViewSet, basename="notifications")
 
 urlpatterns = [
+    path("uploads/file/", stored_upload, name="stored-upload"),
     path("users/doctor-statistics/", doctor_statistics, name="doctor_statistics"),
     path("notifications/preferences/", notification_preferences, name="notification_preferences"),
     path("notifications/delivery-logs/", notification_delivery_logs, name="notification_delivery_logs"),

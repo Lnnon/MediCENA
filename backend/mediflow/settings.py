@@ -176,6 +176,12 @@ STATIC_ROOT = BASE_DIR / "staticfiles"
 MEDIA_URL = "media/"
 MEDIA_ROOT = BASE_DIR / "media"
 PRIVATE_MEDIA_ROOT = Path(os.environ.get("PRIVATE_MEDIA_ROOT", BASE_DIR / "private_media"))
+DATABASE_UPLOADS_ENABLED = config("DATABASE_UPLOADS_ENABLED", default=not DEBUG, cast=bool)
+if DATABASE_UPLOADS_ENABLED:
+    STORAGES = {
+        "default": {"BACKEND": "core.services.upload_storage.DatabaseUploadStorage"},
+        "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"},
+    }
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 CORS_ALLOW_CREDENTIALS = True

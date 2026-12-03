@@ -10,6 +10,7 @@ from core.models.accounts import (
 )
 from core.models.facilities import Facility
 from core.models.patients import PatientProfile
+from core.models.uploads import StoredUpload
 from core.models.referrals import Referral, Consultation, ReferralVitalSign, Prescription
 from core.models.medicines import (
     MedicineCatalogEntry,
@@ -52,6 +53,7 @@ __all__ = [
     "StaffRegistration",
     "Facility",
     "PatientProfile",
+    "StoredUpload",
     "Referral",
     "Consultation",
     "ReferralVitalSign",
