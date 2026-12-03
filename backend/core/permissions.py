@@ -1,6 +1,6 @@
 from rest_framework.permissions import BasePermission, SAFE_METHODS
 
-from .models import User
+from core.models.accounts import User
 
 
 STAFF = {User.Role.CHO, User.Role.OPD, User.Role.PHARMACIST, User.Role.BHC, User.Role.DOCTOR}

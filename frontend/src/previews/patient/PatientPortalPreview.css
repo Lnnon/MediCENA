@@ -1,0 +1,117 @@
+/* Preview only: retain the patient components and their existing layout. */
+.patient-polish-preview { --preview-toolbar: 42px; font-family: Arial, Helvetica, sans-serif; color: #2e465e; background: #f4f7fb; }
+.patient-preview-toolbar { position: sticky; top: 0; z-index: 5000; height: var(--preview-toolbar); padding: 0 22px; display: flex; align-items: center; justify-content: space-between; gap: 18px; background: #153b64; color: #d2e3f4; font-size: 12px; }
+.patient-preview-toolbar > span, .patient-preview-toolbar > div { display: flex; align-items: center; gap: 12px; }
+.patient-preview-toolbar strong { color: white; font-size: 12px; }
+.patient-preview-toolbar b { padding-left: 12px; border-left: 1px solid #587692; font-size: 9px; letter-spacing: .13em; font-weight: 500; }
+.patient-preview-toolbar small { font-size: 11px; }
+.patient-preview-toolbar select { appearance: none; padding: 6px 30px 6px 12px; border: 1px solid #c7d9ec; background: white url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%236b85a0' stroke-width='1.5'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E") no-repeat right 8px center; border-radius: 6px; color: #345b80; font-size: 12px; }
+.patient-polish-preview .patient-workspace { background: #f4f7fb; }
+.patient-polish-preview .patient-header { top: var(--preview-toolbar) !important; box-shadow: 0 2px 7px #173a5e04; border-color: #e3ebf3; }
+.patient-polish-preview .patient-workspace .patient-navbar { top: calc(68px + var(--preview-toolbar)); }
+@media (min-width: 1025px) { .patient-polish-preview .patient-workspace .patient-navbar { background: var(--sidebar-background); } }
+.patient-polish-preview .patient-workspace .patient-main { min-height: calc(100dvh - 68px - var(--preview-toolbar)); background: #f4f7fb; padding: 28px; color: #344d65; }
+.patient-polish-preview .patient-workspace .patient-page-heading { gap: 20px; margin-bottom: 25px; }
+.patient-polish-preview .patient-workspace .patient-page-heading > div > span, .patient-polish-preview .cho-page-heading > div > span { color: #5780a5; font-size: 11px; font-weight: 650; letter-spacing: .1em; text-transform: uppercase; }
+.patient-polish-preview .patient-workspace .patient-page-heading h1, .patient-polish-preview .cho-page-heading h1, .patient-polish-preview .notifications-header h1 { font-size: 27px; color: #203e5a; font-weight: 700; letter-spacing: -.5px; margin: 7px 0 9px; }
+.patient-polish-preview .patient-workspace .patient-page-heading p, .patient-polish-preview .cho-page-heading p, .patient-polish-preview .notifications-header p { font-size: 14px; line-height: 1.6; color: #74879a; }
+.patient-polish-preview .patient-workspace .patient-date-card { padding: 12px 15px; border: 1px solid #e0e9f3; border-radius: 8px; background: white; color: #6985a2; font-size: 12px; box-shadow: none; }
+.patient-polish-preview .patient-workspace :is(.patient-stat-card,.patient-panel,.patient-referral-card,.patient-settings-panel,.patient-referral-filter,.profile-card) { border: 1px solid #e0e8f1; border-radius: 11px; background: white; box-shadow: 0 3px 12px #1b467005; }
+.patient-polish-preview .patient-workspace :is(.patient-panel,.patient-settings-panel,.patient-referral-filter,.profile-card) { padding: 23px; }
+.patient-polish-preview .patient-workspace :is(.patient-panel-heading,.patient-settings-heading,.profile-detail-card > header) { margin-bottom: 20px; padding-bottom: 18px; border-bottom: 1px solid #e7edf5; }
+.patient-polish-preview .patient-workspace :is(.patient-panel-heading,.patient-settings-heading,.profile-detail-card > header) h2 { color: #2d4b67; font-size: 17px; font-weight: 650; margin-top: 5px; }
+.patient-polish-preview .patient-workspace :is(.patient-panel-heading,.profile-detail-card > header) span { color: #8a9bad; font-size: 10px; letter-spacing: .08em; text-transform: uppercase; }
+.patient-polish-preview .patient-workspace .patient-panel-heading > svg { color: #7ca0c4; }
+.patient-polish-preview .patient-workspace .patient-stat-card { padding: 23px; gap: 14px; }
+.patient-polish-preview .patient-workspace .patient-stat-icon { background: #edf5ff; color: #3c86c6; border-radius: 10px; }
+.patient-polish-preview .patient-workspace .patient-stat-card > span { color: #70859b; font-size: 13px; }
+.patient-polish-preview .patient-workspace .patient-stat-card > strong { color: #244e73; font-size: 30px; font-weight: 700; }
+.patient-polish-preview .patient-workspace .patient-table { border: 1px solid #e5ebf3; border-radius: 8px; }
+.patient-polish-preview .patient-workspace .patient-table-row { padding: 18px 16px; border-bottom-color: #e9eff5; background: white; gap: 15px; }
+.patient-polish-preview .patient-workspace .patient-table-row strong { color: #3c5770; font-size: 13px; font-weight: 650; line-height: 1.6; }
+.patient-polish-preview .patient-workspace .patient-table-row div > span { color: #8194a7; font-size: 12px; line-height: 1.7; margin-top: 4px; }
+.patient-polish-preview .patient-workspace .patient-table-row time { color: #9aa9b9; font-size: 11px; margin-top: 6px; }
+.patient-polish-preview .patient-workspace .patient-info { background: #f5f9fe; border-color: #e3edf8; border-radius: 8px; padding: 20px; gap: 12px; }
+.patient-polish-preview .patient-workspace .patient-info > strong { color: #2c567e; font-size: 20px; }
+.patient-polish-preview .patient-workspace .patient-info > span { color: #8a9eb2; font-size: 12px; }
+.patient-polish-preview .patient-workspace .patient-info p { font-size: 13px; color: #728ba4; line-height: 1.8; margin: 0; }
+.patient-polish-preview .patient-workspace .patient-content-grid > .patient-panel:nth-child(2) { background: white; }
+.patient-polish-preview .patient-workspace .status { font-size: 10px; line-height: 1.4; padding: 5px 8px; border-radius: 5px; white-space: nowrap; font-weight: 600; }
+.patient-polish-preview .patient-workspace .patient-referral-card { padding: 0; overflow: hidden; }
+.patient-polish-preview .patient-workspace .patient-referral-card > header { margin: 0; padding: 25px; background: #f7faff; border-bottom: 1px solid #e2ecf6; }
+.patient-polish-preview .patient-workspace .patient-referral-card > header h2 { font-size: 23px; margin: 7px 0 9px; color: #2d506f; }
+.patient-polish-preview .patient-workspace .patient-referral-card > header p { color: #7d94aa; font-size: 13px; line-height: 1.7; }
+.patient-polish-preview .patient-workspace .patient-referral-card > header > div > span { color: #7297bc; font-size: 11px; text-transform: uppercase; letter-spacing: .07em; }
+.patient-polish-preview .patient-workspace .patient-referral-details { padding: 25px; margin: 0; gap: 17px; }
+.patient-polish-preview .patient-workspace .patient-referral-details > div { padding: 17px; border-color: #e5edf6; background: white; border-radius: 8px; gap: 9px; }
+.patient-polish-preview .patient-workspace .patient-referral-details span { font-size: 12px; color: #8a9eb4; }
+.patient-polish-preview .patient-workspace .patient-referral-details strong { font-size: 13px; line-height: 1.7; color: #496681; }
+.patient-polish-preview .patient-workspace .patient-referral-details svg { color: #649acb; }
+.patient-polish-preview .patient-workspace .patient-referral-note { margin: 5px 25px 25px; padding: 16px 18px; background: #f1f7ff; border: 1px solid #dfecfb; border-radius: 8px; color: #6083a7; font-size: 13px; line-height: 1.8; }
+.patient-polish-preview .patient-workspace .patient-referral-steps { padding: 26px 23px; margin: 0 25px 10px; }
+.patient-polish-preview .patient-workspace .patient-referral-filter h2 { font-size: 17px; color: #345775; margin-bottom: 22px; }
+.patient-polish-preview .patient-workspace :is(.patient-referral-filter,.patient-settings-form,.patient-request-form,.profile-edit-form) label > span { color: #526e89; font-size: 13px; font-weight: 550; }
+.patient-polish-preview .patient-workspace :is(.patient-referral-filter,.patient-settings-form,.patient-request-form,.profile-edit-form) :is(input:not([type='checkbox']):not([type='radio']),select,textarea) { min-height: 43px; padding: 10px 12px; border: 1px solid #dbe6f1; background-color: white; border-radius: 7px; color: #405e7d; font: inherit; font-size: 14px; box-shadow: none; }
+.patient-polish-preview .patient-workspace :is(.patient-referral-filter,.patient-settings-form,.patient-request-form,.profile-edit-form) :is(input,textarea)::placeholder { color: #a3b2c1; }
+.patient-polish-preview .patient-workspace .patient-referral-filter label > div { border: 1px solid #dbe6f1; background: white; border-radius: 7px; }
+.patient-polish-preview .patient-workspace .patient-referral-filter label > div input { border: 0; outline-offset: 1px; background: transparent; }
+.patient-polish-preview .patient-workspace :is(.patient-request-form,.patient-settings-form) button, .patient-polish-preview .profile-edit-form button[type='submit'] { min-height: 41px; padding: 11px 17px; border-radius: 7px; background: #176baf; border-color: #176baf; font-size: 13px; font-weight: 600; }
+.patient-polish-preview .patient-workspace :is(.patient-prescription-link,.patient-referral-row-actions button,.patient-referral-filter button,.reports-actions button,.medicine-form-actions button) { min-height: 36px; border-radius: 7px; padding: 9px 13px; color: #3473a8; background: #f1f7fd; border-color: #d3e3f2; font-size: 12px; }
+.patient-polish-preview .patient-workspace .patient-request-form { gap: 22px; }
+.patient-polish-preview .patient-workspace .patient-medicine-cart { border-color: #e1eaf4; background: #fbfdff; border-radius: 8px; padding: 17px; }
+.patient-polish-preview .patient-workspace .patient-medicine-cart header { margin-bottom: 18px; }
+.patient-polish-preview .patient-workspace .patient-medicine-cart header h3 { font-size: 14px; }
+.patient-polish-preview .patient-workspace .patient-cart-add-fields { grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 15px; }
+.patient-polish-preview .patient-workspace .patient-cart-help, .patient-polish-preview .patient-workspace .patient-cart-empty { color: #8da0b5; font-size: 12px; line-height: 1.8; }
+.patient-polish-preview .patient-workspace .patient-request-card { border-color: #e2eaf4; border-radius: 9px; padding: 20px; }
+.patient-polish-preview .patient-workspace .patient-request-card strong { color: #355773; font-size: 14px; line-height: 1.7; }
+.patient-polish-preview .patient-workspace .patient-request-card p { color: #8096ad; font-size: 12px; line-height: 1.8; }
+.patient-polish-preview .patient-workspace .patient-settings-heading { gap: 14px; align-items: flex-start; }
+.patient-polish-preview .patient-workspace .patient-settings-heading h2 { margin-top: 3px; }
+.patient-polish-preview .patient-workspace .patient-settings-heading p { font-size: 13px; line-height: 1.8; color: #8396a9; margin-top: 6px; }
+.patient-polish-preview .patient-workspace .patient-settings-icon { border-radius: 11px; background: #eef5fe; color: #4c8abd; }
+.patient-polish-preview .patient-workspace .patient-status-card { padding: 20px; background: #f7faff; border-color: #e0eaf6; border-radius: 8px; }
+.patient-polish-preview .patient-workspace .profile-identity-card { background: #f7faff; }
+.patient-polish-preview .patient-workspace .profile-detail-grid > div { padding: 19px; background: #f9fbfe; border-color: #e3ebf5; border-radius: 8px; }
+.patient-polish-preview .patient-workspace .profile-detail-grid span { color: #8095ab; font-size: 12px; }
+.patient-polish-preview .patient-workspace .profile-detail-grid strong { color: #405f7e; font-size: 14px; line-height: 1.7; }
+.patient-polish-preview .patient-workspace .profile-edit-form { gap: 21px; }
+.patient-polish-preview .patient-workspace .notifications-summary > div, .patient-polish-preview .patient-workspace .notification-card { border: 1px solid #e0e8f1; border-radius: 10px; box-shadow: 0 3px 12px #1b467005; background: white; }
+.patient-polish-preview .patient-workspace .notification-card { padding: 22px; gap: 18px; }
+.patient-polish-preview .patient-workspace .notification-card h2 { color: #365775; font-size: 15px; line-height: 1.6; }
+.patient-polish-preview .patient-workspace .notification-card p { color: #7a90a6; font-size: 13px; line-height: 1.8; }
+.patient-polish-preview .patient-workspace .notification-card-date { color: #92a6ba; }
+.patient-polish-preview .patient-workspace .notification-button { min-height: 37px; border-radius: 7px; font-size: 12px; }
+.patient-polish-preview :is(button,a,input,select,textarea):focus-visible { outline: 2px solid #6fa8d8; outline-offset: 3px; }
+.patient-polish-preview .patient-first-login-page { min-height: calc(100dvh - var(--preview-toolbar)); }
+.patient-polish-preview .patient-first-login-card { border: 1px solid #dce9f5; border-radius: 15px; box-shadow: 0 15px 50px #163b6924; }
+.patient-polish-preview .patient-first-login-card h1 { color: #274b6b; letter-spacing: -.5px; }
+@media (max-width: 1024px) {
+  .patient-polish-preview .patient-workspace:has(.compact-bottom-nav) .patient-header { top: var(--preview-toolbar) !important; }
+  .patient-polish-preview .patient-workspace:has(.compact-bottom-nav) > .patient-main { padding: 22px 20px 100px; margin: 0 auto; }
+  .patient-polish-preview .patient-workspace .patient-navbar .patient-nav-list.is-open { top: calc(68px + var(--preview-toolbar)); }
+  .patient-polish-preview .patient-workspace .mobile-nav-backdrop.is-open { top: calc(68px + var(--preview-toolbar)); }
+}
+@media (max-width: 600px) {
+  .patient-polish-preview { --preview-toolbar: 42px; }
+  .patient-preview-toolbar { padding: 0 11px; gap: 8px; }
+  .patient-preview-toolbar > span { gap: 6px; }
+  .patient-preview-toolbar strong { font-size: 10px; }
+  .patient-preview-toolbar b { font-size: 7px; padding-left: 7px; letter-spacing: .07em; }
+  .patient-preview-toolbar > span svg { width: 13px; }
+  .patient-preview-toolbar small { display: none; }
+  .patient-preview-toolbar select { width: 123px; font-size: 10px; padding-left: 8px; }
+  .patient-polish-preview .patient-workspace:has(.compact-bottom-nav) > .patient-main { padding: 21px 16px 100px; }
+  .patient-polish-preview .patient-workspace .patient-page-heading h1, .patient-polish-preview .cho-page-heading h1, .patient-polish-preview .notifications-header h1 { font-size: 25px; }
+  .patient-polish-preview .patient-workspace .patient-page-heading p, .patient-polish-preview .cho-page-heading p { font-size: 13px; }
+  .patient-polish-preview .patient-workspace :is(.patient-panel,.patient-settings-panel,.patient-referral-filter,.profile-card) { padding: 19px; }
+  .patient-polish-preview .patient-workspace .patient-stat-card { padding: 18px; }
+  .patient-polish-preview .patient-workspace .patient-panel-heading h2 { font-size: 16px; }
+  .patient-polish-preview .patient-workspace .patient-table-row { padding: 17px 13px; }
+  .patient-polish-preview .patient-workspace .patient-referral-card > header { padding: 21px; }
+  .patient-polish-preview .patient-workspace .patient-referral-details { padding: 21px; gap: 13px; }
+  .patient-polish-preview .patient-workspace .patient-referral-note { margin: 0 21px 21px; font-size: 12px; }
+  .patient-polish-preview .patient-workspace .patient-referral-steps { margin: 0 12px 12px; padding: 20px 8px; }
+  .patient-polish-preview .patient-workspace :is(.patient-request-form,.patient-settings-form,.profile-edit-form) :is(input,select,textarea) { font-size: 16px; }
+  .patient-polish-preview .patient-workspace .notification-card { padding: 18px; }
+}

@@ -3,7 +3,7 @@ import random
 from django.core.management.base import BaseCommand, CommandError
 from django.db import connections, transaction
 
-from .seed_outbreak_mock_data import month_start
+from core.management.commands.seed_outbreak_mock_data import month_start
 
 
 class Command(BaseCommand):

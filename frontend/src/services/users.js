@@ -17,7 +17,7 @@ const formatLastLogin = (lastLogin) => {
   }).format(new Date(lastLogin))
 }
 
-export const mapStaffProfile = (profile) => ({
+const mapStaffProfile = (profile) => ({
   id: profile.id,
   userId: profile.user?.id || null,
   role: profile.user?.role || '',
@@ -43,12 +43,24 @@ export const fetchStaffActivities = async () => {
   return response.data
 }
 
-export const fetchDoctorStatistics = async (params = {}) => (await api.get('users/doctor-statistics/', { params })).data
-
 export const fetchStaffUsers = async () => {
   const response = await api.get('staff-profiles/')
   return response.data.map(mapStaffProfile)
 }
+
+export const fetchStaffRegistrations = async () => (await api.get('staff-registrations/')).data
+
+export const fetchStaffRegistrationPhoto = async (id, signal) => (
+  await api.get(`staff-registrations/${id}/id-photo/`, { responseType: 'blob', signal })
+).data
+
+export const fetchStaffRegistrationFacePhoto = async (id, signal) => (
+  await api.get(`staff-registrations/${id}/face-photo/`, { responseType: 'blob', signal })
+).data
+
+export const approveStaffRegistration = async (id) => (
+  await api.post(`staff-registrations/${id}/approve/`)
+).data
 
 export const createStaffUser = async (formData, userType) => {
   const payload = {
@@ -129,16 +141,34 @@ export const fetchCurrentStaffProfile = async () => {
   return profile || { user: currentUser }
 }
 
+export const fetchCurrentPatientProfile = async () => {
+  const { data } = await api.get('auth/patient-profile/')
+  localStorage.setItem('user', JSON.stringify(data.user))
+  return data
+}
+
+export const updateCurrentPatientProfile = async (formData) => {
+  const payload = {
+    first_name: formData.get('firstName')?.trim() || '',
+    last_name: formData.get('lastName')?.trim() || '',
+    email: formData.get('email')?.trim() || '',
+    contact_number: formData.get('contactNumber')?.trim() || '',
+  }
+  const { data } = await api.patch('auth/patient-profile/', payload)
+  localStorage.setItem('user', JSON.stringify(data.user))
+  return data
+}
+
 export const updateCurrentStaffProfile = async (profileId, formData) => {
   const payload = {
     first_name: formData.get('firstName')?.trim() || '',
-    middle_name: formData.get('middleName')?.trim() || '',
+    middle_initial: formData.get('middleInitial')?.trim() || '',
     last_name: formData.get('lastName')?.trim() || '',
     email: formData.get('email')?.trim() || '',
     contact_number: formData.get('contactNumber') || '',
     position: formData.get('position') || '',
-    specialty: formData.get('specialty') || '',
-    barangay_designation: formData.get('barangayDesignation') || '',
+    ...(formData.has('specialty') ? { specialty: formData.get('specialty') || '' } : {}),
+    ...(formData.has('barangayDesignation') ? { barangay_designation: formData.get('barangayDesignation') || '' } : {}),
   }
 
   const response = await api.patch(`staff-profiles/${profileId}/`, payload)

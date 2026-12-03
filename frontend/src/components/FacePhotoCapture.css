@@ -1,0 +1,20 @@
+.face-photo-capture { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1fr); gap: 26px; align-items: center; }
+.face-photo-view { display: grid; justify-items: center; gap: 14px; min-width: 0; }
+.face-photo-frame { position: relative; width: min(100%, 300px); aspect-ratio: 3 / 4; overflow: hidden; border: 1px solid #c7dff0; border-radius: 18px; background: #eaf3fb; }
+.face-photo-frame :is(video, img) { display: block; width: 100%; height: 100%; }
+.face-photo-frame video { object-fit: cover; transform: scaleX(-1); }
+.face-photo-frame img { object-fit: contain; }
+.face-photo-guide { position: absolute; inset: 12% 17%; border: 3px solid #fff; border-radius: 50%; box-shadow: 0 0 0 100px rgb(10 32 55 / 24%); pointer-events: none; }
+.face-photo-placeholder { display: grid; place-content: center; justify-items: center; gap: 16px; height: 100%; padding: 22px; color: #456080; text-align: center; font-size: 14px; }
+.face-photo-instructions { min-width: 0; }
+.face-photo-instructions h3 { margin: 0 0 12px; font-size: 20px; }
+.face-photo-instructions p { color: #456080; font-size: 14px; line-height: 1.6; }
+.face-photo-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+.face-photo-capture button { min-height: 44px; }
+.face-photo-instructions .face-photo-hint { font-size: 12px; }
+.face-photo-saved { display: flex; align-items: center; gap: 7px; margin: 0; color: #17724e; font-size: 14px; }
+@media (max-width: 650px) {
+  .face-photo-capture { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .face-photo-frame { width: min(100%, 250px); }
+  .face-photo-actions > button { flex: 1 1 170px; }
+}

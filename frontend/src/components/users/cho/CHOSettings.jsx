@@ -1,3 +1,4 @@
+import StatusBadge from '../shared/StatusBadge'
 import { Check, LockKeyhole, ShieldCheck } from 'lucide-react'
 import { useState } from 'react'
 import './CHOSettingsLayout.css'
@@ -60,7 +61,7 @@ function CHOSettings() {
 
           <div className="cho-status-card">
             <span>Current Status</span>
-            <strong className={loginStatus === 'Active' ? 'on-duty' : 'off-duty'}>{loginStatus}</strong>
+            <StatusBadge status={loginStatus} />
           </div>
 
           <div className="cho-status-toggle" aria-label="Change active status">

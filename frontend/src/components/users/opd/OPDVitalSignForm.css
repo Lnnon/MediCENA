@@ -1,0 +1,36 @@
+.opd-vital-sign-form .clinical-vital-inputs > label {
+  grid-template-rows: minmax(2.8em, auto) auto;
+  align-content: start;
+  min-width: 0;
+}
+
+.opd-vital-sign-form .clinical-vital-inputs > label > span {
+  display: block;
+  min-height: 2.8em;
+  line-height: 1.35;
+}
+
+.opd-vital-sign-form .clinical-vital-inputs input::placeholder {
+  opacity: 0.2;
+}
+
+.opd-medical-sheet-modal > .mc-modal-scroll {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.opd-medical-sheet-modal > .mc-modal-scroll::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+@media (max-width: 767px) {
+  .opd-vital-sign-form .clinical-vital-inputs > label {
+    grid-template-rows: minmax(4.2em, auto) auto;
+  }
+
+  .opd-vital-sign-form .clinical-vital-inputs > label > span {
+    min-height: 4.2em;
+  }
+}

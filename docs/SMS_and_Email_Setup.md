@@ -1,0 +1,91 @@
+# MediCENA SMS and email setup
+
+MediCENA sends account messages to each user's registered email (`User.email`) or registered mobile (`StaffProfile.contact_number` / `PatientProfile.contact_number`). The Gmail account below is the **sender**, not the recipient. Password recovery never sends to an arbitrary replacement contact.
+
+## Configure the sender accounts
+
+Edit `backend/.env`. Do not commit this file or put the credentials in frontend code.
+
+```dotenv
+EMAIL_PROVIDER=smtp
+DJANGO_EMAIL_HOST=smtp.gmail.com
+DJANGO_EMAIL_PORT=587
+DJANGO_EMAIL_USE_TLS=True
+DJANGO_EMAIL_USE_SSL=False
+DJANGO_EMAIL_HOST_USER=your-new-account@gmail.com
+DJANGO_EMAIL_HOST_PASSWORD=your-google-app-password
+DJANGO_DEFAULT_FROM_EMAIL=your-new-account@gmail.com
+DJANGO_EMAIL_TIMEOUT=15
+# Local/LAN use: leave DJANGO_FRONTEND_URL unset to follow the browser address.
+# Hosted deployment: DJANGO_FRONTEND_URL=https://your-medicena-site.example
+LOGIN_VERIFICATION_REQUIRED=True
+
+SMS_PROVIDER=unisms
+UNISMS_SECRET_KEY=your-unisms-secret-key
+UNISMS_SENDER_ID=your-assigned-sender-id
+SMS_TIMEOUT=15
+SMS_MAX_ATTEMPTS=3
+```
+
+For Gmail, enable 2-Step Verification and create a Google **app password** named MediCENA. Use that app password rather than the Google account's regular sign-in password. Copying spaces in the app password is supported. Keep TLS enabled. See [Google's app password instructions](https://support.google.com/accounts/answer/185833?hl=en) and [Gmail SMTP settings](https://support.google.com/mail/answer/7104828).
+
+For UniSMS, use the API secret key and exact assigned or approved sender ID from its dashboard. Check the balance and the networks supported by the sender ID: default/test sender IDs can have network restrictions. The integration uses `https://unismsapi.com/api/sms` with Basic authentication, as documented in the [official UniSMS SMS API](https://unismsapi.com/docs/sms).
+
+For local/LAN use with `DJANGO_DEBUG=True`, leave `DJANGO_FRONTEND_URL` unset and open the frontend through Vite on port 5173 (4173 for build preview). The proxy preserves the browser's Host and Django validates it before generating reset links, including the current LAN address. Remove any older localhost override if you want this automatic behavior. Restart the backend after switching Wi-Fi so it discovers the new local address. A link already emailed with an old numeric IP does not update automatically.
+
+For a hosted system, set `DJANGO_FRONTEND_URL` to its public HTTPS frontend URL and configure the same secret environment variables on the backend host. The explicit URL always takes priority. Restart the backend after changing settings. `EMAIL_PROVIDER=smtp` deliberately ignores any older Resend credentials.
+
+## Verify configuration and delivery
+
+Run from `backend`, using the project's virtual environment:
+
+```powershell
+.\venv\Scripts\python.exe manage.py migrate
+.\venv\Scripts\python.exe manage.py check_delivery
+.\venv\Scripts\python.exe manage.py check_delivery --connect
+```
+
+The configuration check does not send messages or print credentials. Both providers should report `configured: True`. The `--connect` check also authenticates to Gmail and UniSMS without sending messages; a configuration flag alone does not verify credentials. Ensure the selected existing user has a real, accessible email and mobile number saved in their account. Use their actual login User ID, rather than the application's name or SMS sender ID.
+
+To send one test email and one test SMS to that user's registered contacts:
+
+```powershell
+.\venv\Scripts\python.exe manage.py check_delivery --username actual-user-id --send both
+```
+
+This explicit test uses UniSMS credit. SMTP acceptance and SMS queue acceptance are different from confirmed receipt. Check the user's inbox/spam folder and phone. Check a returned SMS reference without resending:
+
+```powershell
+.\venv\Scripts\python.exe manage.py check_delivery --sms-reference msg_reference_from_the_test
+```
+
+UniSMS exposes `pending`, `retrying`, `sent`, and `failed`; MediCENA maps these to `queued`, `sending`, `sent`, and `failed`. A UniSMS `sent` result is not relabelled as a handset delivery receipt.
+
+## Test the user flow
+
+1. Sign in with an existing user's ID and password, selecting **Email**. No access/refresh tokens are issued until the correct six-digit code is submitted. Repeat with **SMS**.
+2. Open **Forgot Password**, select **Email**, and use the link sent to that user's saved email. After resetting, the link cannot be reused.
+3. Repeat with **SMS**, using the mobile number saved on that same account. Submit the code and matching new passwords. The code cannot be reused.
+4. Wrong account/contact combinations return the same generic recovery message and send nothing. Codes expire after 10 minutes, allow five incorrect attempts, and have a 60-second resend interval. A resend invalidates the previous code. Codes are stored hashed.
+
+Requested sign-in/recovery codes are sent immediately and do not require SMS notification opt-in. The code destination remains the registered profile contact, even if notification preferences contain a different number.
+
+## Run SMS notification alerts
+
+Notification alerts still require the user's opt-in in notification settings. Run the outbox worker continuously during local development:
+
+```powershell
+.\venv\Scripts\python.exe manage.py process_sms --watch --interval 15
+```
+
+For production, run this as a managed worker, or schedule `manage.py process_sms` every minute. A worker is not needed for requested sign-in and password-reset codes.
+
+## Troubleshooting
+
+- **Email sender authentication failed:** generate a new Gmail app password and update `.env`; Google revokes app passwords when the account password changes.
+- **Provider not configured:** complete the missing sender credentials and restart the backend. Verification does not silently bypass a missing provider.
+- **SMS accepted but not received:** inspect the UniSMS reference/dashboard, balance, sender approval, and sender network restrictions before submitting another message.
+- **No contact on account:** CHO/BHC should correct the registered account profile through the existing authorized account workflow. Recovery does not replace the registered contact.
+- **Mail goes to the wrong sender/account:** update both `DJANGO_EMAIL_HOST_USER` and `DJANGO_DEFAULT_FROM_EMAIL` to the new Gmail address; use `EMAIL_PROVIDER=smtp`.
+
+Automated tests simulate provider responses and SMTP acceptance; live receipt still requires real provider credentials and confirmation from the registered recipient.

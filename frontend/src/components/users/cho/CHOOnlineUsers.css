@@ -1,0 +1,65 @@
+.cho-staff-styled .cho-online-workspace .cho-page-heading { align-items: flex-start; justify-content: space-between; }
+.cho-online-workspace .cho-page-heading > div { flex: 1; min-width: 0; }
+.cho-staff-styled .cho-online-workspace .cho-online-refresh { display: inline-flex; align-items: center; gap: 7px; margin: 5px 0 0; color: #536e86; font-size: 12px; }
+.cho-online-refresh svg { color: #21714b; }
+
+.cho-online-workspace .cho-online-metrics { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; margin-bottom: 18px; }
+.cho-online-metric { display: flex; align-items: flex-start; gap: 10px; min-width: 0; padding: 16px 12px; border: 1px solid #d4e3f0; border-radius: 12px; background: #fff; }
+.cho-online-metric-icon { display: grid; flex: none; place-items: center; width: 34px; height: 34px; border-radius: 9px; background: #eaf4fc; color: #176baf; }
+.cho-online-metric > div { display: grid; gap: 6px; min-width: 0; }
+.cho-online-metric strong { color: #234c71; font-size: 24px; font-weight: 650; line-height: 1; }
+.cho-online-metric div > span { color: #536d81; font-size: 11px; line-height: 1.5; overflow-wrap: anywhere; }
+
+.cho-staff-styled .cho-online-workspace .cho-online-page { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(270px, 1fr); grid-template-rows: minmax(0, 1fr); align-items: stretch; gap: 18px; }
+.cho-staff-styled .cho-online-workspace :is(.cho-online-staff-panel, .cho-online-patients) { gap: 0; min-width: 0; padding: 0; overflow: hidden; border: 1px solid #d4e3f0; border-radius: 12px; background: #fff; }
+.cho-staff-styled .cho-online-workspace .cho-online-list-header { display: grid; gap: 14px; padding: 18px; background: #fff; }
+.cho-staff-styled .cho-online-workspace .cho-online-list-header h2 { display: flex; align-items: center; gap: 9px; margin: 0; color: #234c71; font-size: 15px; font-weight: 650; text-transform: none; }
+.cho-online-list-header h2 > span { min-width: 26px; padding: 3px 8px; border-radius: 20px; background: #eaf4fc; color: #176baf; font-size: 12px; text-align: center; }
+
+.cho-staff-styled .cho-online-workspace .cho-online-list-header .cho-online-search { display: flex; align-items: center; gap: 8px; width: 100%; height: 42px; min-height: 42px; padding: 0 12px; border: 1px solid #cbddec; border-radius: 6px; color: #59738a; }
+.cho-staff-styled .cho-online-workspace .cho-online-list-header .cho-online-search input { flex: 1; width: 100%; min-width: 0; height: 40px; min-height: 0; margin: 0; padding: 0; border: 0; background: transparent; color: #36536b; font: inherit; font-size: 13px; }
+.cho-online-search svg { flex: none; }
+.cho-staff-styled .cho-online-workspace .cho-online-search:focus-within { outline: 2px solid #176baf; outline-offset: 2px; }
+.cho-online-workspace .cho-online-search input:focus { outline: none; }
+.cho-online-workspace .cho-staff-scroll { gap: 12px; padding: 0 18px 18px; }
+.cho-online-workspace .cho-staff-card { gap: 14px; padding: 14px; border-color: #d4e5f2; border-radius: 12px; }
+.cho-online-workspace .cho-staff-card-identity { min-width: 0; }
+.cho-online-workspace .cho-staff-card-identity h3 { line-height: 1.4; }
+.cho-online-workspace .cho-staff-card-identity p { color: #536d81; font-size: 12px; line-height: 1.5; }
+.cho-online-workspace .cho-online-staff-panel .cho-staff-card { display: grid; grid-template-columns: minmax(0, 1fr) auto; }
+.cho-online-workspace .cho-online-staff-panel .cho-staff-card dl { order: 0; grid-column: 1 / -1; grid-row: 2; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; padding-top: 12px; border-top: 1px solid #e5edf4; }
+.cho-online-workspace .cho-staff-card dd { color: #234c71; line-height: 1.5; }
+.cho-online-workspace .cho-staff-card-actions { display: flex; align-items: center; flex-wrap: wrap; justify-content: flex-end; gap: 10px; margin: 0; }
+.cho-online-workspace .cho-online-staff-panel .cho-staff-card-actions { grid-column: 2; grid-row: 1; }
+.cho-online-status { display: inline-flex; align-items: center; gap: 6px; padding: 4px 8px; border-radius: 20px; background: #e8f6ef; color: #21714b; font-size: 11px; font-weight: 600; }
+.cho-online-status::before { width: 6px; height: 6px; border-radius: 50%; background: currentColor; content: ''; }
+.cho-online-workspace .cho-online-empty { display: grid; justify-items: center; gap: 10px; padding: 32px 12px; color: #718396; text-align: center; }
+.cho-online-empty > svg { color: #176baf; }
+.cho-online-workspace .cho-online-empty h3 { margin: 0; color: #234c71; font-size: 14px; }
+.cho-online-empty p { margin: 0; font-size: 12px; line-height: 1.5; }
+.cho-online-workspace > .patient-alert { display: flex; align-items: center; gap: 8px; margin: 0 0 16px; }
+.cho-online-workspace .cho-online-staff-panel > .patient-alert { margin: 0 18px 18px; }
+.cho-online-workspace :is(.cho-staff-scroll, a):focus-visible { outline: 2px solid #176baf; outline-offset: 3px; }
+
+@media (max-width: 1300px) {
+  .cho-online-workspace .cho-online-metrics { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+@media (max-width: 1024px) {
+  .cho-workspace .cho-main.cho-staff-styled:has(> .cho-online-workspace) { height: auto; }
+  .cho-staff-styled .cho-online-workspace .cho-online-page { flex: none; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto; }
+  .cho-online-workspace .cho-staff-scroll { flex: none; max-height: 380px; }
+  .cho-staff-styled .cho-online-workspace .cho-page-heading { align-items: flex-start; }
+}
+
+@media (max-width: 650px) {
+  .cho-online-workspace .cho-online-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .cho-online-metric { gap: 9px; padding: 14px 10px; }
+  .cho-online-metric strong { font-size: 22px; }
+  .cho-staff-styled .cho-online-workspace .cho-online-list-header { padding: 16px 12px; }
+  .cho-online-workspace .cho-staff-scroll { padding: 0 12px 12px; }
+  .cho-online-workspace .cho-staff-card { padding: 12px; }
+  .cho-online-workspace .cho-online-staff-panel .cho-staff-card dl { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cho-online-workspace .cho-online-staff-panel .cho-staff-card dl > :nth-child(2) { grid-column: 1 / -1; grid-row: 2; }
+  .cho-online-workspace .cho-staff-card-actions { flex-direction: column; align-items: flex-end; gap: 8px; }
+}

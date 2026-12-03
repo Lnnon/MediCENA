@@ -1,0 +1,13 @@
+dataset_kind,month,disease_id,disease,barangay,purok_fid,cases,medicine,dosage,form,units_dispensed,usable_stock,stock_as_of,stockout,facility_id
+test,2025-11,990101,Dengue Test,Ibabang Iyam,990101,10,,,,,,,,
+test,2025-12,990101,Dengue Test,Ibabang Iyam,990101,10,,,,,,,,
+test,2026-01,990101,Dengue Test,Ibabang Iyam,990101,10,,,,,,,,
+test,2026-02,990101,Dengue Test,Ibabang Iyam,990101,10,,,,,,,,
+test,2026-03,990101,Dengue Test,Ibabang Iyam,990101,10,,,,,,,,
+test,2026-04,990101,Dengue Test,Ibabang Iyam,990101,10,,,,,,,,
+test,2026-05,990101,Dengue Test,Ibabang Iyam,990101,10,,,,,,,,
+test,2026-06,990101,Dengue Test,Ibabang Iyam,990101,10,,,,,,,,
+test,2026-07,990101,Dengue Test,Ibabang Iyam,990101,10,,,,,,,,
+test,2026-08,990101,Dengue Test,Ibabang Iyam,990101,10,,,,,,,,
+test,2026-09,990101,Dengue Test,Ibabang Iyam,990101,10,,,,,,,,
+test,2026-10,990101,Dengue Test,Ibabang Iyam,990101,25,,,,,,,,

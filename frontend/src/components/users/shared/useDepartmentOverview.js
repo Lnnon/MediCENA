@@ -45,5 +45,5 @@ export default function useDepartmentOverview(load, initialData) {
     }
   }
 
-  return { data, notifications, setNotifications, error, loading, refreshAfterSave }
+  return { data, setData, notifications, setNotifications, error, loading, refreshAfterSave }
 }

@@ -1,0 +1,193 @@
+.workspace-notifications {
+  position: relative;
+  grid-column: 3;
+}
+
+.workspace-notification[aria-expanded="true"] {
+  background: #e2eef9;
+}
+
+.workspace-notifications-panel {
+  position: absolute;
+  z-index: 42;
+  inset-block-start: calc(100% + 8px);
+  inset-inline-end: 0;
+  display: flex;
+  flex-direction: column;
+  width: min(460px, calc(100vw - 24px));
+  max-height: min(540px, calc(100dvh - 76px));
+  overflow: hidden;
+  border: 1px solid #c8deef;
+  border-radius: 12px;
+  background: #fff;
+  color: #142e50;
+  box-shadow: 0 12px 30px #142e5029;
+}
+
+.workspace-notifications-heading {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 16px;
+  background: linear-gradient(115deg, #08648e, #07508c);
+  color: #fff;
+}
+
+.workspace-notifications-heading h2 {
+  flex: 1;
+  margin: 0;
+  font-size: 17px;
+}
+
+.workspace-notifications-heading > span {
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: #ffffff38;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.workspace-notifications-list {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  scrollbar-gutter: stable;
+}
+
+.workspace-notifications-list ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.workspace-notifications-list li + li {
+  border-top: 1px solid #e5eef6;
+}
+
+.workspace-notifications-item {
+  display: grid;
+  grid-template-columns: 8px 38px minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 68px;
+  padding: 10px 14px;
+  border: 0;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.workspace-notifications-item[data-unread="true"] { background: #f0f7fd; }
+.workspace-notifications-item:hover { background: #e4f0fb; }
+
+.workspace-notifications-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+[data-unread="true"] > .workspace-notifications-dot { background: #075bb5; }
+
+.workspace-notifications-icon {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 8px;
+  background: #e3f1fc;
+  color: #176baf;
+}
+
+.workspace-notifications-icon[data-category="medicine"] { background: #e1f5eb; color: #137642; }
+.workspace-notifications-icon[data-category="patient"] { background: #eee7fa; color: #6841a8; }
+.workspace-notifications-icon[data-category="announcement"] { background: #fbf0d5; color: #8d5d0b; }
+.workspace-notifications-icon[data-category="system"] { background: #fde9eb; color: #b6293a; }
+
+.workspace-notifications-copy {
+  display: grid;
+  gap: 3px;
+  overflow-wrap: anywhere;
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+.workspace-notifications-copy strong { font-size: 14px; }
+
+.workspace-notifications-copy time {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: #536d81;
+  font-size: 12px;
+}
+
+.workspace-notifications-empty {
+  margin: 0;
+  padding: 22px 16px;
+  color: #536d81;
+  font-size: 13px;
+}
+
+.workspace-notifications-footer {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  gap: 7px;
+  padding: 10px;
+  border-top: 1px solid #dce9f3;
+  background: #fff;
+}
+
+.workspace-notifications-footer button {
+  display: inline-flex;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 6px 8px;
+  border: 1px solid #bfdcf0;
+  border-radius: 7px;
+  background: #edf6fd;
+  color: #145a91;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.workspace-notifications-footer button:hover:not([aria-disabled="true"]) { background: #dceefb; }
+.workspace-notifications-footer button[aria-disabled="true"] { opacity: .6; cursor: default; }
+
+.workspace-notifications-footer .workspace-notifications-mark-read {
+  border-color: #075bb5;
+  background: #075bb5;
+  color: #fff;
+}
+
+.workspace-notifications-footer .workspace-notifications-mark-read:hover:not([aria-disabled="true"]) { background: #064c96; }
+.workspace-notifications-footer p { flex-basis: 100%; margin: 0; color: #a7273b; font-size: 12px; }
+.workspace-notifications-panel :is(button, [tabindex]):focus-visible { outline: 2px solid #075bb5; outline-offset: -2px; }
+
+.workspace-notifications-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (max-width: 768px) {
+  .workspace-notifications-panel {
+    position: fixed;
+    inset-block-start: 65px;
+    inset-inline-end: 10px;
+    width: min(460px, calc(100vw - 20px));
+  }
+}

@@ -1,0 +1,199 @@
+{
+  "entities": 40,
+  "foreign_keys": 73,
+  "overview_entities": 17,
+  "notification_references": [
+    {
+      "code": "notice_referral",
+      "parent": "Referral",
+      "object_types": [
+        "referral"
+      ],
+      "verb": "REFERRAL\nNOTICE",
+      "source": "backend/core/services/notifications.py:notify_referral_created / notify_referral_updated",
+      "child": "SystemNotification",
+      "field": "object_type + object_id",
+      "kind": "notification",
+      "label": "referral"
+    },
+    {
+      "code": "notice_medicine_request",
+      "parent": "MedicineRequest",
+      "object_types": [
+        "medicine_request"
+      ],
+      "verb": "PHARMACY\nNOTICE",
+      "source": "backend/core/services/notifications.py:notify_medicine_request_created / notify_medicine_request_updated",
+      "child": "SystemNotification",
+      "field": "object_type + object_id",
+      "kind": "notification",
+      "label": "medicine_request"
+    },
+    {
+      "code": "notice_patient_request",
+      "parent": "PatientMedicineRequest",
+      "object_types": [
+        "patient_medicine_request"
+      ],
+      "verb": "REQUEST\nNOTICE",
+      "source": "backend/core/services/notifications.py:notify_patient_medicine_request_created / notify_patient_medicine_request_updated",
+      "child": "SystemNotification",
+      "field": "object_type + object_id",
+      "kind": "notification",
+      "label": "patient_medicine_request"
+    },
+    {
+      "code": "notice_distribution",
+      "parent": "PatientMedicineDistribution",
+      "object_types": [
+        "patient_medicine_distribution"
+      ],
+      "verb": "RELEASE\nNOTICE",
+      "source": "backend/core/services/notifications.py:notify_patient_medicine_distributed",
+      "child": "SystemNotification",
+      "field": "object_type + object_id",
+      "kind": "notification",
+      "label": "patient_medicine_distribution"
+    },
+    {
+      "code": "notice_patient",
+      "parent": "PatientProfile",
+      "object_types": [
+        "patient"
+      ],
+      "verb": "PATIENT\nNOTICE",
+      "source": "backend/core/services/notifications.py:notify_patient_saved",
+      "child": "SystemNotification",
+      "field": "object_type + object_id",
+      "kind": "notification",
+      "label": "patient"
+    },
+    {
+      "code": "notice_prescription",
+      "parent": "Prescription",
+      "object_types": [
+        "prescription"
+      ],
+      "verb": "PRESCRIPTION\nNOTICE",
+      "source": "backend/core/serializers/referrals.py:ConsultationSerializer._save_prescriptions",
+      "child": "SystemNotification",
+      "field": "object_type + object_id",
+      "kind": "notification",
+      "label": "prescription"
+    },
+    {
+      "code": "notice_signal",
+      "parent": "DiseaseSurveillanceSignal",
+      "object_types": [
+        "surveillance_signal"
+      ],
+      "verb": "SURVEILLANCE\nNOTICE",
+      "source": "backend/core/analytics/surveillance_service.py; backend/core/views/analytics.py",
+      "child": "SystemNotification",
+      "field": "object_type + object_id",
+      "kind": "notification",
+      "label": "surveillance_signal"
+    },
+    {
+      "code": "notice_stock",
+      "parent": "StockAlert",
+      "object_types": [
+        "stock_alert",
+        "medicine_demand_alert"
+      ],
+      "verb": "STOCK\nNOTICE",
+      "source": "backend/core/analytics/surveillance_service.py",
+      "child": "SystemNotification",
+      "field": "object_type + object_id",
+      "kind": "notification",
+      "label": "stock_alert / medicine_demand_alert"
+    },
+    {
+      "code": "notice_expiry",
+      "parent": "MedicineInventory",
+      "object_types": [
+        "inventory_expiry"
+      ],
+      "verb": "EXPIRY\nNOTICE",
+      "source": "backend/core/services/medicine_expiry.py",
+      "child": "SystemNotification",
+      "field": "object_type + object_id",
+      "kind": "notification",
+      "label": "inventory_expiry"
+    },
+    {
+      "code": "notice_review",
+      "parent": "StockRecommendationReview",
+      "object_types": [
+        "restock_review"
+      ],
+      "verb": "RESTOCK\nNOTICE",
+      "source": "backend/core/views/analytics.py",
+      "child": "SystemNotification",
+      "field": "object_type + object_id",
+      "kind": "notification",
+      "label": "restock_review"
+    }
+  ],
+  "workflow_links": [
+    {
+      "code": "workflow_doctor_dispense",
+      "parent": "Prescription",
+      "child": "PatientMedicineDistribution",
+      "field": "notes RX code; no prescription FK",
+      "verb": "PHARMACY\nDISPENSES",
+      "kind": "workflow",
+      "source": "backend/core/views/prescriptions.py:PrescriptionViewSet.dispense",
+      "explanation": "Doctor prescription dispensing creates one distribution per used stock lot. The distribution stores a Doctor prescription RX-code note; Prescription records dispensed_by, dispensed_medicine and dispensed_at. There is no Prescription foreign key on PatientMedicineDistribution."
+    },
+    {
+      "code": "workflow_pharmacy_complete",
+      "parent": "MedicineRequest",
+      "child": "PatientMedicineDistribution",
+      "field": "via patient_request_id / request_id",
+      "verb": "PHARMACY\nCOMPLETES",
+      "kind": "workflow",
+      "source": "backend/core/serializers/medicines.py:MedicineRequestSerializer._dispatch_to_patient",
+      "explanation": "A pharmacy referral completion creates a distribution linked to the same PatientMedicineRequest. MedicineRequest.patient_request_id and PatientMedicineDistribution.request_id provide the two database links; there is no direct FK between MedicineRequest and PatientMedicineDistribution."
+    }
+  ],
+  "schema_lookups": [
+    {
+      "parent": "PurokBoundary",
+      "child": "Referral",
+      "field": "purok_fid",
+      "label": "purok_fid - app lookup"
+    },
+    {
+      "parent": "Disease",
+      "child": "DiseaseSurveillanceSignal",
+      "field": "disease_id",
+      "label": "disease_id - app lookup"
+    },
+    {
+      "parent": "Disease",
+      "child": "DiseaseSourceApproval",
+      "field": "disease_id",
+      "label": "disease_id - app lookup"
+    },
+    {
+      "parent": "Disease",
+      "child": "DiseaseMedicineAssociation",
+      "field": "disease_id",
+      "label": "disease_id - app lookup"
+    },
+    {
+      "parent": "BarangayBoundary",
+      "child": "PurokBoundary",
+      "field": "barangay_id",
+      "label": "barangay_id/name - app lookup"
+    }
+  ],
+  "scope_notes": [
+    "Solid diagram lines represent the 73 actual database foreign keys. Dashed event and workflow links describe implemented application behavior and are not additional foreign keys.",
+    "Doctor, pharmacist, BHC, OPD, CHO and patient accounts use User.role. BHC and CHO pharmacy locations use Facility plus StaffProfile.facility; they are not new database tables.",
+    "PatientMedicineRequest.prescription is an uploaded file. A doctor's structured prescription is the separate Prescription model linked through Consultation and Referral.",
+    "The doctor-prescription issue action notifies pharmacists at the referral destination facility. Its dispense endpoint writes distribution records and updates the prescription; it does not explicitly invoke the patient-distribution notification helper.",
+    "Announcement notifications have no separate announcement table. Demo-surveillance notifications refer to test/import evidence and are not shown as a new relational table."
+  ]
+}

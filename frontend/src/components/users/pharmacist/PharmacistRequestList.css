@@ -1,44 +1,207 @@
 .pharmacist-request-list { color:#374c60; }
-.pharmacist-shell .cho-main .patient-modal.pharma-request-view { width:min(800px,100%); max-height:calc(100dvh - 36px); border:1px solid #c8dbe9; border-radius:10px; }
-.pharmacist-shell .cho-main .pharma-request-view > header { padding:20px 24px; align-items:flex-start; border-bottom:2px solid #176baf; background:#f5faff; }
+.pharmacist-request-list .pharma-stock-warning { display:block; margin-top:2px; color:#a83333; font-size:11px; }
+.pharmacist-request-list .pharma-stock-ready { display:block; margin-top:2px; color:#237451; font-size:11px; }
+.pharmacist-request-list .cho-request-status.needs-review { background:#fff3da; color:#855515; }
+.pharmacist-request-list .cho-request-actions button:disabled { opacity:.55; cursor:not-allowed; }
+.pharmacist-shell .cho-main .pharma-decline-modal > header { padding:20px 24px; align-items:flex-start; border-bottom:2px solid #176baf; background:#f5faff; }
+.pharmacist-shell .cho-main .pharma-decline-modal { width:min(520px,100%); max-height:calc(100dvh - 36px); }
+.pharma-decline-modal > header > div { min-width:0; overflow-wrap:anywhere; }
+.pharma-decline-modal > header > button { flex:none; }
+.pharma-decline-modal > header p { margin:6px 0 0; color:#536d81; line-height:1.4; }
+.pharma-decline-modal .pharma-decline-fields { grid-template-columns:minmax(0,1fr); gap:16px; padding:20px 24px; }
+.pharma-decline-modal .pharma-decline-fields > label { grid-template-columns:minmax(0,1fr); gap:7px; min-height:0; padding:0; border:0; }
+.pharma-decline-modal .pharma-decline-fields label > span { justify-self:start; }
+.pharma-decline-modal .pharma-decline-fields :is(input,textarea) { width:100%; min-width:0; min-height:40px; padding:9px 10px; }
+.pharmacist-shell .cho-main .pharma-decline-fields input[readonly] { background:#f3f8fc; }
+.pharma-decline-modal .pharma-decline-fields textarea { resize:vertical; }
+.pharma-decline-modal .pharma-decline-fields .patient-alert { margin:0; }
+.pharma-decline-modal .pharma-decline-fields > p { margin:0; line-height:1.5; }
+.pharma-referral-close-actions { display:flex; flex-wrap:wrap; gap:8px; padding:10px 14px; border-top:1px solid #e1ebf3; }
+.pharma-referral-close-actions > button { min-height:34px; }
+.pharma-decline-modal .patient-form-actions {
+  position:sticky;
+  bottom:0;
+  z-index:1;
+  flex-wrap:wrap;
+  padding:14px 24px;
+  border-top:1px solid #dce9f3;
+  background:#f5faff;
+}
+.pharmacist-shell .cho-main .pharma-decline-modal:not(.pharma-complete-modal) .patient-form-actions button[type="submit"] { color:#fff; background:#ad3346; border-color:#ad3346; }
+.pharmacist-shell .cho-main .pharma-complete-modal .patient-form-actions button[type="submit"] { color:#fff; background:#176baf; border-color:#176baf; }
+.pharma-batch-dispatch-items { display:grid; gap:6px; margin:0; padding:0; max-height:min(340px, 45dvh); overflow:auto; list-style:none; }
+.pharma-batch-dispatch-items li { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; padding:10px 12px; border:1px solid #d4e3ef; border-radius:6px; background:#f7fbfe; }
+.pharma-batch-dispatch-items li > span:first-child { min-width:0; overflow-wrap:anywhere; }
+.pharma-batch-dispatch-items small { display:block; margin-top:2px; color:#52697f; }
+.pharma-batch-dispatch-items li > span:last-child { flex:none; }
+.pharma-decline-modal .patient-form-actions button:disabled { opacity:.55; cursor:not-allowed; }
+@media(max-width:600px) {
+  .pharmacist-shell .cho-main .pharma-decline-modal > header,
+  .pharma-decline-modal .pharma-decline-fields,
+  .pharma-decline-modal .patient-form-actions { padding-inline:16px; }
+}
 .pharma-form-eyebrow { display:block; font-size:10px; letter-spacing:.07em; color:#176baf; text-transform:uppercase; margin-bottom:7px; }
-.pharma-request-sheet { padding:24px; color:#40566b; }
-.pharma-request-sheet-summary { display:grid; grid-template-columns:1fr 1fr; gap:16px; padding:14px; border:1px solid #cfe2f2; border-radius:5px; background:#edf6fd; margin-bottom:18px; }
-.pharma-request-sheet-summary span { display:block; color:#718396; font-size:10px; margin-bottom:6px; }
-.pharma-request-sheet-summary strong { color:#234e70; font-size:12px; font-weight:600; }
-.pharma-request-sheet section { border:1px solid #d4e3ef; border-radius:5px; margin-bottom:16px; overflow:hidden; }
-.pharma-request-sheet h3 { padding:10px 14px; margin:0; border-bottom:1px solid #d4e3ef; background:#f0f6fb; color:#234e70; font-size:12px; font-weight:650; text-transform:uppercase; letter-spacing:.03em; }
-.pharma-request-sheet dl { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); margin:0; }
-.pharma-request-sheet dl > div { padding:13px 14px; border-bottom:1px solid #e7eef5; }
-.pharma-request-sheet dt { color:#8190a0; font-size:10px; margin-bottom:6px; }
-.pharma-request-sheet dd { margin:0; font-size:12px; line-height:1.6; color:#34495e; overflow-wrap:anywhere; }
-.pharmacist-shell .cho-main .pharma-request-view .patient-form-actions { display:flex; justify-content:flex-end; flex-wrap:wrap; gap:10px; margin:0; padding:16px 24px; border-top:1px solid #dce9f3; }
-@media(max-width:600px) { .pharma-request-sheet { padding:16px; } .pharma-request-sheet dl { grid-template-columns:1fr; } .pharma-request-sheet-summary { grid-template-columns:1fr; } }
-.pharmacist-request-list .pharma-request-tabs { display:flex; gap:22px; overflow-x:auto; margin-bottom:16px; border-bottom:1px solid #dce6ef; }
-.pharma-request-tabs button { display:inline-flex; align-items:center; gap:8px; flex-shrink:0; padding:12px 0; border:0; border-bottom:2px solid transparent; background:transparent; color:#718396; font:inherit; font-size:12px; cursor:pointer; }
-.pharma-request-tabs button[aria-pressed="true"] { border-bottom-color:#176baf; color:#176baf; }
-.pharma-request-tabs button > span { padding:2px 7px; border-radius:12px; background:#e4eef7; font-size:10px; }
-.pharmacist-shell .cho-main .pharmacist-request-list .cho-medicine-request-page { display:grid; grid-template-columns:minmax(0,1fr); gap:0; margin:0; padding:0; }
-.pharmacist-shell .cho-main .pharmacist-request-list .cho-filter-panel { display:flex; flex-wrap:wrap; align-items:flex-end; gap:12px; padding:0 0 18px; border:0; border-radius:0; background:transparent; }
-.pharmacist-request-list .cho-filter-panel > h2 { display:none; }
-.pharmacist-shell .cho-main .pharmacist-request-list .cho-filter-panel > label { padding:0; margin:0; min-width:0; }
-.pharmacist-request-list .cho-filter-panel > label:first-of-type { width:min(360px,100%); }
-.pharmacist-request-list:not(.filters-open) .cho-filter-panel > label:not(:first-of-type) { display:none; }
-.pharmacist-request-list .cho-filter-panel > label > span { display:block; margin-bottom:6px; font-size:11px; }
-.pharmacist-request-list .cho-filter-panel > label > div { display:flex; align-items:center; gap:8px; height:38px; padding:0 10px; background:#fff; border:1px solid #d4e3ef; border-radius:6px; }
-.pharmacist-shell .cho-main .pharmacist-request-list .cho-filter-panel input { min-width:0; min-height:34px; padding:7px 0; border:0; background:transparent; }
-.pharmacist-request-list .cho-filter-panel select { min-height:38px; }
-.pharmacist-shell .cho-main .pharmacist-request-list .cho-filter-panel > button { width:auto; min-height:38px; margin:0; padding:8px 14px; }
-.pharmacist-shell .cho-main .pharmacist-request-list .cho-patient-list-panel { min-width:0; padding:20px; border:1px solid #dce6ef; border-radius:7px; }
-.pharmacist-request-list .cho-patient-list-panel > h2 { margin:0 0 16px; font-size:15px; font-weight:600; }
-.pharmacist-request-list .cho-medicine-request-table { width:100%; min-width:1000px; }
+body .mc-modal.mc-modal-workflow.pharma-request-view {
+  width: min(1440px, calc(100vw - 2 * var(--modal-workflow-viewport-inset))) !important;
+  min-height: 0;
+}
+body .mc-modal.mc-modal-workflow.pharma-request-view.pharma-supply-review {
+  width:min(1000px, calc(100vw - 2 * var(--modal-workflow-viewport-inset))) !important;
+}
+.pharma-request-sheet .pharma-supply-stock h3 { display:flex; align-items:center; gap:8px; }
+.pharma-receipt-resolution label { display:grid; gap:6px; padding:12px 14px; font-size:13px; }
+.pharma-receipt-resolution textarea { width:100%; min-width:0; }
+body .mc-modal.mc-modal-workflow.pharma-request-view:has(.bhc-prescription-review-grid) {
+  --modal-workflow-viewport-inset:12px;
+  --modal-workflow-gap:16px;
+  max-width:calc(100vw - 24px) !important;
+}
+body .mc-modal.pharma-request-view:has(.bhc-prescription-review-grid) .mc-modal-header h2 { font-size:clamp(20px,3vw,26px); }
+.pharma-request-view .mc-modal-header .pharma-request-meta { display:flex; flex-wrap:wrap; align-items:center; gap:4px 10px; }
+.pharma-request-meta strong { padding:2px 8px; border-radius:999px; background:#dcecf8; color:#234e70; font-size:12px; }
+.pharma-request-sheet { color:#40566b; }
+.pharma-request-sheet section { border:1px solid var(--modal-line); border-radius:8px; overflow:hidden; }
+.pharma-request-sheet h3 { padding:10px 14px; margin:0; border-bottom:1px solid var(--modal-line); background:var(--modal-soft); color:#234e70; font-size:13px; font-weight:650; }
+.pharma-request-sheet dl { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px 16px; margin:0; padding:12px 14px; }
+.pharma-request-sheet dt { color:var(--modal-muted); font-size:12px; }
+.pharma-request-sheet dd { margin:2px 0 0; line-height:1.45; color:#34495e; }
+.pharma-request-sheet .bhc-prescription-file { background:#f4f8fc; }
+.pharma-request-sheet .bhc-prescription-file h3 { display:flex; align-items:center; gap:8px; }
+.pharma-request-sheet.bhc-prescription-review-grid { grid-auto-rows:max-content; }
+.pharma-request-sheet.bhc-prescription-review-grid .mc-modal-workflow-column { gap:12px; }
+.pharma-request-sheet.bhc-prescription-review-grid dl { gap:8px 16px; padding-block:10px; }
+.pharma-request-sheet.bhc-prescription-review-grid .medicine-request-steps { padding-block:12px; }
+.pharma-request-sheet section > p, .pharma-patient-stock > p, .pharma-patient-stock label { margin:12px 14px; }
+.pharma-request-sheet .bhc-prescription-stocks-heading h3 { display:flex; align-items:center; gap:8px; border:0; background:transparent; }
+.pharma-request-sheet .bhc-prescription-stocks > .bhc-prescription-stock-message { margin:0; }
+.pharma-patient-stock { border-top:1px solid var(--modal-line); }
+.pharma-patient-stock label { display:grid; gap:6px; font-size:13px; }
+.pharma-stock-chosen > p { margin:12px 14px; }
+.pharma-patient-stock .pharma-stock-confirmation { grid-template-columns:auto 1fr; align-items:center; }
+.pharma-request-sheet .pharma-select-stock-lot { min-height:34px; padding:6px 9px; font-size:12px; white-space:nowrap; }
+.pharma-select-stock-lot[aria-pressed="true"] { border-color:#176baf; background:#e4f1fa; }
+.pharma-stock-unavailable { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px 14px; padding:12px 14px; }
+.pharma-stock-unavailable p { flex:1 1 210px; min-width:0; margin:0; overflow-wrap:anywhere; }
+.pharma-stock-unavailable button { flex:none; }
+.pharma-patient-stock > .patient-alert { margin:12px 14px; padding:10px 12px; border:1px solid #e5b8bd; border-radius:6px; background:#fff4f5; color:#982f3b; font-size:12px; line-height:1.45; text-transform:none; }
+@container modal-workflow (min-width:760px) {
+  .mc-modal-workflow.pharma-request-view .pharma-request-details { grid-template-columns:minmax(0, 5fr) minmax(0, 7fr); }
+}
+@container modal-workflow (min-width:1000px) {
+  .pharma-request-sheet.bhc-prescription-review-grid h3 { padding-block:8px; }
+  .pharma-request-sheet .pharma-referral-particulars dl { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .pharma-request-sheet .bhc-prescription-file:not(.is-expanded) :is(.bhc-prescription-image-view,.bhc-prescription-pdf) {
+    height:clamp(235px,53dvh,500px);
+  }
+}
+@container modal-workflow (min-width:1180px) {
+  .pharma-request-sheet.bhc-prescription-review-grid .pharma-referred-medicine dl { grid-template-columns:repeat(4,minmax(0,1fr)); }
+}
+.pharmacist-request-list .pharma-request-tabs { display:flex; flex-wrap:wrap; gap:0 26px; margin-bottom:16px; padding:0; border:0; border-bottom:1px solid #dce6ef; background:transparent; }
+.pharmacist-request-list .pharma-request-tabs button { display:inline-flex; align-items:center; justify-content:center; gap:8px; min-width:0; min-height:44px; padding:12px 0; border:0; border-bottom:2px solid transparent; border-radius:0; background:transparent; color:#718396; font:500 12px/1.4 Arial,sans-serif; text-align:center; cursor:pointer; }
+.pharmacist-request-list .pharma-request-tabs button:hover { color:#176baf; }
+.pharmacist-request-list .pharma-request-tabs button[aria-pressed="true"] { border-bottom-color:#176baf; color:#176baf; font-weight:600; }
+.pharmacist-request-list :is(.pharma-request-tabs,.pharma-request-status-filters) button > .pharma-request-count { display:inline-flex; align-items:center; justify-content:center; flex:none; min-width:23px; height:23px; padding:2px 7px; border:0; border-radius:20px; background:#dcebf7; color:#1c5a8d; font:600 11px/1 Arial,sans-serif; font-variant-numeric:tabular-nums; }
+.pharmacist-request-list .pharma-request-tabs button[aria-pressed="true"] > .pharma-request-count { background:#176baf; color:#fff; }
+.pharma-request-status-row { display:flex; align-items:center; flex-wrap:wrap; gap:8px 20px; margin:0 0 16px; }
+.pharma-request-status-row > span { color:#60758b; font-size:12px; }
+.pharma-request-status-filters { display:flex; flex-wrap:wrap; gap:18px; }
+.pharma-request-status-filters button { display:inline-flex; align-items:center; justify-content:center; gap:7px; min-height:36px; padding:6px 0; border:0; border-bottom:2px solid transparent; border-radius:0; background:transparent; color:#718396; font:500 12px/1.4 Arial,sans-serif; cursor:pointer; }
+.pharma-request-status-filters button:hover { color:#176baf; }
+.pharma-request-status-filters button[aria-pressed="true"] { border-bottom-color:#176baf; color:#176baf; font-weight:600; }
+.pharma-request-status-filters button[aria-pressed="true"] > .pharma-request-count { background:#176baf; color:#fff; }
+.pharma-request-tabs button:focus-visible, .pharma-request-status-filters button:focus-visible { outline:2px solid #176baf; outline-offset:3px; }
+.pharmacist-request-list .pharma-request-result-count { margin:0 0 10px; color:#60758b; font-size:12px; }
 .pharmacist-request-list .cho-request-actions { display:flex; gap:7px; align-items:center; flex-wrap:nowrap; }
+.pharmacist-request-list.pharmacist-medicine-list > .pharma-prescription-list { flex:1; display:flex; flex-direction:column; gap:12px; min-width:0; min-height:0; }
+.pharmacist-request-list .pharma-prescription-list .cho-medicine-card-grid {
+  --monitor-columns: minmax(150px, 1.2fr) minmax(145px, 1.15fr) minmax(125px, 1fr) minmax(110px, .9fr) minmax(130px, .9fr) minmax(210px, 1.3fr);
+  min-width: 920px;
+}
+.pharma-prescription-actions { display:grid; gap:6px; min-width:0; }
+.pharma-prescription-actions select { width:100%; min-width:0; }
 .pharmacist-shell .cho-main .pharmacist-request-list .cho-request-actions > button { display:inline-flex; align-items:center; justify-content:center; gap:7px; height:34px; min-height:34px; padding:0 12px; box-sizing:border-box; line-height:1; white-space:nowrap; border-width:1px; border-style:solid; }
 .pharmacist-shell .cho-main .pharmacist-request-list .cho-request-actions > button > svg { width:13px; height:13px; flex-shrink:0; }
-.pharmacist-request-list table :is(th,td):last-child { text-align:left; white-space:nowrap; }
 .pharma-request-pagination { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; padding-top:18px; }
 .pharma-request-pagination button { min-height:32px; padding:6px 10px; border:1px solid #d4e3ef; border-radius:5px; color:#176baf; background:#fff; font:inherit; font-size:12px; cursor:pointer; }
 .pharma-request-pagination button:disabled { opacity:.45; cursor:default; }
 .pharma-request-pagination nav, .pharma-request-pagination nav > span { display:inline-flex; align-items:center; gap:5px; }
 .pharma-request-pagination button[aria-current="page"] { color:white; background:#176baf; border-color:#176baf; }
-@media(max-width:600px) { .pharma-request-tabs { gap:14px; } .pharmacist-shell .cho-main .pharmacist-request-list .cho-patient-list-panel { padding:16px 12px; } }
+@media(max-width:600px) {
+  .pharmacist-request-list .pharma-request-tabs { gap:0 16px; }
+  .pharmacist-request-list .pharma-request-tabs button { gap:6px; padding:12px 0; font-size:12px; }
+  .pharma-request-status-row { gap:8px; }
+  .pharma-request-status-row > span { width:100%; }
+  .pharma-request-status-filters { width:100%; gap:18px; }
+  .pharma-request-status-filters button { gap:6px; padding:6px 0; }
+}
+
+.pharma-doctor-prescription-sheet .pharma-doctor-prescription-layout {
+  display:grid;
+  grid-template-columns:minmax(320px,.9fr) minmax(0,1.3fr);
+  align-items:start;
+  gap:14px;
+}
+.pharma-doctor-prescription-preview,
+.pharma-doctor-prescription-details > section { min-width:0; overflow:hidden; border:1px solid var(--modal-line); border-radius:8px; background:#fff; }
+.pharma-doctor-prescription-preview > h3,
+.pharma-doctor-prescription-details > section > h3 {
+  display:flex;
+  align-items:center;
+  gap:8px;
+  margin:0;
+  padding:10px 14px;
+  border-bottom:1px solid var(--modal-line);
+  background:var(--modal-soft);
+  color:#234e70;
+  font-size:13px;
+  font-weight:650;
+}
+.pharma-doctor-prescription-preview > h3 svg { color:var(--modal-primary); }
+.pharma-doctor-prescription-preview-toolbar { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:8px 10px; background:#f6f9fc; color:#52697f; font-size:11px; }
+.pharma-doctor-prescription-preview-toolbar > span:first-child { padding:5px 8px; border-radius:4px; background:#e4eef7; color:#234e70; font-weight:650; }
+.pharma-doctor-prescription-preview-toolbar button { display:grid; width:30px; height:28px; place-items:center; border:1px solid #c9dceb; border-radius:5px; background:white; color:#176baf; cursor:pointer; }
+.pharma-doctor-prescription-preview-toolbar button:hover { background:#edf6fd; }
+.pharma-doctor-prescription-preview-stage { display:grid; place-items:start center; min-height:440px; max-height:65dvh; overflow:auto; padding:14px; background:#aebdca; }
+.pharma-doctor-prescription-paper { width:min(100%,510px); min-height:520px; padding:30px 28px; border:1px solid #bac8d3; background:#fff; box-shadow:0 5px 14px #18344b2e; color:#18344b; }
+.pharma-doctor-prescription-paper > header { display:grid; justify-items:center; gap:3px; padding:0 0 14px; border-bottom:1px solid #9eafbd; background:#fff; color:#18344b; }
+.pharma-doctor-prescription-paper > header strong { font-size:20px; letter-spacing:.03em; }
+.pharma-doctor-prescription-paper > header span { color:#52697f; font-size:11px; }
+.pharma-doctor-prescription-paper > header h4 { margin:12px 0 0; font-size:17px; letter-spacing:.08em; }
+.pharma-doctor-prescription-paper-meta { display:flex; justify-content:space-between; gap:10px; margin:16px 0; font-size:10px; }
+.pharma-doctor-prescription-paper-meta span,
+.pharma-doctor-prescription-paper-patient { display:grid; gap:4px; }
+.pharma-doctor-prescription-paper-meta b,
+.pharma-doctor-prescription-paper-patient strong { color:#18344b; font-size:12px; }
+.pharma-doctor-prescription-paper-patient { padding-bottom:14px; border-bottom:1px solid #d8e0e7; font-size:10px; }
+.pharma-doctor-prescription-paper-rx { display:grid; grid-template-columns:34px minmax(0,1fr); gap:12px; min-height:185px; padding:20px 0; border-bottom:1px solid #d8e0e7; }
+.pharma-doctor-prescription-paper-rx > span { color:#176baf; font-family:Georgia,serif; font-size:34px; font-weight:700; line-height:1; }
+.pharma-doctor-prescription-paper-rx > div { display:grid; align-content:start; gap:8px; min-width:0; }
+.pharma-doctor-prescription-paper-rx strong { color:#18344b; font-size:15px; overflow-wrap:anywhere; }
+.pharma-doctor-prescription-paper-rx span { color:#40566b; font-size:12px; line-height:1.4; overflow-wrap:anywhere; }
+.pharma-doctor-prescription-paper > footer { display:grid; justify-items:end; gap:6px; margin:48px 4px 0 auto; padding-top:8px; border-top:1px solid #6d8293; color:#52697f; font-size:10px; text-align:center; }
+.pharma-doctor-prescription-paper > footer strong { color:#18344b; font-size:12px; }
+.pharma-doctor-prescription-details { gap:12px; }
+.pharmacist-request-list .pharma-prescription-list .cho-request-status { text-transform:uppercase; }
+.pharma-prescription-status-cell { display:grid; justify-items:start; gap:4px; }
+.pharma-prescription-status-cell > small { color:#52697f; font-size:10px; }
+.pharma-doctor-prescription-details dl { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px 16px; margin:0; padding:12px 14px; }
+.pharma-doctor-prescription-details .pharma-referred-medicine dl { grid-template-columns:repeat(3,minmax(0,1fr)); }
+.pharma-doctor-prescription-details .pharma-doctor-prescription-items { display:grid; gap:6px; padding:8px 12px; }
+.pharma-doctor-prescription-items button { display:flex; align-items:center; justify-content:space-between; gap:12px; min-width:0; padding:9px 11px; border:1px solid #d4e3ef; border-radius:6px; background:#fff; color:#40566b; text-align:left; cursor:pointer; }
+.pharma-doctor-prescription-items button[aria-pressed="true"] { border-color:#91bde2; background:#e8f3fc; }
+.pharma-doctor-prescription-items button:disabled { opacity:.65; cursor:wait; }
+.pharma-doctor-prescription-items button > span { display:grid; gap:3px; min-width:0; }
+.pharma-doctor-prescription-items strong { color:#234e70; font-size:13px; overflow-wrap:anywhere; }
+.pharma-doctor-prescription-items small { color:#52697f; font-size:11px; overflow-wrap:anywhere; }
+@media(max-width:900px) {
+  .pharma-doctor-prescription-sheet .pharma-doctor-prescription-layout { grid-template-columns:minmax(0,1fr); }
+  .pharma-doctor-prescription-preview-stage { min-height:350px; }
+  .pharma-doctor-prescription-paper { min-height:460px; }
+}
+@media(max-width:600px) {
+  .pharma-doctor-prescription-preview-stage { min-height:300px; max-height:55dvh; padding:10px; }
+  .pharma-doctor-prescription-paper { min-height:420px; padding:22px 18px; }
+  .pharma-doctor-prescription-details dl,
+  .pharma-doctor-prescription-details .pharma-referred-medicine dl { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}

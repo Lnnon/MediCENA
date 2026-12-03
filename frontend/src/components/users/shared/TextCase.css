@@ -1,0 +1,29 @@
+/* Shared by every role, including forms rendered in portal dialogs. */
+body :is(input:not([type]), input[type="text"], input[type="search"], textarea, select, [role="option"]) {
+  text-transform: uppercase;
+}
+
+/* Existing records use the same display even before they are edited. */
+body :is(table tbody, [role="table"], .bhc-scroll-cards, .cho-staff-card,
+  .patient-table-row, .bhc-table-row, .cho-user-list, .profile-identity-card h2,
+  .profile-detail-grid strong, .mc-modal dd) {
+  text-transform: uppercase;
+}
+
+/* Explicit child rules in role styles must not restore title case on data. */
+body :is(table tbody, [role="table"], .bhc-scroll-cards, .cho-staff-card,
+  .cho-staff-scroll, .cho-user-list, .patient-table-row, .bhc-table-row,
+  .doc-consultation-cards, .patient-referral-history-page, .pharma-prescription-list,
+  .opd-referral-card, .doc-consultation-card, .patient-referral-card, .notification-card)
+  :is(td, th, [role="cell"], h2, h3, p, span, strong, em, dt, dd, time, .patient-card-name) {
+  text-transform: uppercase;
+}
+
+/* Keep login details and other case-sensitive values readable as entered. */
+body :is(input[type="email"], input[type="url"], input[type="password"],
+  input[autocomplete~="username"], input[autocomplete~="current-password"],
+  input[autocomplete~="new-password"], input[autocomplete~="one-time-code"],
+  input[name*="username" i], input[name*="password" i], input[id="user-id"],
+  [data-preserve-case], [data-preserve-case] *, a[href^="mailto:"], a[href^="https:"]) {
+  text-transform: none !important;
+}

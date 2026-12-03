@@ -1,7 +1,7 @@
 from django.core.management.base import BaseCommand
 from django.db import transaction
-from core.medicine_catalog import MEDICINE_CATALOG
-from core.models import MedicineCatalogEntry
+from core.data.medicine_catalog import MEDICINE_CATALOG
+from core.models.medicines import MedicineCatalogEntry
 
 
 class Command(BaseCommand):

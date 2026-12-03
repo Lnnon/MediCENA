@@ -1,0 +1,28 @@
+@media screen {
+  body .mc-modal.doc-prescription-dialog { width: min(1200px, calc(100vw - 48px)) !important; max-height: calc(100dvh - 48px) !important; overflow: hidden !important; }
+  body .mc-modal.doc-prescription-dialog .doc-prescription-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; margin: 0; padding: 20px 24px; }
+  .doc-prescription-step { margin: 0 0 18px; color: var(--modal-muted); font-size: 13px; line-height: 1.5; }
+  .doc-prescription-body > fieldset { margin: 0; padding: 0; border: 0; }
+  .doc-prescription-legend { display: flex; align-items: center; justify-content: space-between; width: 100%; margin-bottom: 12px; font-size: 14px; font-weight: 600; }
+  .doc-prescription-legend span { color: #60758b; font-size: 12px; font-weight: 400; }
+  .doc-prescription-items { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-bottom: 16px; }
+  .doc-prescription-medicine-card { min-width: 0; padding: 16px; border: 1px solid #d3e2ee; border-radius: 10px; background: white; }
+  .doc-prescription-medicine-card > header { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 14px; padding: 0; background: transparent; }
+  .doc-prescription-medicine-card h3 { margin: 0; font-size: 14px; color: #183953; }
+  .doc-prescription-remove { display: inline-flex; align-items: center; gap: 5px; padding: 5px 7px; border: 1px solid #e9cbd1; border-radius: 5px; background: white; color: #a53045; font: inherit; font-size: 12px; cursor: pointer; }
+  .doc-prescription-inputs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .doc-prescription-inputs :is(label, .doc-prescription-medicine-name) { display: grid; align-content: start; gap: 6px; min-width: 0; color: #405b72; font-size: 12px; }
+  .doc-prescription-medicine-name { grid-column: 1 / -1; }
+  .doc-prescription-inputs input, .doc-prescription-inputs select { width: 100%; min-width: 0; }
+  .doc-prescription-inputs label:last-child { grid-column: 1 / -1; max-width: 50%; padding-right: 6px; }
+  .doc-prescription-draft { margin: 14px 0 0; color: #60758b; font-size: 12px; }
+  .doc-prescription-notice { padding: 12px; border: 1px solid #d3e2ee; border-radius: 6px; background: #f1f7fc; }
+  .doc-prescription-dialog :disabled { cursor: default; }
+}
+@media (max-width: 800px) {
+  .doc-prescription-items { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 600px) {
+  body .mc-modal.doc-prescription-dialog { width: calc(100vw - 24px) !important; max-width: calc(100vw - 24px) !important; max-height: calc(100dvh - 24px) !important; }
+  body .mc-modal.doc-prescription-dialog .doc-prescription-body { padding: 16px; }
+}

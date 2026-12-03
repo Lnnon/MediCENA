@@ -1,0 +1,31 @@
+.report-export-dialog { width: min(620px, calc(100% - 32px)); max-height: calc(100dvh - 40px); margin: auto; padding: 0; overflow-y: auto; overscroll-behavior: contain; border: 1px solid #c8dceb; border-radius: 14px; background: #fff; color: #163553; font-family: inherit; }
+.report-export-dialog::backdrop { background: #102c4780; }
+body dialog.mc-modal.report-export-dialog { width: min(680px, calc(100vw - 32px)) !important; max-width: calc(100vw - 32px) !important; max-height: min(850px, calc(100dvh - 32px)) !important; }
+.report-export-content { padding: 24px; }
+.report-export-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+.report-export-heading > div { min-width: 0; }
+.report-export-heading span { color: #176baf; font-size: 12px; font-weight: 600; }
+.report-export-heading h2 { margin: 5px 0 0; font-size: 22px; line-height: 1.3; overflow-wrap: anywhere; }
+.report-export-close { display: grid; place-items: center; flex: none; width: 44px; height: 44px; padding: 0; border: 1px solid #cfe0ef; border-radius: 9px; background: #f5faff; color: #163553; cursor: pointer; }
+.report-export-content > p { margin: 16px 0; color: #4c647d; font-size: 14px; line-height: 1.6; }
+.report-export-search { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 12px; border: 1px solid #cfe0ef; border-radius: 8px; color: #4c647d; }
+.report-export-search input { min-width: 0; width: 100%; min-height: 44px; padding: 8px 0; border: 0; background: transparent; color: #163553; font: inherit; font-size: 16px; }
+.report-export-search:focus-within { outline: 2px solid #176baf; outline-offset: 2px; }
+.report-export-search input:focus { outline: none; }
+.report-export-selection { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin: 12px 0; font-size: 13px; }
+.report-export-selection > span { flex: 1 1 160px; }
+.report-export-selection button { min-height: 44px; padding: 8px 12px; border: 1px solid #cfe0ef; border-radius: 7px; background: #f5faff; color: #176baf; font: inherit; cursor: pointer; }
+.report-export-checklist { margin: 0; padding: 0; border: 0; }
+.report-export-checklist legend { margin-bottom: 8px; padding: 0; font-size: 14px; font-weight: 600; }
+.report-export-checklist label { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 12px 8px; border-bottom: 1px solid #e0ebf4; cursor: pointer; }
+.report-export-checklist label > span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.report-export-checklist input[type="checkbox"] { flex: none; width: 20px; height: 20px; margin: 0; accent-color: #176baf; }
+.report-export-checklist small { flex: none; color: #4c647d; font-size: 12px; }
+.report-export-content > .report-export-count { color: #163553; font-weight: 600; }
+.report-export-content > .report-export-error { color: #a52e3d; }
+.report-export-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 10px; padding-top: 16px; border-top: 1px solid #e0ebf4; }
+.report-export-actions button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 10px 16px; border: 1px solid #cfe0ef; border-radius: 8px; background: #f5faff; color: #176baf; font: inherit; font-weight: 600; cursor: pointer; }
+.report-export-actions .report-export-download { border-color: #176baf; background: #176baf; color: #fff; }
+.report-export-actions button:disabled { opacity: .5; cursor: not-allowed; }
+.report-export-dialog button:focus-visible, .report-export-dialog input[type="checkbox"]:focus-visible { outline: 2px solid #176baf; outline-offset: 3px; }
+@media (max-width: 480px) { .report-export-content { padding: 18px; } .report-export-heading h2 { font-size: 19px; } .report-export-actions > button { flex: 1 1 100%; } }

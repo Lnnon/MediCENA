@@ -1,0 +1,184 @@
+:is(.medical-workspace, .cho-workspace, .patient-workspace) > :is(.bhc-header, .cho-header, .doc-header, .patient-header) {
+  background: #eff6fc;
+  border-bottom-color: #dce7f2;
+}
+
+.workspace-notification,
+.workspace-account {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #142e50;
+  font: inherit;
+  cursor: pointer;
+}
+
+.workspace-notification {
+  position: relative;
+  display: grid;
+  width: 44px;
+  place-items: center;
+}
+
+.workspace-notification-count {
+  position: absolute;
+  top: 3px;
+  right: -3px;
+  display: grid;
+  min-width: 20px;
+  min-height: 20px;
+  padding: 0 4px;
+  place-items: center;
+  border: 1px solid #eff6fc;
+  border-radius: 999px;
+  background: #075bb5;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.workspace-account {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-inline: 8px;
+  background: transparent;
+  font-size: 14px;
+  font-weight: 700;
+  text-align: left;
+}
+
+.profile-avatar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 50%;
+  background: #d1e6fb;
+  color: #075bb5;
+}
+
+.profile-avatar > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.workspace-account-avatar {
+  width: 36px;
+  height: 36px;
+}
+
+.workspace-account-name {
+  max-width: 180px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.workspace-account-chevron {
+  flex: none;
+}
+
+.workspace-account-dropdown {
+  position: relative;
+  grid-column: 4;
+}
+
+.workspace-account:is(:hover, [aria-expanded="true"]) {
+  background: #d2e5f6;
+}
+
+.workspace-account[aria-expanded="true"] .workspace-account-chevron {
+  transform: rotate(180deg);
+}
+
+.workspace-account-menu {
+  position: absolute;
+  z-index: 41;
+  inset-block-start: calc(100% + 8px);
+  inset-inline-end: 0;
+  width: 164px;
+  padding: 5px;
+  border: 1px solid #d4e5f2;
+  border-radius: 8px;
+  background: #fff;
+  box-shadow: 0 8px 24px #142e5024;
+}
+
+.workspace-account-menu > button {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  min-height: 40px;
+  padding: 7px 10px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: #142e50;
+  font: inherit;
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.workspace-account-menu > button:hover { background: #edf6fd; }
+.workspace-account-menu > button[aria-current="page"] { background: #edf6fd; color: #176baf; font-weight: 600; }
+.workspace-account-menu > button:focus-visible { outline: 2px solid #075bb5; outline-offset: -2px; }
+.workspace-account-menu > .workspace-account-logout { color: #ad3346; }
+.workspace-account-menu > .workspace-account-logout:hover { background: #fff1f2; }
+
+.workspace-notification:hover {
+  background: #e2eef9;
+}
+
+:is(.medical-workspace, .cho-workspace, .patient-workspace) :is(.workspace-notification, .workspace-account):focus-visible {
+  outline: 2px solid #075bb5;
+  outline-offset: 2px;
+}
+
+@media (max-width: 540px) {
+  .workspace-notification {
+    width: 40px;
+  }
+
+  .workspace-account {
+    gap: 4px;
+    padding-inline: 4px;
+  }
+
+  .workspace-account-avatar {
+    width: 32px;
+    height: 32px;
+  }
+
+  .workspace-account-name {
+    display: none;
+  }
+
+}
+
+@media (max-width: 380px) {
+  :is(.medical-workspace, .cho-workspace, .patient-workspace) :is(.bhc-topnav, .cho-topnav, .doc-topnav, .patient-topnav) {
+    padding-inline: 10px;
+  }
+
+  :is(.bhc-topnav, .cho-topnav, .doc-topnav, .patient-topnav) > :is(.bhc-brand, .cho-brand, .doc-brand, .patient-brand) {
+    gap: 6px;
+    padding-inline: 0;
+  }
+
+  :is(.medical-workspace, .cho-workspace, .patient-workspace) :is(.bhc-brand, .cho-brand, .doc-brand, .patient-brand) img {
+    width: 84px;
+  }
+
+  :is(.bhc-topnav, .cho-topnav, .doc-topnav, .patient-topnav) .workspace-role-label {
+    padding-left: 6px;
+    font-size: 11px;
+  }
+}

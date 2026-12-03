@@ -1,0 +1,399 @@
+/* Shared dialog presentation. Navigation drawers keep their navigation layout. */
+:root {
+  --modal-primary: #176baf;
+  --modal-primary-hover: #11558c;
+  --modal-ink: #183953;
+  --modal-muted: #60758b;
+  --modal-line: #d3e2ee;
+  --modal-soft: #f1f7fc;
+  --modal-danger: #b73547;
+}
+
+@media screen {
+  body .patient-modal-backdrop {
+    padding: 24px;
+    overflow: auto;
+    overscroll-behavior: contain;
+    background: rgb(17 43 67 / 45%);
+    backdrop-filter: blur(5px);
+  }
+  body .mc-modal.mc-modal {
+    box-sizing: border-box;
+    width: min(1080px, calc(100vw - 48px)) !important;
+    max-width: calc(100vw - 48px) !important;
+    max-height: min(780px, calc(100dvh - 48px), calc((100vw - 48px) * .76)) !important;
+    min-width: 0;
+    padding: 0 !important;
+    gap: 0;
+    overflow: auto !important;
+    overscroll-behavior: contain;
+    border: 1px solid var(--modal-line) !important;
+    border-radius: 14px !important;
+    background: #fff !important;
+    color: var(--modal-ink);
+    font-family: inherit;
+    font-size: 14px;
+    line-height: 1.5;
+    text-align: left;
+    box-shadow: 0 24px 80px rgb(12 39 65 / 24%);
+    color-scheme: light;
+  }
+  body dialog.mc-modal { position: fixed; inset: 0; margin: auto !important; }
+  body dialog.mc-modal:not([open]) { display: none !important; }
+  body :is(dialog.mc-modal[open], .patient-modal.mc-modal:not(dialog)) { display: flex; flex-direction: column; }
+  body .mc-modal::backdrop { background: rgb(17 43 67 / 45%); backdrop-filter: blur(5px); }
+  body .mc-modal *, body .mc-modal *::before, body .mc-modal *::after { box-sizing: border-box; }
+  body .mc-modal [hidden] { display: none !important; }
+  body .mc-modal > * { min-width: 0; flex-shrink: 0; }
+  body .mc-modal .mc-modal-header {
+    position: sticky;
+    top: 0;
+    z-index: 6;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: nowrap;
+    flex-shrink: 0;
+    gap: 16px;
+    width: 100%;
+    min-height: 80px;
+    margin: 0;
+    padding: 18px 24px;
+    border: 0;
+    border-bottom: 1px solid var(--modal-line);
+    background: var(--modal-soft);
+    color: var(--modal-ink);
+  }
+  body .mc-modal .mc-modal-header > :first-child { min-width: 0; }
+  body .mc-modal .mc-modal-header h2 {
+    margin: 0;
+    color: var(--modal-ink);
+    font-size: 20px;
+    font-weight: 650;
+    line-height: 1.35;
+    letter-spacing: -.2px;
+    overflow-wrap: anywhere;
+  }
+  body .mc-modal .mc-modal-header :is(p, small) { display: block; margin: 5px 0 0; color: var(--modal-muted); font-size: 13px; line-height: 1.5; }
+  body .mc-modal .mc-modal-header > div > span { color: var(--modal-primary); font-size: 12px; font-weight: 600; }
+  body .mc-modal .mc-modal-body { min-width: 0; max-height: none; padding: 24px; overflow: visible; }
+  body .mc-modal > :is(dl, p, h3, .patient-account-details, .department-table-wrap, .referral-log, .doc-consultation-summary, .bhc-list-detail-identity, .cho-patient-preview-identity, .cho-emergency-contact, .bhc-list-tabs) { margin: 18px 24px; }
+  body .mc-modal > :is(dl, .patient-account-details) { padding: 0; }
+  body .mc-modal > h3 { font-size: 15px; }
+  body .mc-modal > dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  body .mc-modal :is(dl, label, section, fieldset, form) { min-width: 0; }
+  body .mc-modal :is(dd, dt, p, label) { overflow-wrap: anywhere; }
+  body .mc-modal .mc-modal-form {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: 18px;
+    margin: 0;
+    padding: 24px;
+    max-height: none !important;
+    overflow: visible !important;
+  }
+  body .mc-modal .mc-modal-form > :not(label) { grid-column: 1 / -1; }
+  body .mc-modal .mc-modal-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+  body .mc-modal .mc-modal-fields:not(form) { margin: 0; padding: 0; }
+  body .mc-modal .mc-modal-fields > :is(h3, h4, p, small, section, fieldset, header, footer, .patient-registration-heading, .bhc-form-section-title, .patient-form-actions, .medicine-form-actions) { grid-column: 1 / -1; }
+  body .mc-modal :is(.mc-modal-form, .mc-modal-fields) > :is(label:has(textarea), .full, .full-width, .form-full, .bhc-dispense-notes, .referral-full-width, .referral-form-wide, .doc-consultation-field-full) { grid-column: 1 / -1; }
+  body .mc-modal .mc-modal-form label { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; align-items: start; gap: 6px; margin: 0; color: #405b72; font-size: 13px; font-weight: 500; }
+  body .mc-modal .mc-modal-form label > span { justify-self: start; align-self: start; text-align: left; white-space: normal; }
+  body .mc-modal .mc-modal-form label:has(> input:is([type='checkbox'], [type='radio'])) { display: flex !important; flex-direction: row !important; align-items: flex-start; gap: 9px; }
+  body .mc-modal input:is([type='checkbox'], [type='radio']) { flex: 0 0 17px; width: 17px !important; min-width: 17px; height: 17px; min-height: 17px; margin: 2px 0; accent-color: var(--modal-primary); }
+  body .mc-modal .notification-checkbox-group { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; padding: 14px; border: 1px solid var(--modal-line); border-radius: 8px; }
+  body .mc-modal .notification-checkbox-group label { padding: 10px; background: #f7fbfe; border-radius: 6px; }
+  body .mc-modal .mc-modal-body .mc-modal-form { padding: 0; }
+  body .mc-modal :is(input:not([type='checkbox']):not([type='radio']):not([type='file']):not([type='hidden']):not([type='color']), select, textarea) {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    border: 1px solid #cbdde9;
+    border-radius: 7px;
+    background: #fbfdff;
+    color: var(--modal-ink);
+    font-family: inherit;
+    font-size: 14px;
+    line-height: 1.4;
+  }
+  body .mc-modal :is(input:not([type='checkbox']):not([type='radio']):not([type='file']):not([type='hidden']):not([type='color']), select) { min-height: 42px; height: auto; padding: 10px 12px; }
+  body .mc-modal textarea { min-height: 100px; padding: 11px 12px; resize: vertical; }
+  body .mc-modal :is(input, select, textarea):disabled { color: #647a8d; background: #edf3f7; }
+  body .mc-modal .mc-modal-actions.mc-modal-actions {
+    position: sticky;
+    bottom: 0;
+    z-index: 5;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    flex-shrink: 0;
+    gap: 10px;
+    width: 100%;
+    margin: 0;
+    padding: 16px 24px;
+    border: 0;
+    border-top: 1px solid var(--modal-line);
+    background: var(--modal-soft);
+  }
+  body .mc-modal .mc-modal-form > .mc-modal-actions { grid-column: 1 / -1; width: calc(100% + 48px); max-width: none; margin: 6px -24px -24px; }
+  body .mc-modal :is(.mc-modal-button, .mc-modal-choice, .mc-modal-actions button) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 1 auto;
+    gap: 7px;
+    width: auto;
+    min-width: 0;
+    min-height: 42px;
+    height: auto;
+    margin: 0;
+    padding: 10px 16px;
+    border: 1px solid #bfd7e9 !important;
+    border-radius: 7px !important;
+    background: #edf6fd !important;
+    color: #165b94 !important;
+    font-family: inherit;
+    font-size: 14px !important;
+    font-weight: 600;
+    line-height: 1.35;
+    text-align: center;
+    text-decoration: none;
+    white-space: normal;
+    cursor: pointer;
+    box-shadow: none;
+  }
+  body .mc-modal :is(.mc-modal-primary, .mc-modal-actions button[type='submit'], .mc-modal-actions .is-primary, .mc-modal-actions .primary-action-button) { color: #fff !important; background: var(--modal-primary) !important; border-color: var(--modal-primary) !important; }
+  body .mc-modal :is(.mc-modal-danger, .mc-modal-actions button.mc-modal-danger, .mc-modal-actions .danger) { color: #fff !important; background: var(--modal-danger) !important; border-color: var(--modal-danger) !important; }
+  body .mc-modal :is(.mc-modal-button, .mc-modal-actions button):hover:not(:disabled) { filter: brightness(.95); }
+  body .mc-modal .mc-modal-primary:hover:not(:disabled) { background: var(--modal-primary-hover) !important; }
+  body .mc-modal button.mc-modal-icon-button { flex: 0 0 40px; width: 40px; min-width: 40px; height: 40px; min-height: 40px; padding: 0 !important; }
+  body .mc-modal .mc-modal-icon-button svg { display: block; flex: 0 0 18px !important; width: 18px !important; height: 18px !important; }
+  body .mc-modal .mc-modal-choice[aria-pressed='true'] { color: #fff !important; background: var(--modal-primary) !important; border-color: var(--modal-primary) !important; }
+  body .mc-modal .mc-modal-button svg, body .mc-modal .mc-modal-actions button svg { width: 17px; height: 17px; flex-shrink: 0; }
+  body .mc-modal-close.mc-modal-close {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 40px !important;
+    width: 40px !important;
+    min-width: 40px;
+    height: 40px !important;
+    min-height: 40px;
+    margin: 0;
+    padding: 0 !important;
+    border: 1px solid #bfd7e9 !important;
+    border-radius: 8px !important;
+    background: #e9f3fc !important;
+    color: #1765a3 !important;
+    cursor: pointer;
+    box-shadow: none !important;
+  }
+  body .mc-modal-close svg { width: 19px !important; height: 19px !important; flex-shrink: 0; stroke-width: 2; }
+  body .mc-modal-close:hover:not(:disabled) { background: #dcecf9 !important; border-color: #96bddc !important; }
+  body .mc-modal :is(button, input, select, textarea):focus-visible { outline: 3px solid #92c6ec; outline-offset: 3px; }
+  body .mc-modal button:disabled { opacity: .55; cursor: not-allowed; filter: none; }
+  body .mc-modal :is(img, video, iframe) { max-width: 100%; }
+  body .mc-modal :is(.analytics-chart-scroll, .analytics-table-scroll, .department-table-wrap) { min-width: 0; max-width: 100%; overflow-x: auto; }
+  body .mc-modal :is(.bhc-request-sheet-summary, .pharma-request-summary, .cho-staff-review-content, .patient-referral-detail-grid) { min-width: 0; }
+  body .mc-modal .report-export-content { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; padding: 0; }
+  body .mc-modal .report-export-content > :is(header, footer, p, fieldset) { grid-column: 1 / -1; }
+  body .mc-modal .report-export-content > :not(header):not(footer) { margin-inline: 24px; }
+  body .mc-modal .report-export-checklist { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); max-height: 280px; }
+  body .mc-modal .report-export-checklist legend { padding-inline: 6px; }
+  body .mc-modal .referral-qr-body { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 18px; }
+  body .mc-modal .referral-qr-body > p { grid-column: 1 / -1; margin: 0; }
+  body .mc-modal .referral-qr-actions { display: grid; gap: 12px; align-content: center; margin: 0; }
+  body .mc-modal .referral-qr-preview { max-height: 280px; }
+  body .mc-modal .referral-qr-preview video { max-height: 280px; object-fit: cover; }
+  body .mc-modal .clinical-document { width: 100%; max-width: 900px; margin-inline: auto; }
+  body .mc-modal .bhc-patient-cart-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 16px; }
+  body .mc-modal .bhc-patient-cart-heading h3 { display: inline-flex; align-items: center; gap: 8px; margin: 0; font-size: 16px; }
+  body .mc-modal .bhc-patient-cart-heading > span { color: var(--modal-muted); font-size: 13px; }
+  body .mc-modal :is(.bhc-patient-cart-lines, .medicine-cart-items) { display: grid; gap: 12px; max-height: 330px; margin: 16px 0 0; padding: 0; overflow: auto; list-style: none; }
+  body .mc-modal :is(.bhc-patient-cart-lines > li, .medicine-cart-item) { display: grid; grid-template-columns: minmax(0, 1fr) 140px 40px; align-items: center; gap: 16px; padding: 14px 16px; border: 1px solid var(--modal-line); border-radius: 8px; background: #f7fbfe; }
+  body .mc-modal :is(.bhc-patient-cart-lines > li, .medicine-cart-item) > div { display: grid; gap: 4px; min-width: 0; }
+  body .mc-modal :is(.bhc-patient-cart-lines, .medicine-cart-items) strong { color: var(--modal-ink); font-size: 14px; overflow-wrap: anywhere; }
+  body .mc-modal :is(.bhc-patient-cart-lines, .medicine-cart-items) :is(small, span) { color: var(--modal-muted); font-size: 13px; }
+  body .mc-modal :is(.bhc-patient-cart-hint, .medicine-cart-summary) { margin: 10px 0 0; color: var(--modal-muted); font-size: 13px; }
+  body .mc-modal .bhc-referral-stub { border-radius: 0; }
+  body .page-loading-popup { border-color: var(--modal-line); color: var(--modal-ink); border-radius: 14px; }
+  body .page-loading-popup[open] { width: min(330px, calc(100vw - 32px)); grid-template-columns: auto minmax(0, 1fr); align-items: center; text-align: left; }
+  body .page-loading-popup::backdrop { background: rgb(17 43 67 / 45%); backdrop-filter: blur(5px); }
+}
+
+@media screen and (max-width: 767px) {
+  body .patient-modal-backdrop { padding: 12px; align-items: center; }
+  body .mc-modal.mc-modal {
+    width: min(560px, calc(100vw - 24px)) !important;
+    max-width: calc(100vw - 24px) !important;
+    min-height: min(480px, calc(100dvh - 24px));
+    max-height: calc(100dvh - 24px) !important;
+    border-radius: 12px !important;
+  }
+  body .mc-modal .mc-modal-header { gap: 12px; min-height: 74px; padding: 16px; }
+  body .mc-modal .mc-modal-header h2 { font-size: 19px; }
+  body .mc-modal .mc-modal-body { padding: 18px 16px; }
+  body .mc-modal > :is(dl, p, h3, .patient-account-details, .department-table-wrap, .referral-log, .doc-consultation-summary, .bhc-list-detail-identity, .cho-patient-preview-identity, .cho-emergency-contact, .bhc-list-tabs) { margin: 16px; }
+  body .mc-modal .mc-modal-form { padding: 18px 16px; }
+  body .mc-modal :is(.mc-modal-form, .mc-modal-fields, .cho-staff-review-content, .patient-id-body, .referral-qr-body, .report-export-content, .report-export-checklist), body .mc-modal > dl { grid-template-columns: minmax(0, 1fr); }
+  body .mc-modal :is(.mc-modal-form, .mc-modal-fields) > * { grid-column: 1 / -1 !important; }
+  body .mc-modal .mc-modal-form label { font-size: 14px; }
+  body .mc-modal .notification-checkbox-group { grid-template-columns: minmax(0, 1fr); }
+  body .mc-modal button.mc-modal-icon-button { width: 44px; height: 44px; min-width: 44px; min-height: 44px; }
+  body .mc-modal :is(input:not([type='checkbox']):not([type='radio']), select, textarea) { font-size: 16px; }
+  body .mc-modal .mc-modal-actions.mc-modal-actions { padding: 14px 16px max(14px, env(safe-area-inset-bottom)); gap: 9px; margin-top: auto; }
+  body .mc-modal .mc-modal-form > .mc-modal-actions { width: calc(100% + 32px); margin: 4px -16px -18px; }
+  body .mc-modal :is(.mc-modal-actions button, .bhc-dispense-actions button) { flex: 1 1 130px; min-height: 44px; padding: 10px 12px; }
+  body .mc-modal-close.mc-modal-close { width: 44px !important; height: 44px !important; min-width: 44px; flex-basis: 44px !important; }
+  body .mc-modal .report-export-content > :not(header):not(footer) { margin-inline: 16px; }
+  body .mc-modal .bhc-referral-stub-body { grid-template-columns: minmax(0, 1fr); }
+  body .mc-modal .bhc-referral-stub-details { border-inline-start: 0; padding-inline-start: 0; }
+  body .mc-modal .clinical-document-collection { flex-wrap: wrap; }
+  body .mc-modal :is(.bhc-patient-cart-lines > li, .medicine-cart-item) { grid-template-columns: minmax(0, 1fr) 44px; padding: 12px; gap: 12px; }
+  body .mc-modal :is(.bhc-patient-cart-lines > li, .medicine-cart-item) > div { grid-column: 1 / -1; }
+  body .mc-modal :is(.bhc-patient-cart-remove, .medicine-cart-remove) { align-self: end; }
+  body .page-loading-popup[open] { width: min(280px, calc(100vw - 32px)); grid-template-columns: minmax(0, 1fr); text-align: center; }
+}
+
+@media screen and (pointer: coarse) {
+  body .mc-modal :is(.mc-modal-button, .mc-modal-actions button) { min-height: 44px; }
+  body .mc-modal-close.mc-modal-close { width: 44px !important; height: 44px !important; min-width: 44px; flex-basis: 44px !important; }
+}
+
+@media screen {
+  html:has(.patient-modal-backdrop > .mc-modal-workflow, dialog.mc-modal-workflow[open]) { overflow: hidden; }
+  .patient-modal-backdrop:has(> .mc-modal-workflow) { z-index: 3010; }
+
+  body .mc-modal.mc-modal-workflow {
+    --modal-workflow-viewport-inset: 24px;
+    --modal-workflow-inset: 24px;
+    --modal-workflow-gap: 18px;
+    --modal-workflow-panel-inset: 16px;
+    --modal-workflow-bar-padding: 12px;
+    max-height: calc(100dvh - 2 * var(--modal-workflow-viewport-inset)) !important;
+    overflow: hidden !important;
+    container: modal-workflow / inline-size;
+  }
+
+  body .mc-modal.mc-modal-workflow > .mc-modal-header {
+    position: static;
+    min-height: 74px;
+    padding: var(--modal-workflow-bar-padding) var(--modal-workflow-inset);
+  }
+
+  body .mc-modal.mc-modal-workflow > .mc-modal-scroll {
+    flex: 1 1 auto;
+    min-height: 0;
+    align-content: start;
+    padding: var(--modal-workflow-gap) var(--modal-workflow-inset);
+    overflow: auto !important;
+    overscroll-behavior: contain;
+    scroll-padding-block: var(--modal-workflow-gap);
+  }
+
+  body .mc-modal-workflow :is(.mc-modal-workflow-grid, .mc-modal-workflow-column) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+    gap: var(--modal-workflow-gap);
+    min-width: 0;
+  }
+
+  .mc-modal-workflow-grid > .mc-modal-workflow-full { grid-column: 1 / -1; }
+
+  body .mc-modal-workflow .mc-modal-panel {
+    min-width: 0;
+    padding: var(--modal-workflow-panel-inset);
+    border: 1px solid var(--modal-line);
+    border-radius: 8px;
+    background: #fff;
+  }
+
+  body .mc-modal-workflow .mc-modal-panel-heading {
+    margin: 0;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--modal-line);
+    color: var(--modal-ink);
+    font-size: 16px;
+    font-weight: 650;
+  }
+
+  body .mc-modal-workflow .mc-modal-panel-heading h2 {
+    margin: 0;
+    color: inherit;
+    font: inherit;
+  }
+
+  body .mc-modal.mc-modal-workflow > .mc-modal-actions {
+    position: static;
+    padding: var(--modal-workflow-bar-padding) var(--modal-workflow-inset);
+    margin: 0;
+  }
+
+  .mc-modal-workflow > .mc-modal-actions [role='alert'] { flex: 1 1 280px; margin: 0; color: var(--modal-danger); }
+}
+
+@container modal-workflow (min-width: 760px) {
+  body .mc-modal-workflow .mc-modal-workflow-grid {
+    grid-template-columns: minmax(240px, 1fr) minmax(0, 2fr);
+  }
+
+  body .mc-modal-workflow .mc-modal-workflow-grid > :not(.mc-modal-workflow-full) { grid-column: auto; }
+}
+
+@media screen and (max-width: 767px) {
+  body .mc-modal.mc-modal-workflow {
+    --modal-workflow-viewport-inset: 12px;
+    --modal-workflow-inset: 16px;
+    --modal-workflow-gap: 12px;
+    --modal-workflow-panel-inset: 12px;
+  }
+
+  body .mc-modal.mc-modal-workflow > .mc-modal-actions {
+    padding-bottom: max(var(--modal-workflow-bar-padding), env(safe-area-inset-bottom));
+  }
+
+  body .mc-modal-workflow > .mc-modal-actions button { flex: 1 1 auto; }
+  .mc-modal-workflow > .mc-modal-actions [role='alert'] { flex-basis: 100%; }
+}
+
+@media screen and (orientation: landscape) {
+  body .mc-modal.mc-modal-workflow { width: calc(100vw - 2 * var(--modal-workflow-viewport-inset)) !important; }
+}
+
+@media screen and (orientation: landscape) and (max-height: 500px) {
+  body .mc-modal.mc-modal-workflow { --modal-workflow-bar-padding: 8px; }
+  body .mc-modal.mc-modal-workflow > .mc-modal-header { min-height: 0; }
+}
+
+/* Expanded analytics charts need a larger viewport than the standard workflow dialogs. */
+@media screen {
+  body .mc-modal.mc-modal.aw-chart-dialog {
+    width: min(1800px, calc(100vw - 32px)) !important;
+    max-width: calc(100vw - 32px) !important;
+    height: min(96dvh, 1120px) !important;
+    max-height: calc(100dvh - 24px) !important;
+    overflow: hidden !important;
+  }
+  body .mc-modal.mc-modal.aw-chart-dialog > .aw-chart-dialog-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    max-height: none;
+    overflow: auto;
+  }
+}
+
+@media screen and (max-width: 767px) {
+  body .mc-modal.mc-modal.aw-chart-dialog {
+    width: calc(100vw - 16px) !important;
+    max-width: calc(100vw - 16px) !important;
+    height: calc(100dvh - 16px) !important;
+    max-height: calc(100dvh - 16px) !important;
+  }
+}
+
+@media print {
+  .mc-modal > .mc-modal-header, .mc-modal .mc-modal-actions { display: none !important; }
+}

@@ -1,3 +1,4 @@
+import StatusBadge from '../shared/StatusBadge'
 import { Check, LockKeyhole, ShieldCheck } from 'lucide-react'
 import { useState } from 'react'
 
@@ -59,7 +60,7 @@ function BHCSettings() {
 
           <div className="bhc-status-card">
             <span>Current Status</span>
-            <strong className={loginStatus === 'On-Duty' ? 'on-duty' : 'off-duty'}>{loginStatus}</strong>
+            <StatusBadge status={loginStatus} />
           </div>
 
           <div className="bhc-status-toggle" aria-label="Change login status">

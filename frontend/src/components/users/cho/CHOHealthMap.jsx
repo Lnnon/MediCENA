@@ -1,12 +1,36 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import HealthHotspotLayer from '../shared/HealthHotspotLayer'
 import { getBoundsFromGeoJson, getFeatureCenter, LUCENA_CENTER } from '../shared/healthMapGeometry'
-import { CircleMarker, LayersControl, MapContainer, Popup, TileLayer, useMap } from 'react-leaflet'
+import { CircleMarker, MapContainer, Popup, TileLayer, useMap } from 'react-leaflet'
 import 'leaflet/dist/leaflet.css'
+import '../shared/AnalyticsPlanning.css'
 import { AlertTriangle, Info, SlidersHorizontal, Loader2, MapPin } from 'lucide-react'
 import { fetchDiseases, fetchPurokDiseaseMap } from '../../../services/gis'
+import { reportingToday } from '../shared/forecastDateRange'
 
 const HOTSPOT_RADIUS = 28
+
+function monthStartDate(month) {
+  return month ? `${month}-01` : ''
+}
+
+function monthEndDate(month, today) {
+  if (!month) return ''
+  const [year, monthNumber] = month.split('-').map(Number)
+  const lastDay = new Date(Date.UTC(year, monthNumber, 0)).getUTCDate()
+  const monthEnd = `${month}-${String(lastDay).padStart(2, '0')}`
+  return month === today.slice(0, 7) && monthEnd > today ? today : monthEnd
+}
+
+function monthLabel(month) {
+  if (!month) return ''
+  return new Date(`${month}-01T12:00:00`).toLocaleDateString('en-PH', { month: 'short', year: 'numeric' })
+}
+
+function getMapErrorMessage(error, fallback) {
+  const detail = error?.response?.data?.detail
+  return typeof detail === 'string' && detail.trim() ? detail : fallback
+}
 
 function getConcentrationLevel(cases, maximum) {
   if (!cases) return 'No cases'
@@ -86,6 +110,8 @@ function CHOHealthMap({ barangayScoped = false, initialBarangay = '', initialDis
   const [resetVersion, setResetVersion] = useState(0)
   const [selectedBarangay, setSelectedBarangay] = useState(initialBarangay)
   const [selectedPurokFid, setSelectedPurokFid] = useState('')
+  const [startMonth, setStartMonth] = useState('')
+  const [endMonth, setEndMonth] = useState('')
   const [baseGeoJson, setBaseGeoJson] = useState(null)
   const [diseaseGeoJson, setGeoJson] = useState(null)
   const [selectedLevel, setSelectedLevel] = useState('')
@@ -112,14 +138,19 @@ function CHOHealthMap({ barangayScoped = false, initialBarangay = '', initialDis
   }, [diseaseGeoJson])
   const [isLoading, setIsLoading] = useState(true)
   const [errorMessage, setErrorMessage] = useState('')
+  const today = reportingToday()
+  const dateRangeError = startMonth && endMonth && startMonth > endMonth
+    ? 'The starting month must be on or before the ending month.'
+    : ''
+  const startDate = monthStartDate(startMonth)
+  const endDate = monthEndDate(endMonth, today)
 
+  const lucenaBounds = useMemo(() => getBoundsFromGeoJson(baseGeoJson), [baseGeoJson])
 
   const selectedDiseaseName = useMemo(() => {
     if (!selectedDiseaseId) return 'All diseases'
     return diseases.find((disease) => String(disease.id) === String(selectedDiseaseId))?.disease_name || 'Selected disease'
   }, [diseases, selectedDiseaseId])
-
-  const lucenaBounds = useMemo(() => getBoundsFromGeoJson(baseGeoJson), [baseGeoJson])
 
   const barangays = useMemo(() => {
     const names = new Set()
@@ -176,9 +207,9 @@ function CHOHealthMap({ barangayScoped = false, initialBarangay = '', initialDis
           setDiseases(backendDiseases)
           setBaseGeoJson(fullMap)
         }
-      } catch {
+      } catch (error) {
         if (isMounted) {
-          setErrorMessage('Unable to load disease list or Lucena map boundaries from the backend.')
+          setErrorMessage(getMapErrorMessage(error, 'Unable to load disease list or Lucena map boundaries from the backend.'))
         }
       }
     }
@@ -194,18 +225,28 @@ function CHOHealthMap({ barangayScoped = false, initialBarangay = '', initialDis
     let isMounted = true
 
     const loadMapData = async () => {
+      if (dateRangeError) {
+        setGeoJson(null)
+        setErrorMessage('')
+        setIsLoading(false)
+        return
+      }
       try {
         setIsLoading(true)
+        // Never label the previous disease's heatmap as the newly selected one.
+        setGeoJson(null)
         const backendGeoJson = await fetchPurokDiseaseMap({
           diseaseId: selectedDiseaseId,
+          startDate,
+          endDate,
         })
         if (isMounted) {
           setGeoJson(backendGeoJson)
           setErrorMessage('')
         }
-      } catch {
+      } catch (error) {
         if (isMounted) {
-          setErrorMessage('Unable to load GIS disease map data from the backend.')
+          setErrorMessage(getMapErrorMessage(error, 'Unable to load GIS disease map data from the backend.'))
         }
       } finally {
         if (isMounted) {
@@ -219,7 +260,7 @@ function CHOHealthMap({ barangayScoped = false, initialBarangay = '', initialDis
     return () => {
       isMounted = false
     }
-  }, [selectedDiseaseId])
+  }, [selectedDiseaseId, startDate, endDate, dateRangeError])
 
 
   return (
@@ -250,13 +291,22 @@ function CHOHealthMap({ barangayScoped = false, initialBarangay = '', initialDis
             </select>
           </label>
           <label>
+            <span>From month</span>
+            <input type="month" value={startMonth} max={today.slice(0, 7)} onChange={(event) => setStartMonth(event.target.value)} aria-label="Starting month for disease reports" />
+          </label>
+          <label>
+            <span>Through month</span>
+            <input type="month" value={endMonth} max={today.slice(0, 7)} onChange={(event) => setEndMonth(event.target.value)} aria-label="Ending month for disease reports" />
+          </label>
+          {dateRangeError
+            ? <p className="health-map-date-error" role="alert">{dateRangeError}</p>
+            : <p className="health-map-date-hint">Leave both blank to include all recorded dates.</p>}
+          <label>
             <span>Case Concentration Level</span>
             <select value={selectedLevel} onChange={(event) => setSelectedLevel(event.target.value)}>
               <option value="">All Levels</option>
               {['No cases', 'Low', 'Moderate', 'Elevated', 'High', 'Highest'].map((level) => <option key={level}>{level}</option>)}
             </select>
-
-
           </label>
           {!barangayScoped && (
             <label>
@@ -275,13 +325,15 @@ function CHOHealthMap({ barangayScoped = false, initialBarangay = '', initialDis
             </select>
           </label>
           <div className="health-filter-reset-wrap">
-          <button className="health-filter-reset" type="button" onClick={() => {
-            setResetVersion((version) => version + 1)
-            setSelectedDiseaseId('')
-            setSelectedLevel('')
-            setSelectedBarangay(scopedBarangay || '')
-            setSelectedPurokFid('')
-          }}>Reset Filters</button>
+            <button className="health-filter-reset" type="button" onClick={() => {
+              setResetVersion((version) => version + 1)
+              setSelectedDiseaseId('')
+              setSelectedLevel('')
+              setSelectedBarangay(scopedBarangay || '')
+              setSelectedPurokFid('')
+              setStartMonth('')
+              setEndMonth('')
+            }}>Reset Filters</button>
           </div>
           <section className="health-filter-level-guide" aria-label="Case concentration color explanation">
             <h3>Case Concentration Legend</h3>
@@ -299,7 +351,6 @@ function CHOHealthMap({ barangayScoped = false, initialBarangay = '', initialDis
             ))}
             <details className="health-filter-about-details"><summary className="health-filter-about"><Info size={15} />About the heatmap</summary><p className="health-filter-level-note">Heatmap colors blend with nearby cases and change with zoom. The level filter compares purok totals with the largest total for the selected disease. These indicate relative concentration, not clinical risk.</p></details>
           </section>
-
         </MapFilterPanel>
 
         <article className="cho-health-map-card">
@@ -318,7 +369,8 @@ function CHOHealthMap({ barangayScoped = false, initialBarangay = '', initialDis
             </div>
           )}
 
-          <p style={{ margin: '12px 16px', fontSize: 11, color: '#62778a' }}>Recorded cases by purok center. Blue to red indicates increasing relative concentration; black dots mark puroks with cases.</p>
+          {(diseaseGeoJson?.data_notice || baseGeoJson?.data_notice) && <p style={{ margin: '12px 16px', color: '#52677a' }} role="status">{diseaseGeoJson?.data_notice || baseGeoJson.data_notice}</p>}
+          <p style={{ margin: '12px 16px', fontSize: 11, color: '#62778a' }}>Recorded cases by purok center. Blue to red indicates increasing relative concentration; black dots mark puroks with cases. Period: {startMonth || endMonth ? `${startMonth ? monthLabel(startMonth) : 'All dates'} – ${endMonth ? monthLabel(endMonth) : 'Latest records'}` : 'All recorded dates'}.</p>
 
           <div className="cho-leaflet-map">
             <MapContainer
@@ -330,51 +382,17 @@ function CHOHealthMap({ barangayScoped = false, initialBarangay = '', initialDis
               scrollWheelZoom
               className="cho-leaflet-container"
             >
-              <LayersControl position="topright" collapsed={false}>
-                <LayersControl.BaseLayer checked name="Street map">
-                  <TileLayer
+              <TileLayer
                 className="health-map-base-tile"
-                attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-                url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+                attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+                url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
                 noWrap
-                  />
-                </LayersControl.BaseLayer>
-                {[
-                  ['Light gray (Esri)', 'Canvas/World_Light_Gray_Base', 16],
-                  ['Dark gray (Esri)', 'Canvas/World_Dark_Gray_Base', 16],
-                  ['Street (Esri)', 'World_Street_Map', 19],
-                  ['Topographic (Esri)', 'World_Topo_Map', 19],
-                ].map(([name, service, nativeZoom]) => (
-                  <LayersControl.BaseLayer key={service} name={name}>
-                    <TileLayer
-                      attribution='Tiles &copy; <a href="https://www.esri.com/">Esri</a> &mdash; Esri and the GIS User Community'
-                      url={`https://services.arcgisonline.com/ArcGIS/rest/services/${service}/MapServer/tile/{z}/{y}/{x}`}
-                      maxNativeZoom={nativeZoom}
-                      maxZoom={19}
-                      noWrap
-                    />
-                  </LayersControl.BaseLayer>
-                ))}
-                <LayersControl.BaseLayer name="Satellite (Esri)">
-                  <TileLayer
-                    attribution='Tiles &copy; <a href="https://www.esri.com/">Esri</a> &mdash; Source: Esri, Maxar, Earthstar Geographics, and the GIS User Community'
-                    url="https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"
-                    maxNativeZoom={19}
-                    maxZoom={19}
-                    noWrap
-                  />
-                </LayersControl.BaseLayer>
-              </LayersControl>
+              />
               {lucenaBounds && <LockLucenaBounds bounds={lucenaBounds} />}
               <FocusSelectedBarangay barangay={selectedBarangay} boundaries={baseGeoJson} resetVersion={resetVersion} />
               {hotspotPoints.length > 0 && <HealthHotspotLayer points={hotspotPoints} diseaseName={selectedDiseaseName} radius={HOTSPOT_RADIUS} opacity={0.82} />}
               {hotspotPoints.filter((point) => Number.isFinite(point.cases) && point.cases > 0).map((point, index) => <CircleMarker key={`${point.barangay}-${point.purokName}-${index}`} center={point.center} radius={2.5} pane="markerPane" pathOptions={{ color: '#111', fillColor: '#111', fillOpacity: 1, opacity: 1, weight: 0 }}><Popup><strong>{point.barangay} — {point.purokName}</strong><br />{selectedDiseaseName}<br />Recorded cases: {point.cases}<br />Purok center; not an individual patient location.</Popup></CircleMarker>)}
-              {geoJson && (
-                <>
-                  <FitGeoJsonBounds geoJson={geoJson} focusCases />
-
-                </>
-              )}
+              {geoJson && <FitGeoJsonBounds geoJson={geoJson} focusCases />}
             </MapContainer>
           </div>
         </article>

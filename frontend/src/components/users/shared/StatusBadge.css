@@ -1,0 +1,44 @@
+body .app-status-badge[data-tone] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 5px;
+  box-sizing: border-box;
+  width: fit-content;
+  max-width: 100%;
+  min-width: 0;
+  min-height: 24px;
+  margin: 0;
+  padding: 4px 9px;
+  border: 0;
+  border-radius: 5px;
+  background: #52677c;
+  color: #fff !important;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 650;
+  line-height: 1.25;
+  text-align: start;
+  text-transform: uppercase;
+  vertical-align: middle;
+  white-space: normal;
+}
+
+body .app-status-badge[data-tone='active'] { background: #007f84; }
+body .app-status-badge[data-tone='complete'] { background: #2368d0; }
+body .app-status-badge[data-tone='warning'] { background: #875500; }
+body .app-status-badge[data-tone='blocked'] { background: #ab3043; }
+
+body .app-status-badge > svg { flex: 0 0 12px; width: 12px; height: 12px; }
+body .app-status-badge > .app-status-badge-label {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  color: inherit !important;
+  font: inherit;
+  overflow-wrap: anywhere;
+}
+
+button.app-status-badge { cursor: pointer; }
+button.app-status-badge:hover { filter: brightness(.92); }
+button.app-status-badge:focus-visible { outline: 2px solid #2368d0; outline-offset: 2px; }

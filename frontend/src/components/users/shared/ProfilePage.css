@@ -1,0 +1,91 @@
+.account-profile-page { min-width: 0; color: #374c60; font-size: 13px; }
+.account-profile-page > .cho-page-heading.account-profile-heading { display: flex; flex-direction: row; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 16px; margin: 0 0 20px; }
+.account-profile-heading > div { min-width: 0; flex: 1 1 240px; }
+.account-profile-heading h1 { margin: 5px 0; color: #303f50; font-size: 23px; font-weight: 650; }
+.account-profile-heading > div > span { color: #176baf; font-size: 10px; letter-spacing: .06em; text-transform: uppercase; }
+.account-profile-heading p { margin: 0; color: #718396; font-size: 12px; line-height: 1.6; }
+.account-profile-edit-button { display: inline-flex; flex: 0 0 auto; align-items: center; justify-content: center; gap: 7px; min-height: 40px; padding: 9px 15px; border: 1px solid #176baf; border-radius: 6px; background: #176baf; color: #fff; font: 600 13px/1.5 Arial, sans-serif; cursor: pointer; }
+.account-profile-edit-button:hover { background: #12578f; }
+.account-profile-edit-button:disabled { opacity: .55; cursor: not-allowed; }
+.account-profile-page button:focus-visible, .account-profile-photo-action:focus-within { outline: 2px solid #4296d2; outline-offset: 3px; }
+.account-profile-summary { display: flex; align-items: center; gap: 20px; min-width: 0; margin-bottom: 20px; padding: 22px 24px; border: 1px solid #d3e2ee; border-radius: 9px; background: #fff; }
+.account-profile-photo { position: relative; flex: 0 0 76px; width: 76px; height: 76px; }
+.account-profile-photo > .account-profile-avatar { display: flex; align-items: center; justify-content: center; width: 76px; height: 76px; box-sizing: border-box; overflow: hidden; border: 3px solid #e3eff9; border-radius: 50%; background: #eaf4fc; color: #176baf; }
+.account-profile-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.account-profile-photo .account-profile-photo-action { position: absolute; right: -2px; bottom: -2px; display: grid; place-items: center; width: 29px; height: 29px; margin: 0; border: 2px solid #fff; border-radius: 50%; background: #176baf; color: #fff; cursor: pointer; }
+.account-profile-photo-action input { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; opacity: 0; }
+.account-profile-identity { flex: 1; min-width: 0; }
+.account-profile-name-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.account-profile-name-row h2 { margin: 0; color: #234e70; font-size: 20px; font-weight: 650; line-height: 1.45; overflow-wrap: anywhere; text-transform: uppercase; }
+.account-profile-role { flex-shrink: 0; padding: 3px 8px; border-radius: 5px; background: #eaf4fc; color: #176baf; font-size: 11px; font-weight: 600; }
+.account-profile-identity p { margin: 5px 0 0; color: #718396; font-size: 12px; line-height: 1.6; overflow-wrap: anywhere; }
+.account-profile-identity .account-profile-location { display: flex; align-items: flex-start; gap: 6px; color: #506d86; }
+.account-profile-location > svg { flex-shrink: 0; margin-top: 3px; }
+.account-profile-status { display: flex; flex: 0 0 auto; flex-direction: column; align-items: flex-end; gap: 8px; padding-left: 24px; border-left: 1px solid #e1ebf3; }
+.account-profile-status > span:first-child { color: #718396; font-size: 11px; }
+.account-profile-sections { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 20px; }
+.account-profile-panel { min-width: 0; overflow: hidden; border: 1px solid #d3e2ee; border-radius: 9px; background: #fff; }
+.account-profile-panel > header { display: flex; align-items: center; gap: 9px; min-height: 48px; padding: 12px 20px; border-bottom: 1px solid #d3e2ee; background: #edf5fc; color: #176baf; }
+.account-profile-panel > header h2 { margin: 0; color: #234e70; font-size: 14px; font-weight: 600; }
+.account-profile-details { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: start; gap: 24px 20px; margin: 0; padding: 24px 20px; }
+.account-profile-details > div { min-width: 0; }
+.account-profile-details dt { margin-bottom: 7px; color: #718396; font-size: 12px; line-height: 1.4; }
+.account-profile-details dd { margin: 0; color: #374c60; font-size: 14px; line-height: 1.6; overflow-wrap: anywhere; text-transform: uppercase; }
+.account-profile-patient-sections {
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  grid-template-areas:
+    "personal address"
+    "personal account"
+    "philhealth philhealth"
+    "help help";
+}
+.account-profile-patient-sections .account-profile-personal { grid-area: personal; align-self: stretch; }
+.account-profile-patient-sections .account-profile-address { grid-area: address; }
+.account-profile-patient-sections .account-profile-account { grid-area: account; }
+.account-profile-philhealth { grid-area: philhealth; }
+.account-profile-details .account-profile-philhealth-number { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.account-profile-philhealth-number button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 36px;
+  padding: 6px 10px;
+  border: 1px solid #bcd8ef;
+  border-radius: 6px;
+  background: #edf5fc;
+  color: #176baf;
+  font: 600 13px/1.4 Arial, sans-serif;
+  cursor: pointer;
+}
+.account-profile-philhealth-number button:hover { background: #deeffb; }
+.account-profile-correction-note { grid-area: help; margin: 0; color: #536d84; font-size: 12px; line-height: 1.5; }
+.account-profile-message { display: flex; align-items: flex-start; gap: 9px; margin: 0 0 16px; padding: 12px 16px; border: 1px solid #e4cd9e; border-radius: 7px; background: #fff8e8; color: #76531c; font-size: 13px; line-height: 1.6; }
+.account-profile-message > svg { flex-shrink: 0; margin-top: 2px; }
+.account-profile-loading { display: flex; grid-column: 1 / -1; align-items: center; gap: 9px; margin: 0; padding: 24px 0; color: #60758b; }
+.account-profile-sr-only { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+body dialog.mc-modal.account-profile-dialog { width: min(1120px, calc(100vw - 48px)) !important; max-height: calc(100dvh - 48px) !important; }
+.account-profile-edit-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 20px; min-width: 0; margin: 0; padding: 0; border: 0; }
+.account-profile-edit-section { min-width: 0; padding: 16px; border: 1px solid #d3e2ee; border-radius: 8px; background: #fff; }
+.account-profile-edit-section h3 { display: flex; align-items: center; gap: 8px; margin: 0 0 18px; padding-bottom: 12px; border-bottom: 1px solid #d3e2ee; color: #234e70; font-size: 14px; font-weight: 600; }
+.account-profile-edit-section h3 > svg { flex-shrink: 0; color: #176baf; }
+.account-profile-field-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.account-profile-field-grid > label { display: flex; flex-direction: column; align-items: stretch; gap: 6px; min-width: 0; margin: 0; color: #405b71; font-size: 13px; }
+.account-profile-field-wide { grid-column: 1 / -1; }
+.account-profile-field-grid small { color: #718396; font-size: 11px; line-height: 1.5; }
+body dialog.account-profile-dialog input[readonly] { background: #f1f5f8 !important; color: #60758b !important; }
+@container modal-workflow (max-width: 850px) { .account-profile-edit-grid { grid-template-columns: minmax(0, 1fr); } }
+@container modal-workflow (max-width: 580px) { .account-profile-field-grid { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 900px) {
+  .account-profile-sections { grid-template-columns: minmax(0, 1fr); }
+  .account-profile-patient-sections { grid-template-areas: "personal" "address" "account" "philhealth" "help"; }
+}
+@media (max-width: 600px) {
+  .account-profile-summary { flex-wrap: wrap; gap: 16px; padding: 18px 16px; }
+  .account-profile-identity { flex-basis: calc(100% - 92px); }
+  .account-profile-name-row h2 { font-size: 18px; }
+  .account-profile-status { flex-basis: 100%; flex-direction: row; justify-content: space-between; align-items: center; padding: 14px 0 0; border-left: 0; border-top: 1px solid #e1ebf3; }
+  .account-profile-panel > header { padding: 12px 16px; }
+  .account-profile-details { padding: 20px 16px; gap: 20px; }
+  body dialog.mc-modal.account-profile-dialog { width: calc(100vw - 24px) !important; max-width: calc(100vw - 24px) !important; max-height: calc(100dvh - 24px) !important; }
+}
+@media (max-width: 460px) { .account-profile-details { grid-template-columns: minmax(0, 1fr); } }

@@ -1,18 +1,11 @@
 from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin
 
-from .models import (
-    Consultation,
-    Facility,
-    Medicine,
-    MedicineInventory,
-    MedicineRequest,
-    PatientProfile,
-    PatientMedicineRequest,
-    Referral,
-    StaffProfile,
-    User,
-)
+from core.models.referrals import Consultation, Referral
+from core.models.facilities import Facility
+from core.models.medicines import Medicine, MedicineInventory, MedicineRequest, PatientMedicineRequest
+from core.models.patients import PatientProfile
+from core.models.accounts import StaffProfile, User
 
 
 @admin.register(User)

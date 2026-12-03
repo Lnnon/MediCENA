@@ -1,6 +1,11 @@
 import logo from '../assets/logo.png'
 
-const quickLinks = ['Home', 'About', 'Services', 'Contact Us']
+const quickLinks = [
+  { label: 'Home', href: '#home' },
+  { label: 'About', href: '#tutorial' },
+  { label: 'Services', href: '#services' },
+  { label: 'Contact Us', href: '#feedback' },
+]
 const footerServices = [
   'Patient Registration',
   'Health Records',
@@ -60,7 +65,7 @@ function Link() {
       <div className="footer-inner">
         <div className="footer-grid">
           <div className="footer-brand">
-            <a className="footer-logo" href="#home" aria-label="MediFLOW home">
+            <a className="footer-logo" href="#home" aria-label="MediCENA home">
               <img src={logo} alt="" />
             </a>
             <p>
@@ -78,8 +83,8 @@ function Link() {
           <nav className="footer-column" aria-label="Quick links">
             <h2>Quick Links</h2>
             {quickLinks.map((item) => (
-              <a href={`#${item.toLowerCase().replaceAll(' ', '-')}`} key={item}>
-                {item}
+              <a href={item.href} key={item.label}>
+                {item.label}
               </a>
             ))}
           </nav>
@@ -102,7 +107,7 @@ function Link() {
         </div>
 
         <div className="footer-bottom">
-          <p>© 2026 MediFlow. All rights reserved. City Health Office of Lucena.</p>
+          <p>© 2026 MediCENA. All rights reserved. City Health Office of Lucena.</p>
           <div>
             <a href="#privacy">Privacy Policy</a>
             <a href="#terms">Terms of Service</a>

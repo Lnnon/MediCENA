@@ -85,3 +85,168 @@
 .cho-staff-styled .patient-form-actions button[type="submit"] { background:#176baf; border-color:#176baf; color:#fff; }
 .cho-staff-styled .patient-alert { padding:12px; border:1px solid #bfdcf0; border-radius:6px; background:#eff7fd; color:#235a84; font-size:12px; }
 @media(max-width:760px) { .cho-staff-styled .cho-manage-toolbar { flex-wrap:wrap; } .cho-staff-styled .cho-manage-toolbar input { flex-basis:100%; } .cho-staff-styled .department-toolbar input { width:100%; } }
+
+.cho-workspace .cho-main.cho-staff-styled {
+  display: flex;
+  flex-direction: column;
+  height: calc(100dvh - 68px);
+  min-height: 0;
+}
+.cho-staff-page, .cho-staff-panel, .cho-staff-tab-panel:not([hidden]), .cho-staff-page .cho-online-main, .cho-staff-page .cho-online-patients {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+.cho-staff-page > :not(.cho-staff-scroll, .cho-staff-panel, .cho-staff-tab-panel, .cho-online-page),
+.cho-staff-panel > :not(.cho-staff-scroll),
+.cho-staff-tab-panel > :not(.cho-staff-scroll, .cho-staff-panel),
+.cho-staff-page .cho-online-summary,
+.cho-staff-page .cho-online-patients > header { flex-shrink: 0; }
+.cho-staff-page .cho-page-heading { align-items: center; flex-wrap: wrap; gap: 12px; }
+:is(.cho-staff-page, .cho-staff-tab-panel) > .cho-manage-toolbar { margin-bottom: 12px; padding: 0 0 12px; }
+.cho-staff-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  margin-bottom: 14px;
+  border-bottom: 1px solid #d4e3f0;
+}
+.cho-staff-tabs button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 39px;
+  padding: 6px 2px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: #536e86;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+.cho-staff-tabs button:hover,
+.cho-staff-tabs button[aria-selected="true"] { color: #145e9c; }
+.cho-staff-tabs button[aria-selected="true"] { border-bottom-color: #176baf; font-weight: 600; }
+.cho-staff-page .cho-online-page { flex: 1; min-height: 0; align-items: stretch; }
+.cho-staff-page .cho-online-main { gap: 12px; }
+.cho-staff-page .cho-online-patients { gap: 12px; }
+.cho-staff-scroll {
+  display: grid;
+  flex: 1 1 auto;
+  align-content: start;
+  gap: 8px;
+  min-height: 0;
+  padding: 0 4px 8px 0;
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+}
+.cho-staff-panel > .cho-staff-scroll { padding: 0 14px 14px; }
+.cho-staff-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 13px;
+  border: 1px solid #d4e3f0;
+  border-radius: 10px;
+  background: #fff;
+  color: #36536b;
+  font-size: 13px;
+}
+.cho-staff-card-identity { display: flex; align-items: center; flex: 1 1 180px; min-width: 145px; gap: 9px; }
+.cho-staff-card-identity h3 { margin: 0; color: #161e2a; font-size: 14px; overflow-wrap: anywhere; }
+.cho-staff-card-identity p { margin: 4px 0 0; overflow-wrap: anywhere; }
+.cho-staff-card-icon {
+  display: grid;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  border-radius: 50%;
+  background: #e3f1fc;
+  color: #176baf;
+}
+.cho-staff-card dl {
+  display: grid;
+  flex: 4 1 520px;
+  grid-template-columns: repeat(auto-fit, minmax(min(110px, 100%), 1fr));
+  gap: 8px 12px;
+  min-width: 0;
+  margin: 0;
+}
+.cho-staff-card dl:empty { display: none; }
+.cho-staff-card dt, .cho-staff-review dt { color: #536e86; font-size: 12px; }
+.cho-staff-card dd, .cho-staff-review dd { margin: 3px 0 0; font-weight: 600; overflow-wrap: anywhere; }
+.cho-staff-card-actions { flex: none; margin-left: auto; }
+.cho-staff-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 33px;
+  padding: 6px 11px;
+  border: 1px solid #bed9f0;
+  border-radius: 6px;
+  background: #edf6fd;
+  color: #145e9c;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+.cho-staff-button:hover:not(:disabled) { background: #deeffe; }
+.cho-staff-button.is-primary { background: #176baf; border-color: #176baf; color: #fff; }
+.cho-staff-button.is-primary:hover:not(:disabled) { background: #11578f; }
+.cho-staff-button:disabled { opacity: .55; cursor: not-allowed; }
+.cho-staff-empty { margin: 0 0 8px; padding: 12px; color: #456080; }
+.cho-staff-review {
+  width: min(860px, calc(100% - 24px));
+  max-height: calc(100dvh - 36px);
+  padding: 0;
+  border: 1px solid #d4e3f0;
+  border-radius: 12px;
+  color: #233d56;
+}
+.cho-staff-review::backdrop { background: rgb(14 35 55 / 50%); }
+body dialog.mc-modal.cho-staff-review { max-height: min(900px, calc(100dvh - 48px)) !important; }
+.cho-staff-review > header, .cho-staff-review > footer {
+  position: sticky;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 16px;
+  background: #f5faff;
+}
+.cho-staff-review > header { top: 0; justify-content: space-between; border-bottom: 1px solid #dce9f3; }
+.cho-staff-review > footer { bottom: 0; justify-content: flex-end; border-top: 1px solid #dce9f3; }
+.cho-staff-review h2 { margin: 0; font-size: 18px; }
+.cho-staff-review h3 { margin: 0 0 9px; font-size: 14px; }
+.cho-staff-review-content { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .9fr); gap: 20px; padding: 16px; }
+.cho-staff-review-content img { display: block; width: 100%; max-height: 45dvh; object-fit: contain; border-radius: 6px; }
+.cho-staff-review-photos { display: grid; align-content: start; gap: 18px; min-width: 0; }
+.cho-staff-review-content .cho-staff-face-photo { max-height: 260px; background: #eaf3fb; }
+.cho-staff-review-content dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: start; gap: 12px; margin: 0; }
+.cho-staff-review > .patient-alert { margin: 0 16px 12px; }
+@media (max-width: 1100px) {
+  .cho-staff-card { flex-wrap: wrap; }
+  .cho-staff-card dl { order: 1; flex-basis: 100%; }
+  .cho-staff-page .cho-online-page { grid-template-rows: minmax(0, 1.3fr) minmax(0, 1fr); gap: 12px; }
+}
+@media (max-width: 768px) {
+  .cho-workspace .cho-main.cho-staff-styled { padding: 70px 14px 18px; }
+  .cho-staff-page .cho-online-stat-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
+  .cho-staff-page .cho-online-stat-list > div { padding: 4px; }
+  .cho-staff-page .cho-online-stat-list strong { font-size: 16px; }
+  .cho-staff-page .cho-online-summary, .cho-staff-page .cho-online-patients { padding: 8px; }
+  .cho-staff-page .cho-online-summary h2 { margin-bottom: 6px; }
+  .cho-staff-review-content { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-height: 690px) {
+  .cho-workspace .cho-main.cho-staff-styled { height: auto; }
+  .cho-staff-page .cho-staff-scroll { max-height: max(180px, 48dvh); }
+  .cho-staff-page .cho-online-page { grid-template-rows: auto; }
+}

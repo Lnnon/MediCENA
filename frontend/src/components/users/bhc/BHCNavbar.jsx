@@ -1,80 +1,68 @@
 import {
   Activity,
   BarChart3,
-  Bell,
   Boxes,
   ChevronDown,
   X,
   ClipboardList,
   FileText,
   LayoutDashboard,
-  LockKeyhole,
-  LogOut,
   Map,
   Menu,
   PackagePlus,
   PackageCheck,
-  Settings,
   Send,
-  ShieldCheck,
-  UserCheck,
   Users,
 } from 'lucide-react'
 import { useState } from 'react'
 import logo from '../../../assets/logo.png'
-import mockProfile from '../../../assets/mock-profile.png'
 import HeaderSearch from '../shared/HeaderSearch'
+import useSidebarNavigation from '../shared/useSidebarNavigation'
+import { WorkspaceAccountMenu } from '../shared/WorkspaceHeaderControls'
+import WorkspaceNotifications from '../shared/WorkspaceNotifications'
+import CompactNavigation from '../shared/CompactNavigation'
 
 const navItems = [
   {
     label: 'Dashboard',
     icon: LayoutDashboard,
-    href: '#bhc-dashboard',
+    page: 'dashboard',
   },
   {
     label: 'Patients',
     icon: Users,
     children: [
-      { label: 'List of Patients', icon: ClipboardList, href: '#patients-list' },
-      { label: 'Track Patients', icon: Activity, href: '#track-patients' },
+      { label: 'List of Patients', icon: ClipboardList, href: '#patients-list', page: 'patients' },
+      { label: 'Track Patients', icon: Activity, href: '#track-patients', page: 'trackPatients' },
     ],
   },
   {
     label: 'Referral',
     icon: Send,
-    children: [
-      { label: 'Referred Patients', icon: UserCheck, href: '#referred-patients' },
-    ],
+    page: 'referred',
   },
   {
     label: 'Medicine',
     icon: Boxes,
     children: [
-      { label: 'Inventory', icon: Boxes, href: '#medicine-inventory' },
-      { label: 'Request', icon: PackagePlus, href: '#medicine-request' },
-      { label: 'Distribution', icon: PackageCheck, href: '#medicine-distribution' }
+      { label: 'Inventory', icon: Boxes, href: '#medicine-inventory', page: 'inventory' },
+      { label: 'Request', icon: PackagePlus, href: '#medicine-request', page: 'medicineRequests' },
+      { label: 'Distribution', icon: PackageCheck, href: '#medicine-distribution', page: 'medicineDistribution' },
     ],
   },
   {
     label: 'Monitoring',
     icon: BarChart3,
     children: [
-      { label: 'HealthMap', icon: Map, href: '#healthmap' },
-      { label: 'Analytics', icon: BarChart3, href: '#analytics' },
-      { label: 'Reports', icon: FileText, href: '#reports' },
-    ],
-  },
-  {
-    label: 'Settings',
-    icon: Settings,
-    children: [
-      { label: 'Change Password', icon: LockKeyhole, href: '#change-password' },
-      { label: 'Change Login Status', icon: ShieldCheck, href: '#login-status' },
+      { label: 'HealthMap', icon: Map, href: '#healthmap', page: 'healthMap' },
+      { label: 'Analytics', icon: BarChart3, href: '#analytics', page: 'analytics' },
+      { label: 'Reports', icon: FileText, href: '#reports', page: 'reports' },
     ],
   },
 ]
 
 function BHCNavbar({
+  activePage,
   currentUserName,
   notifications = [],
   unreadCount = 0,
@@ -93,10 +81,11 @@ function BHCNavbar({
   onLogout,
   onNotificationOpen,
   onViewAllNotifications = () => {},
+  onMarkAllRead,
 }) {
   const [isMenuOpen, setIsMenuOpen] = useState(false)
-  const [openGroups, setOpenGroups] = useState([])
-  const closeMenu = () => { setIsMenuOpen(false); setOpenGroups([]) }
+  const { getCurrentChild, isGroupExpanded, setGroupExpanded, setSelectedShortcut } = useSidebarNavigation(activePage)
+  const closeMenu = () => setIsMenuOpen(false)
 
   return (
     <header className="bhc-header">
@@ -106,15 +95,15 @@ function BHCNavbar({
           <span className="workspace-role-label">BHC</span>
         </button>
 
-        <HeaderSearch role="bhc" notifications={notifications} onNotificationOpen={onNotificationOpen}
+        <HeaderSearch role="bhc"
           pages={[
             { label: 'Dashboard', onSelect: onOpenDashboard },
             { label: 'List of Patients', onSelect: onOpenPatients, keywords: 'patient list registration' },
             { label: 'Track Patients', onSelect: onOpenTrackPatients },
             { label: 'Medicine Inventory', onSelect: onOpenInventory },
             { label: 'Referred Patients', onSelect: onOpenReferred },
-            { label: 'Medicine Distribution', onSelect: onOpenMedicineDistribution },
-            { label: 'Medicine Requests', onSelect: onOpenMedicineRequests, keywords: 'request delivery' },
+            { label: 'Medicine Distribution', onSelect: onOpenMedicineDistribution, keywords: 'patient medicine requests dispensing prescriptions CHO pharmacy' },
+            { label: 'Medicine Requests', onSelect: onOpenMedicineRequests, keywords: 'supply requests stock delivery replenishment' },
             { label: 'HealthMap', onSelect: onOpenHealthMap, keywords: 'health map gis disease purok barangay' },
             { label: 'Analytics', onSelect: onOpenAnalytics, keywords: 'outbreak disease monitoring' },
             { label: 'Reports', onSelect: onOpenReports, keywords: 'generate export csv print' },
@@ -122,48 +111,10 @@ function BHCNavbar({
             { label: 'Settings', onSelect: onOpenSettings, keywords: 'change password active login status account' },
             { label: 'Notifications', onSelect: onViewAllNotifications },
           ]} />
-        <div className="bhc-notification-wrap">
-          <button className="bhc-notification" type="button" aria-label="Notifications">
-            <Bell size={18} />
-            {unreadCount > 0 && <span aria-hidden="true" />}
-          </button>
-          <div className="bhc-notification-menu" role="menu">
-            <header>
-              <strong>Notifications</strong>
-              <span>{unreadCount} new</span>
-            </header>
-            {notifications.length > 0 ? (
-              notifications.slice(0, 8).map((notification) => (
-                <button
-                  className={notification.read ? '' : 'is-unread'}
-                  type="button"
-                  role="menuitem"
-                  key={notification.id}
-                  onClick={() => onNotificationOpen(notification)}
-                >
-                  <strong>{notification.title}</strong>
-                  <span>{notification.message}</span>
-                  <time>{new Date(notification.createdAt).toLocaleString()}</time>
-                </button>
-              ))
-            ) : (
-              <p>No notifications yet.</p>
-            )}
-            <button className="notification-view-all" type="button" onClick={onViewAllNotifications}>
-              View all notifications
-            </button>
-          </div>
-        </div>
+        <WorkspaceNotifications notifications={notifications} unreadCount={unreadCount}
+          onNotificationOpen={onNotificationOpen} onViewAllNotifications={onViewAllNotifications} onMarkAllRead={onMarkAllRead} />
 
-        <button className="bhc-profile" type="button" onClick={onOpenProfile}>
-          <div className="bhc-avatar">
-            <img src={mockProfile} alt="" />
-          </div>
-          <div>
-            <strong>{currentUserName}</strong>
-            <span>online</span>
-          </div>
-        </button>
+        <WorkspaceAccountMenu name={currentUserName} activePage={activePage} onProfile={onOpenProfile} onSettings={onOpenSettings} onLogout={onLogout} />
       </div>
 
       <nav className="bhc-navbar" aria-label="BHC navigation">
@@ -193,15 +144,26 @@ function BHCNavbar({
           </li>
           {navItems.map((item) => {
             const Icon = item.icon
+            const currentChild = getCurrentChild(item.children)
+            const isExpanded = isGroupExpanded(item.label, currentChild)
             return (
-              <li className={item.children ? 'has-dropdown' : ''} key={item.label}>
-                {item.label === 'Dashboard' ? (
-                  <button type="button" onClick={() => { onOpenDashboard(); closeMenu() }}>
-                    <Icon size={16} aria-label={item.label} />
+              <li
+                className={item.children ? 'has-dropdown' : ''}
+                key={item.label}
+                aria-current={!item.children && item.page === activePage ? 'page' : undefined}
+                data-current-section={currentChild ? '' : undefined}
+              >
+                {!item.children ? (
+                  <button type="button" onClick={() => {
+                    const openPage = { dashboard: onOpenDashboard, referred: onOpenReferred }[item.page]
+                    openPage?.()
+                    closeMenu()
+                  }}>
+                    <Icon size={16} aria-hidden="true" />
                     <span className="medical-nav-label">{item.label}</span>
                   </button>
                 ) : (
-                  <button type="button" aria-expanded={openGroups.includes(item.label)} aria-controls={`bhc-group-${item.label.replaceAll(' ', '-')}`} onClick={() => setOpenGroups((current) => current.includes(item.label) ? current.filter((label) => label !== item.label) : [...current, item.label])}>
+                  <button type="button" aria-expanded={isExpanded} aria-controls={`bhc-group-${item.label.replaceAll(' ', '-')}`} onClick={() => setGroupExpanded(item.label, !isExpanded)}>
                     <Icon size={16} aria-label={item.label} />
                     <span className="medical-nav-label">{item.label}</span>
                     {item.children && <ChevronDown className="nav-chevron" size={14} />}
@@ -209,11 +171,11 @@ function BHCNavbar({
                 )}
 
                 {item.children && (
-                  <ul className="bhc-dropdown" id={`bhc-group-${item.label.replaceAll(' ', '-')}`} hidden={!openGroups.includes(item.label)}>
+                  <ul className="bhc-dropdown" id={`bhc-group-${item.label.replaceAll(' ', '-')}`} hidden={!isExpanded}>
                     {item.children.map((child) => {
                       const ChildIcon = child.icon
                       return (
-                        <li key={child.label}>
+                        <li key={child.label} aria-current={child === currentChild ? 'page' : undefined}>
                           {child.label === 'List of Patients' ? (
                             <button type="button" onClick={() => { onOpenPatients(); closeMenu() }}>
                               <ChildIcon size={15} />
@@ -224,22 +186,17 @@ function BHCNavbar({
                               <ChildIcon size={15} />
                               {child.label}
                             </button>
-                          ) : child.label === 'Referred Patients' ? (
-                            <button type="button" onClick={() => { onOpenReferred(); closeMenu() }}>
-                              <ChildIcon size={15} />
-                              {child.label}
-                            </button>
                           ) : child.label === 'Inventory' ? (
                             <button type="button" onClick={() => { onOpenInventory(); closeMenu() }}>
                               <ChildIcon size={15} />
                               {child.label}
                             </button>
-                          ) : child.label === 'Distribution' ? (
+                          ) : child.page === 'medicineDistribution' ? (
                             <button type="button" onClick={() => { onOpenMedicineDistribution(); closeMenu() }}>
                               <ChildIcon size={15} />
                               {child.label}
                             </button>
-                          ) : child.label === 'Request' ? (
+                          ) : child.page === 'medicineRequests' ? (
                             <button type="button" onClick={() => { onOpenMedicineRequests(); closeMenu() }}>
                               <ChildIcon size={15} />
                               {child.label}
@@ -260,12 +217,11 @@ function BHCNavbar({
                               {child.label}
                             </button>
                           ) : child.label === 'Change Password' || child.label === 'Change Login Status' ? (
-                            <button type="button" onClick={() => { onOpenSettings(); closeMenu() }}>
-                              <ChildIcon size={15} />
-                              {child.label}
-                            </button>
-                          ) : child.action === 'logout' ? (
-                            <button className="logout-action" type="button" onClick={() => { onLogout(); closeMenu() }}>
+                            <button type="button" onClick={() => {
+                              setSelectedShortcut(child.label)
+                              onOpenSettings()
+                              closeMenu()
+                            }}>
                               <ChildIcon size={15} />
                               {child.label}
                             </button>
@@ -283,9 +239,19 @@ function BHCNavbar({
               </li>
             )
           })}
-          <li className="medical-sidebar-logout"><button type="button" title="Logout" onClick={() => { onLogout(); closeMenu() }}><LogOut size={17} /><span className="medical-nav-label">Logout</span></button></li>
         </ul>
       </nav>
+      <CompactNavigation role="bhc" activePage={activePage} userName={currentUserName} onLogout={onLogout}
+        sections={navItems}
+        onNavigate={(page, label) => {
+          setSelectedShortcut(label)
+          const actions = { dashboard: onOpenDashboard, patients: onOpenPatients, trackPatients: onOpenTrackPatients,
+            referred: onOpenReferred, inventory: onOpenInventory, medicineDistribution: onOpenMedicineDistribution,
+            medicineRequests: onOpenMedicineRequests,
+            healthMap: onOpenHealthMap, analytics: onOpenAnalytics, reports: onOpenReports, profile: onOpenProfile,
+            settings: onOpenSettings, notifications: onViewAllNotifications }
+          actions[page]?.()
+        }} />
     </header>
   )
 }

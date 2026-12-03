@@ -1,0 +1,34 @@
+.patient-list-card {
+  min-width: 0;
+  border: 1px solid #d4e5f2;
+  border-radius: 12px;
+  background: #fff;
+  cursor: pointer;
+}
+
+.patient-list-card:hover { background: #f5faff; }
+.patient-list-card.is-selected { background: #eaf3fc; box-shadow: inset 3px 0 #2784c6; }
+
+.patient-list-card .patient-card-name {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #000;
+  font: inherit;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+}
+
+.patient-card-name:hover { text-decoration: underline; }
+.patient-list-card .patient-card-referral { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 126px), 1fr)); align-items: start; margin: 0; }
+.patient-card-referral dt { color: #536d81; }
+.patient-card-referral dd { margin: 2px 0 0; color: #234c71; font-weight: 600; }
+.patient-list-card .patient-row-actions { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 5px; }
+.patient-list-card .patient-row-actions button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 32px; padding: 5px 10px; border: 1px solid #bfdcf0; border-radius: 6px; background: #eaf4fc; color: #176baf; font: inherit; font-weight: 600; cursor: pointer; }
+.patient-list-card .patient-row-actions button:hover { background: #dceefb; }
+.patient-list-card .patient-row-actions svg { width: 13px; height: 13px; flex-shrink: 0; }
+
+@media (max-width: 560px) {
+  .patient-list-card .patient-row-actions { justify-content: flex-start; }
+}

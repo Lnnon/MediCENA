@@ -1,7 +1,10 @@
 import axios from 'axios'
 import { clearSession, getAccessToken, getRefreshToken, SESSION_EXPIRED_EVENT, storeAccessToken } from './services/authUser'
+import { normalizeTextPayload } from './services/textCase'
+import { pageLoading } from './services/pageLoading'
 
-const baseURL = import.meta.env.VITE_API_BASE_URL || (import.meta.env.DEV ? '/api/' : 'http://127.0.0.1:8000/api/')
+// Follow the address used to open the site, including a changing LAN IP.
+const baseURL = import.meta.env.VITE_API_BASE_URL || '/api/'
 const api = axios.create({ baseURL })
 const refreshClient = axios.create({ baseURL })
 let activeRefresh
@@ -27,10 +30,11 @@ function refreshAccess(refreshToken) {
 }
 
 api.interceptors.request.use((config) => {
+  config.data = normalizeTextPayload(config.data)
   config.sessionAccess = getAccessToken()
   config.sessionRefresh = getRefreshToken()
   if (config.sessionAccess) config.headers.Authorization = `Bearer ${config.sessionAccess}`
-  return config
+  return pageLoading.startRequest(config)
 })
 
 api.interceptors.response.use(
@@ -57,11 +61,25 @@ api.interceptors.response.use(
     try {
       await refreshAccess(refreshToken)
     } catch (refreshError) {
+      pageLoading.finishRequest(request)
       if (getRefreshToken() === refreshToken) expireSession()
       throw refreshError
     }
     if (getRefreshToken() !== refreshToken) throw error
     return api(request)
+  },
+)
+
+// Run after authentication handling so a 401 and its token-refresh retry count
+// as one read. Both successful and failed requests release the loading popup.
+api.interceptors.response.use(
+  (response) => {
+    pageLoading.finishRequest(response.config)
+    return response
+  },
+  (error) => {
+    pageLoading.finishRequest(error.config)
+    return Promise.reject(error)
   },
 )
 

@@ -1,0 +1,38 @@
+.app-success-toast {
+  position: fixed;
+  z-index: 15000;
+  top: max(16px, env(safe-area-inset-top));
+  left: 50vw;
+  transform: translateX(-50%);
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  box-sizing: border-box;
+  width: min(340px, calc(100% - 24px));
+  padding: 12px 14px;
+  border: 1px solid #505050;
+  border-radius: 12px;
+  background: #2e2e2e;
+  color: #f5f5f5;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 24%);
+  font: 14px/1.45 Arial, sans-serif;
+}
+.app-success-toast > svg { color: #3dd879; }
+.app-success-toast strong,
+.app-success-toast span { display: block; overflow-wrap: anywhere; }
+.app-success-toast span { color: #ddd; font-size: 13px; }
+.app-success-toast button {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+.app-success-toast button:hover { background: #444; }
+@media print { .app-success-toast { display: none !important; } }

@@ -1,2 +1,49 @@
 @import '../shared/DepartmentDashboard.css';
 @import '../shared/RoleDashboard.css';
+
+.pharmacist-shell > .pharmacist-medicine-main,
+.pharmacist-medicine-list {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+}
+
+.pharmacist-shell > .pharmacist-medicine-main { height: calc(100dvh - 68px); }
+.pharmacist-medicine-list { flex: 1; }
+.pharmacist-medicine-list > :not(.cho-medicine-register) { flex-shrink: 0; }
+.pharmacist-medicine-list .cho-medicine-register {
+  flex: 1;
+  min-height: 64px;
+  overflow: auto;
+  overscroll-behavior-y: contain;
+  scrollbar-gutter: stable;
+  font-size: 14px;
+}
+
+.pharma-inventory-ui .cho-medicine-card-grid {
+  --monitor-columns: minmax(116px,1fr) minmax(105px,1fr) minmax(137px,1.35fr) minmax(105px,.9fr) minmax(85px,.75fr) minmax(85px,.75fr) minmax(54px,.5fr) minmax(184px,1.1fr);
+  min-width: 943px;
+}
+
+.pharmacist-request-list .cho-medicine-card-grid {
+  --monitor-columns: minmax(119px,1fr) minmax(143px,1.2fr) minmax(142px,1.3fr) minmax(125px,1fr) minmax(94px,.75fr) minmax(117px,1fr) minmax(252px,1.5fr);
+  min-width: 1058px;
+}
+
+.pharma-inventory-ui :is(.cho-medicine-column-header,.cho-medicine-card) > :nth-child(7) {
+  padding-inline-end: 8px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.pharmacist-medicine-list .bhc-toolbar-options > label { max-width: 100%; }
+.pharmacist-medicine-list .bhc-toolbar-options select { min-width: 0; max-width: 100%; }
+.pharmacist-medicine-list .add-patient-button { display: inline-flex; align-items: center; gap: 8px; min-height: 42px; }
+.pharmacist-medicine-list .cho-request-actions button:focus-visible { scroll-margin-block-start: 42px; }
+
+@media (max-width: 768px) {
+  .pharmacist-medicine-list .cho-page-heading { margin-bottom: 12px; }
+  .pharmacist-medicine-main .bhc-filter-toolbar .bhc-toolbar-search { flex: 1 1 150px; }
+  .pharmacist-medicine-list .bhc-toolbar-options { max-height: min(28dvh, 220px); overflow: auto; }
+}

@@ -1,3 +1,4 @@
+import StatusBadge from '../shared/StatusBadge'
 import DashboardMapPreview from '../shared/DashboardMapPreview'
 import DashboardAnalyticsPreview from '../shared/DashboardAnalyticsPreview'
 import {
@@ -24,19 +25,22 @@ import { fetchNotifications, markNotificationRead, markNotificationsRead } from 
 import { fetchPatients } from '../../../services/patients'
 import { fetchIncomingReferrals, fetchReferrals } from '../../../services/referrals'
 import { fetchOnlineUsers } from '../../../services/users'
-import { fetchOutbreakAnalytics, fetchPurokDiseaseMap } from '../../../services/gis'
+import { fetchMonitoringPreview, fetchPurokDiseaseMap } from '../../../services/gis'
 import CHOHealthMap from './CHOHealthMap'
 import CHONavbar from './CHONavbar'
+import CompactDashboardHero from '../shared/CompactDashboardHero'
 import CHOManageUsers from './CHOManageUsers'
 import CHOOnlineUsers from './CHOOnlineUsers'
 import CHOStaffActivity from './CHOStaffActivity'
 import CHOPatientList from './CHOPatientList'
 import CHOSettings from './CHOSettings'
-import CHOTrackPatients from './CHOTrackPatients'
+import TrackPatients from '../shared/TrackPatients'
 import ProfilePage from '../shared/ProfilePage'
 import OutbreakAnalyticsPage, { OutbreakAnalyticsDetailPage } from '../shared/OutbreakAnalyticsPage'
 import ForecastPanel from '../shared/ForecastPanel'
 import NotificationsPage from '../shared/NotificationsPage'
+import DiseaseAlertDialog from '../shared/DiseaseAlertDialog'
+import { usePageNavigation } from '../shared/pageNavigation'
 import ReportsPage from '../shared/ReportsPage'
 import pollWhileVisible from '../shared/pollWhileVisible'
 import CHOReferralMonitoring from './CHOReferralMonitoring'
@@ -52,6 +56,12 @@ import '../shared/DepartmentDashboard.css'
 
 
 const formatNumber = (value) => Number(value || 0).toLocaleString()
+
+const medicineMonitoringViews = {
+  medicineRequests: 'requests',
+  distribution: 'inventory',
+  patientDistributions: 'distributions',
+}
 
 const formatDisplayDate = (value = new Date()) => new Intl.DateTimeFormat('en-US', {
   day: '2-digit',
@@ -74,10 +84,12 @@ const saveSeenIds = (key, ids) => {
 
 function CHODashboard({ onLogout }) {
   const [sidebarOpen, setSidebarOpen] = useState(true)
-  const [page, setPage] = useState('dashboard')
+  const [page, setPage] = usePageNavigation('dashboard', { role: 'cho' })
+  const medicineView = medicineMonitoringViews[page]
   const showOverview = page === 'dashboard'
   const showTrackedReferrals = showOverview || ['patients', 'trackPatients', 'incoming', 'referred'].includes(page)
   const [analyticsDetailType, setAnalyticsDetailType] = useState('gis-cases')
+  const [analyticsFilters, setAnalyticsFilters] = useState({ disease_id: '', barangay: '', end_date: '', test_dataset_id: '' })
   const [trackFocusPatientId, setTrackFocusPatientId] = useState(null)
   const [medicineRequests, setMedicineRequests] = useState([])
   const [distributionQueue, setDistributionQueue] = useState([])
@@ -86,12 +98,14 @@ function CHODashboard({ onLogout }) {
   const [referralSyncError, setReferralSyncError] = useState('')
   const [monitorDoctorId, setMonitorDoctorId] = useState('')
   const [totalPatients, setTotalPatients] = useState(0)
+  const [forecastEntry, setForecastEntry] = useState({})
   const [forecastMapScope, setForecastMapScope] = useState({ barangay: '', diseaseId: '' })
   const [inventory, setInventory] = useState([])
   const [onlineUsers, setOnlineUsers] = useState({ stats: {}, staff: [], patients: [] })
   const [mapPreview, setMapPreview] = useState({ features: [] })
   const [analyticsPreview, setAnalyticsPreview] = useState(null)
   const [notifications, setNotifications] = useState([])
+  const [diseaseAlertNotification, setDiseaseAlertNotification] = useState(null)
   const [medicineNewCount, setMedicineNewCount] = useState(0)
   const [referralNewCount, setReferralNewCount] = useState(0)
   const knownIncomingIds = useRef(new Set())
@@ -126,7 +140,7 @@ function CHODashboard({ onLogout }) {
       )
       setMedicineNewCount(
         backendNotifications.filter(
-          (notification) => !notification.read && ['medicineRequests', 'distribution'].includes(notification.targetPage),
+          (notification) => !notification.read && ['medicineRequests', 'patientMedicineRequests', 'distribution'].includes(notification.targetPage),
         ).length,
       )
     } catch {
@@ -184,7 +198,7 @@ function CHODashboard({ onLogout }) {
     const loadMonitoringPreviews = async () => {
       const [backendMapPreview, backendAnalyticsPreview] = await Promise.all([
         fetchPurokDiseaseMap().catch(() => ({ features: [] })),
-        fetchOutbreakAnalytics().catch(() => null),
+        fetchMonitoringPreview().catch(() => null),
       ])
 
       if (!isMounted) return
@@ -338,13 +352,23 @@ function CHODashboard({ onLogout }) {
     )
     markNotificationRead(notification.id).catch(() => null)
 
+    if (notification.objectType === 'surveillance_signal') {
+      setDiseaseAlertNotification(notification)
+      return
+    }
+
     if (notification.targetPage === 'incoming') {
       const incomingIds = new Set(latestIncomingReferrals.map((referral) => referral.backendId || referral.id))
       saveSeenIds(seenIncomingKey, incomingIds)
       setReferralNewCount(0)
     }
 
-    if (notification.targetPage === 'medicineRequests') {
+    if (notification.targetPage === 'stockAnalytics') {
+      openPredictive('stock')
+      return
+    }
+    const targetPage = notification.targetPage === 'patientMedicineRequests' ? 'medicineRequests' : notification.targetPage
+    if (targetPage === 'medicineRequests') {
       const medicineIds = new Set(
         medicineRequests
           .filter((request) => request.rawStatus === 'requested')
@@ -354,13 +378,13 @@ function CHODashboard({ onLogout }) {
       setMedicineNewCount(0)
     }
 
-    setPage(notification.targetPage || 'dashboard')
+    setPage(targetPage || 'dashboard')
   }
 
-  const handleMarkAllNotificationsRead = () => {
-    markNotificationsRead(notifications).catch(() => null)
+  const handleMarkAllNotificationsRead = async () => {
+    const readIds = await markNotificationsRead(notifications)
     setNotifications((currentNotifications) =>
-      currentNotifications.map((notification) => ({ ...notification, read: true })),
+      currentNotifications.map((item) => readIds.has(item.id) ? { ...item, read: true } : item),
     )
     setReferralNewCount(0)
     setMedicineNewCount(0)
@@ -394,9 +418,25 @@ function CHODashboard({ onLogout }) {
     setPage(targetPage)
   }
 
-  const openAnalyticsDetail = (detailType) => {
+  const openAnalyticsDetail = (detailType, filters = analyticsFilters) => {
     setAnalyticsDetailType(detailType)
+    setAnalyticsFilters(filters)
     setPage('analyticsDetail')
+  }
+
+  const openAlertInAnalytics = (alert) => {
+    setDiseaseAlertNotification(null)
+    setAnalyticsFilters({ disease_id: String(alert.disease_id || ''), barangay: alert.barangay || '', end_date: '', test_dataset_id: '' })
+    setPage('analytics')
+  }
+
+  const openPredictive = (analysis, filters) => {
+    setForecastEntry({ analysis, filters: { ...analyticsFilters, ...filters } })
+    setPage('predictiveAnalytics')
+  }
+
+  const saveForecastScope = ({ disease_id, barangay, end_date, test_dataset_id }) => {
+    setAnalyticsFilters((current) => ({ ...current, disease_id, barangay, end_date, test_dataset_id }))
   }
 
   const openForecastMap = (scope) => {
@@ -440,6 +480,7 @@ function CHODashboard({ onLogout }) {
   return (
     <div className={`cho-shell cho-workspace ${sidebarOpen ? '' : 'sidebar-collapsed'}`}>
       <CHONavbar
+        activePage={page === 'analyticsDetail' ? 'analytics' : page}
         sidebarOpen={sidebarOpen}
         onSidebarOpenChange={setSidebarOpen}
         onLogout={onLogout}
@@ -459,7 +500,7 @@ function CHODashboard({ onLogout }) {
         onOpenPatientDistributions={() => setPage('patientDistributions')}
         onOpenHealthMap={() => { setForecastMapScope({ barangay: '', diseaseId: '' }); setPage('healthMap') }}
         onOpenAnalytics={() => setPage('analytics')}
-        onOpenPredictiveAnalytics={() => setPage('predictiveAnalytics')}
+        onOpenPredictiveAnalytics={() => openPredictive()}
         onOpenReports={() => setPage('reports')}
         onOpenProfile={() => setPage('profile')}
         onOpenOnlineUsers={() => setPage('onlineUsers')}
@@ -468,30 +509,34 @@ function CHODashboard({ onLogout }) {
         onOpenSettings={() => setPage('settings')}
         onNotificationOpen={handleNotificationOpen}
         onViewAllNotifications={() => setPage('notifications')}
+        onMarkAllRead={handleMarkAllNotificationsRead}
         medicineNewCount={medicineNewCount}
         referralNewCount={referralNewCount}
       />
 
-      <main id="cho-dashboard" className={`cho-main ${page === 'patients' ? 'cho-patients-main' : page === 'dashboard' ? 'cho-overview-main' : ['onlineUsers', 'manageUsers', 'activity'].includes(page) ? 'cho-monitoring-styled cho-staff-styled' : ['healthMap', 'analytics', 'analyticsDetail', 'predictiveAnalytics', 'reports'].includes(page) ? 'cho-monitoring-styled' : ''}`}>
+      <main id="cho-dashboard" className={`cho-main ${page === 'patients' ? 'cho-patients-main' : page === 'trackPatients' ? 'cho-track-main' : ['incoming', 'referred'].includes(page) ? 'cho-referral-main' : medicineView ? 'cho-medicine-main' : page === 'dashboard' ? 'cho-overview-main' : ['onlineUsers', 'manageUsers', 'activity'].includes(page) ? 'cho-monitoring-styled cho-staff-styled' : ['healthMap', 'analytics', 'analyticsDetail', 'predictiveAnalytics', 'reports'].includes(page) ? 'cho-monitoring-styled' : ''}`}>
+        {page === 'dashboard' && <CompactDashboardHero role="cho" onNavigate={setPage} />}
         {page === 'patients' ? (
           <CHOPatientList referrals={trackedReferrals} onViewEhr={openPatientEhr} />
         ) : page === 'trackPatients' ? (
-          <CHOTrackPatients referrals={trackedReferrals} focusPatientId={trackFocusPatientId} />
+          <TrackPatients key={trackFocusPatientId} referrals={trackedReferrals} workspace="cho" focusPatientId={trackFocusPatientId} />
         ) : page === 'incoming' || page === 'referred' ? (
-          <CHOReferralMonitoring key={`${page}-${monitorDoctorId}`} referrals={trackedReferrals} initialView={page === 'referred' ? 'doctors' : 'referrals'} initialDoctorId={monitorDoctorId} onViewDoctor={(id) => { setMonitorDoctorId(String(id)); setPage('incoming') }} onViewPatient={openPatientEhr} syncError={referralSyncError} />
-        ) : ['medicineRequests', 'distribution', 'patientDistributions'].includes(page) ? (
-          <CHOMedicineMonitoring key={page} initialView={{ medicineRequests: 'requests', distribution: 'inventory', patientDistributions: 'distributions' }[page]} />
+          <CHOReferralMonitoring key={`${page}-${monitorDoctorId}`} referrals={trackedReferrals} initialView={page === 'referred' ? 'doctors' : 'referrals'} initialDoctorId={monitorDoctorId} onViewDoctor={(id) => { setMonitorDoctorId(String(id)); setPage('incoming') }} syncError={referralSyncError} />
+        ) : medicineView ? (
+          <CHOMedicineMonitoring key={page} initialView={medicineView} />
         ) : page === 'healthMap' ? (
           <CHOHealthMap key={`${forecastMapScope.barangay}-${forecastMapScope.diseaseId}`} initialBarangay={forecastMapScope.barangay} initialDiseaseId={forecastMapScope.diseaseId} />
         ) : page === 'analytics' ? (
-          <OutbreakAnalyticsPage role="cho" onOpenDetail={openAnalyticsDetail} onOpenSection={setPage} />
+          <OutbreakAnalyticsPage role="cho" initialFilters={analyticsFilters} onFiltersChange={setAnalyticsFilters} onOpenDetail={openAnalyticsDetail} onOpenForecast={openPredictive} onOpenMap={openForecastMap} onInventory={() => setPage('distribution')} />
         ) : page === 'predictiveAnalytics' ? (
-          <><div className="cho-page-heading"><div><span>City Health Office</span><h1>Predictive Analytics</h1><p>Disease trends and medicine demand forecasts from recorded data</p></div><button type="button" className="analytics-back-button" onClick={() => setPage('analytics')}><ArrowLeft size={18} />Back to Analytics</button></div><ForecastPanel role="cho" onOpenMap={openForecastMap} /></>
+          <><div className="cho-page-heading analytics-reference-heading aw-predictive-page-heading"><div><span>City Health Office · Planning</span><h1>Predictive Analytics</h1><p>Choose a forecast, review the estimate, and understand what it is based on.</p></div><button type="button" className="analytics-back-button" onClick={() => setPage('analytics')}><ArrowLeft size={18} />Back to Analytics</button></div><ForecastPanel role="cho" key={JSON.stringify(forecastEntry)} initialAnalysis={forecastEntry.analysis} initialFilters={forecastEntry.filters} onOpenAnalytics={() => setPage('analytics')} onFiltersChange={saveForecastScope} onOpenMap={openForecastMap} onInventory={() => setPage('distribution')} /></>
         ) : page === 'analyticsDetail' ? (
           <OutbreakAnalyticsDetailPage
             detailType={analyticsDetailType}
             role="cho"
-            onBack={() => setPage('analytics')}
+            initialFilters={analyticsFilters}
+            onFiltersChange={setAnalyticsFilters}
+            onBack={(filters) => { setAnalyticsFilters(filters); setPage('analytics') }}
           />
         ) : page === 'reports' ? (
           <ReportsPage role="cho" />
@@ -576,26 +621,28 @@ function CHODashboard({ onLogout }) {
             <div className="cho-panel-heading"><div><span>Pharmacy & BHC Coordination</span><h2>Medicine Supply Monitoring</h2></div><button className="cho-overview-link" type="button" onClick={() => setPage('medicineRequests')}>View requests →</button></div>
             <div className="cho-overview-status-grid"><div><span>Pending Supply Requests</span><strong>{pendingSupplyRequests.length}</strong></div><div><span>Out-of-Stock Entries</span><strong>{outOfStock.length}</strong></div></div>
             <p className="cho-overview-note">Pharmacists process supplies and dispatch medicines. BHC personnel confirm receipt.</p>
-            <div className="cho-distribution">{pendingSupplyRequests.slice(0, 4).map((request) => <div key={request.backendId || request.id}><strong>{request.bhc}</strong><span>{request.medicine} · {formatNumber(request.quantity)} units requested</span><em>{request.status}</em></div>)}</div>
+            <div className="cho-distribution">{pendingSupplyRequests.slice(0, 4).map((request) => <div key={request.backendId || request.id}><strong>{request.bhc}</strong><span>{request.medicine} · {formatNumber(request.quantity)} units requested</span><StatusBadge status={request.rawStatus}>{request.status}</StatusBadge></div>)}</div>
             {!pendingSupplyRequests.length && <p className="cho-overview-note">No pending BHC supply requests.</p>}
             <button className="cho-overview-link" type="button" onClick={() => setPage('patientDistributions')}>Monitor patient medicine distributions ({distributionQueue.length} request records) →</button>
           </article>
 
           <article className="cho-panel">
             <div className="cho-panel-heading"><div><span>Personnel Oversight</span><h2>Online Personnel</h2></div><UserCog size={18} /></div>
-            <div className="cho-user-list">{onlineStaffRows.length ? onlineStaffRows.map((user) => <div key={user.name}><Wifi size={16} /><div><strong>{user.name}</strong><span>{user.role}</span></div><em>{user.status}</em></div>) : <p className="cho-overview-note">No personnel currently online.</p>}</div>
+            <div className="cho-user-list">{onlineStaffRows.length ? onlineStaffRows.map((user) => <div key={user.name}><Wifi size={16} /><div><strong>{user.name}</strong><span>{user.role}</span></div><StatusBadge status={user.status} /></div>) : <p className="cho-overview-note">No personnel currently online.</p>}</div>
             <div className="cho-overview-actions"><button className="cho-overview-link" type="button" onClick={() => setPage('onlineUsers')}>View online users →</button><button className="cho-overview-link" type="button" onClick={() => setPage('activity')}>Personnel activity →</button></div>
           </article>
 
           <article className="cho-panel">
             <div className="cho-panel-heading"><div><span>Planning & Administration</span><h2>CHO Reports and Planning</h2></div><FileCheck2 size={18} /></div>
             <p className="cho-overview-note">Review recorded health summaries and forecasts for planning and oversight.</p>
-            <div className="cho-overview-shortcuts">{[['reports', 'Health Summary Reports'], ['predictiveAnalytics', 'Predictive Analytics'], ['manageUsers', 'Manage Users']].map(([target, label]) => <button type="button" key={target} onClick={() => setPage(target)}>{label}<span aria-hidden="true">→</span></button>)}</div>
+            <div className="cho-overview-shortcuts">{[['reports', 'Health Summary Reports'], ['predictiveAnalytics', 'Predictive Analytics'], ['manageUsers', 'Manage Users']].map(([target, label]) => <button type="button" key={target} onClick={() => target === 'predictiveAnalytics' ? openPredictive() : setPage(target)}>{label}<span aria-hidden="true">→</span></button>)}</div>
           </article>
         </section>
           </>
         )}
       </main>
+      {diseaseAlertNotification && <DiseaseAlertDialog notification={diseaseAlertNotification} audience="cho"
+        onClose={() => setDiseaseAlertNotification(null)} onReview={openAlertInAnalytics} />}
     </div>
   )
 }

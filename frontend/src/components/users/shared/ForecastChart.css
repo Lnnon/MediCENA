@@ -1,0 +1,41 @@
+.analytics-redesign .aw-chart-toolbar { display: flex; justify-content: flex-end; margin: 0 0 6px; }
+.analytics-redesign.aw-chart-dialog { width: min(1400px, calc(100vw - 32px)); max-width: none; max-height: calc(100dvh - 32px); padding: 0; border: 1px solid #d5e4f1; border-radius: 12px; background: #fff; color: #18324d; overflow: hidden; box-shadow: 0 18px 70px #12385840; }
+.aw-chart-dialog:not([open]) { display: none; }
+.analytics-redesign.aw-chart-dialog[open] { display: flex; flex-direction: column; gap: 0; }
+.aw-chart-dialog::backdrop { background: #163c5e66; backdrop-filter: blur(3px); }
+.analytics-redesign .aw-chart-dialog-header { display: flex; flex: none; align-items: flex-start; justify-content: space-between; gap: 15px; padding: 20px 24px; background: #f3f8fd; border-bottom: 1px solid #dce7f1; }
+.analytics-redesign .aw-chart-dialog-header h2 { margin: 2px 0 5px; font-size: 20px; line-height: 1.35; }
+.analytics-redesign .aw-chart-dialog-header p { margin: 0; color: #60758c; font-size: 13px; }
+.analytics-redesign .aw-chart-dialog-header > button { flex: none; }
+.analytics-redesign .aw-chart-test-label { font-size: 11px; font-weight: 650; color: #94611a; }
+.analytics-redesign .aw-chart-dialog-body { padding: 18px 24px; overflow: auto; min-height: 0; }
+.analytics-redesign .aw-chart-detail-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 15px; }
+.analytics-redesign .aw-chart-detail-toolbar p { margin: 0; color: #60758c; font-size: 12px; }
+.analytics-redesign .aw-chart-detail-toolbar .aw-header-actions { align-items: center; }
+.analytics-redesign .aw-chart-value-toggle { display: inline-flex; gap: 7px; align-items: center; font-size: 13px; margin-right: 7px; }
+.analytics-redesign .aw-chart-zoom { font-size: 12px; width: 37px; text-align: center; font-variant-numeric: tabular-nums; }
+.analytics-redesign .aw-chart-point-summary { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border: 1px solid #dce7f1; border-radius: 7px; background: #f7faff; margin-bottom: 12px; }
+.analytics-redesign .aw-chart-point-summary > div { min-width: 0; padding: 11px 13px; }
+.analytics-redesign .aw-chart-point-summary span { display: block; color: #60758c; font-size: 12px; }
+.analytics-redesign .aw-chart-point-summary strong { display: block; font-size: 15px; margin-top: 4px; overflow-wrap: anywhere; }
+.analytics-redesign .aw-chart-predicted { color: #ad610e; }
+.analytics-redesign .aw-chart-detailed-svg { font-size: 12px; }
+.analytics-redesign .aw-chart-month-label { font-size: 12px; }
+.analytics-redesign .aw-chart-point { cursor: pointer; outline: none; }
+.analytics-redesign .aw-chart-point:focus circle { stroke-width: 4; }
+.analytics-redesign .aw-chart-record-heading { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px; margin: 19px 0 11px; }
+.analytics-redesign .aw-chart-record-heading h3 { margin: 0; font-size: 16px; }
+.analytics-redesign .aw-chart-record-heading label { display: grid; gap: 4px; color: #526a82; font-size: 12px; }
+.analytics-redesign .aw-chart-record-heading select { min-width: 155px; }
+.analytics-redesign .aw-chart-months { max-height: 260px; overflow: auto; border: 1px solid #dce7f1; border-radius: 6px; }
+.analytics-redesign .aw-chart-months table { min-width: 580px; }
+.analytics-redesign .aw-chart-months thead { position: sticky; top: 0; z-index: 1; }
+.analytics-redesign .aw-chart-selected-row { background: #eef6ff; }
+.analytics-redesign .aw-chart-detail-note { color: #60758c; font-size: 12px; margin: 12px 0 0; }
+.analytics-redesign .aw-chart-dialog-footer { display: flex; flex: none; justify-content: flex-end; padding: 13px 24px; border-top: 1px solid #dce7f1; background: #f3f8fd; }
+@media (max-width: 600px) {
+  .analytics-redesign.aw-chart-dialog { width: calc(100vw - 16px); max-height: calc(100dvh - 16px); }
+  .analytics-redesign .aw-chart-dialog-header, .analytics-redesign .aw-chart-dialog-body { padding: 15px; }
+  .analytics-redesign .aw-chart-dialog-header h2 { font-size: 17px; }
+  .analytics-redesign .aw-chart-point-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

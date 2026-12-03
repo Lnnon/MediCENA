@@ -10,19 +10,26 @@ const formatBirthDate = (dateValue) => {
   }).format(new Date(dateValue))
 }
 
+const manilaDate = new Intl.DateTimeFormat('en-CA', {
+  timeZone: 'Asia/Manila', year: 'numeric', month: '2-digit', day: '2-digit',
+})
+
+export function getPatientAge(dateOfBirth) {
+  if (!dateOfBirth || !/^\d{4}-\d{2}-\d{2}$/.test(dateOfBirth)) return null
+  const birthDate = new Date(`${dateOfBirth}T00:00:00Z`)
+  if (!Number.isFinite(birthDate.getTime()) || birthDate.toISOString().slice(0, 10) !== dateOfBirth) return null
+  const dateParts = manilaDate.formatToParts(new Date())
+  const part = (type) => Number(dateParts.find((item) => item.type === type).value)
+  const [birthYear, birthMonth, birthDay] = dateOfBirth.split('-').map(Number)
+  const month = part('month')
+  const beforeBirthday = month < birthMonth || (month === birthMonth && part('day') < birthDay)
+  const age = part('year') - birthYear - Number(beforeBirthday)
+  return age >= 0 ? age : null
+}
+
 const getAge = (dateValue) => {
-  if (!dateValue) return 'Age not set'
-
-  const birthDate = new Date(dateValue)
-  const today = new Date()
-  let age = today.getFullYear() - birthDate.getFullYear()
-  const monthDiff = today.getMonth() - birthDate.getMonth()
-
-  if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birthDate.getDate())) {
-    age -= 1
-  }
-
-  return `${age} years old`
+  const age = getPatientAge(dateValue)
+  return age === null ? 'Age not set' : `${age} years old`
 }
 
 const getPatientName = (profile) => {
@@ -34,7 +41,12 @@ const getPatientName = (profile) => {
   return fullName || profile.user?.username || `Patient ${profile.id}`
 }
 
-const getBirthDateFromForm = (formData) => {
+export const getPatientAccountCode = (patient) => {
+  const year = new Intl.DateTimeFormat('en-PH', { timeZone: 'Asia/Manila', year: 'numeric' }).format(new Date(patient.createdAt || Date.now()))
+  return `PAT-${year}-${String(patient.id).padStart(4, '0')}`
+}
+
+export const getBirthDateFromForm = (formData) => {
   const birthDate = formData.get('birthDate')
 
   if (birthDate) return birthDate
@@ -48,7 +60,7 @@ const getBirthDateFromForm = (formData) => {
   return `${year}-${month}-${day}`
 }
 
-export const mapPatientProfile = (profile) => ({
+const mapPatientProfile = (profile) => ({
   id: profile.id,
   name: getPatientName(profile),
   contactNumber: profile.contact_number || 'No contact number',
@@ -61,11 +73,16 @@ export const mapPatientProfile = (profile) => ({
   dependentInformation: profile.dependent_information || {},
   philHealthId: profile.philhealth_id || '',
   barangay: profile.barangay || 'No barangay',
+  purokFid: profile.purok_fid ?? null,
+  purokName: profile.purok_name || '',
   municipality: profile.municipality || 'Lucena City',
   province: profile.province || 'Quezon',
   region: profile.region || 'Region IV-A',
   address: profile.address || 'Lucena City, Quezon',
   username: profile.user?.username || '',
+  createdAt: profile.user?.date_joined || '',
+  accountCode: getPatientAccountCode({ id: profile.id, createdAt: profile.user?.date_joined }),
+  mustChangePassword: Boolean(profile.user?.must_change_password),
   generatedPassword: profile.generated_password || '',
   wasExistingRecord: Boolean(profile.was_existing_record),
   medicineDistributions: (profile.medicine_distributions || []).map((distribution) => ({
@@ -89,6 +106,7 @@ export const fetchPatients = async () => {
 }
 
 export const createPatient = async (formData) => {
+  const purokFid = formData.get('purokFid')
   const payload = {
     first_name: formData.get('firstName')?.trim(),
     middle_name: formData.get('middleName')?.trim(),
@@ -104,6 +122,7 @@ export const createPatient = async (formData) => {
     province: 'Quezon',
     municipality: 'Lucena City',
     barangay: formData.get('barangay') || '',
+    ...(purokFid ? { purok_fid: purokFid } : {}),
   }
 
   payload.address = [payload.barangay, payload.municipality, payload.province]

@@ -1,0 +1,18 @@
+.dosage-combobox { position: relative; width: 100%; min-width: 0; }
+body .dosage-combobox > input[type="text"] { padding-right: 44px !important; background: #fff; }
+.dosage-combobox .dosage-combobox-toggle {
+  position: absolute; top: 3px; right: 3px; bottom: 3px; display: grid; place-items: center;
+  width: 36px; min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 5px;
+  background: transparent; color: #426780; cursor: pointer;
+}
+.dosage-combobox .dosage-combobox-toggle:hover:not(:disabled) { background: #edf6fd; }
+.dosage-combobox .dosage-combobox-toggle:disabled { cursor: not-allowed; opacity: .5; }
+.dosage-combobox-options {
+  z-index: 12000; box-sizing: border-box; overflow-y: auto; overscroll-behavior: contain;
+  padding: 4px; border: 1px solid #bfd6e8; border-radius: 7px; background: #fff;
+  color: #234e70; box-shadow: 0 8px 24px #183a5b20; font: inherit; font-size: 14px;
+}
+.dosage-combobox-options [role="option"] { padding: 10px 12px; border-radius: 4px; cursor: pointer; }
+.dosage-combobox-options [role="option"]:hover,
+.dosage-combobox-options [role="option"][aria-selected="true"] { background: #eaf4fc; color: #176baf; }
+.dosage-combobox-options p { margin: 0; padding: 10px 12px; color: #63788a; font-size: 13px; }

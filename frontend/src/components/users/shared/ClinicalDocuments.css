@@ -1,0 +1,56 @@
+.clinical-document-dialog { width: min(760px, calc(100vw - 24px)); max-height: 92dvh; padding: 0; border: 0; border-radius: 12px; color: #18344b; background: white; }
+.clinical-document-dialog::backdrop { background: #102a43aa; }
+.clinical-document-save-state { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; padding: 12px 24px; background: #f1f7fc; border-bottom: 1px solid #d3e2ee; font-size: 13px; }
+.clinical-document-save-state[role="alert"] { background: #fff5ee; color: #963f24; }
+@media screen {
+  body .mc-modal.clinical-document-dialog.clinical-document-dialog { width: min(820px, calc(100vw - 32px)) !important; max-width: calc(100vw - 32px) !important; max-height: calc(100dvh - 32px) !important; overflow: hidden !important; }
+  body .clinical-document-dialog > .clinical-document { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
+}
+.clinical-document { padding: 40px; font-family: Georgia, 'Times New Roman', serif; }
+.clinical-document > header { display: block; text-align: center; border-bottom: 2px solid #254760; padding: 0 0 18px; background: white; }
+.clinical-document header p { margin: 5px 0; font-size: 19px; font-weight: 700; }
+.clinical-document header span { font-size: 13px; }
+.clinical-document h1 { margin: 22px 0 0; font-size: 27px; text-transform: uppercase; letter-spacing: 2px; }
+.clinical-document-reference { display: flex; justify-content: space-between; gap: 12px; margin: 22px 0 30px; font-size: 12px; }
+.clinical-document > h2 { font-size: 15px; margin: 32px 0 20px; }
+.clinical-document p { line-height: 1.9; white-space: pre-wrap; overflow-wrap: anywhere; }
+.clinical-document section { margin: 25px 0; }
+.clinical-document section h3 { font-size: 14px; margin-bottom: 5px; }
+.clinical-document-signature { display: grid; gap: 8px; margin: 60px 0 35px auto; max-width: 300px; font-size: 14px; }
+.clinical-document-patient { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.clinical-document-patient dt { font-size: 12px; color: #556b7c; }
+.clinical-document-patient dd { margin: 4px 0 0; font-weight: 700; }
+.clinical-document-rx { display: flex; gap: 25px; margin: 30px 0; padding: 20px 0; border-block: 1px solid #d3dfe7; }
+.clinical-document-rx > span { font-size: 46px; }
+.clinical-document-rx h2 { margin: 8px 0; font-size: 22px; }
+.clinical-document-rx p { margin: 6px 0; }
+.clinical-prescription-list { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 20px; margin: 28px 0; }
+.clinical-prescription-symbol { font-size: 48px; line-height: 1; }
+.clinical-prescription-list ul { list-style: none; padding: 0; margin: 0; }
+.clinical-prescription-list li { border-bottom: 1px solid #d3dfe7; padding: 12px 0; overflow-wrap: anywhere; }
+.clinical-prescription-list li:first-child { padding-top: 0; }
+.clinical-prescription-list .clinical-prescription-item { display: grid; grid-template-columns: minmax(0, 1fr) 92px; align-items: start; gap: 14px; }
+.clinical-prescription-code { display: grid; justify-items: center; gap: 4px; font: 11px Arial, sans-serif; color: #40586c; }
+.clinical-prescription-code svg { width: 88px; height: 88px; background: white; }
+.clinical-prescription-dispensed { margin: 10px 0 0; font-size: 12px; color: #40586c; }
+.clinical-prescription-list h2 { margin: 0 0 8px; font-size: 18px; }
+.clinical-prescription-list h2 span { font-size: 14px; font-weight: normal; }
+.clinical-prescription-form { text-transform: capitalize; }
+.clinical-prescription-list dl { display: flex; flex-wrap: wrap; gap: 10px 24px; margin: 0; font-size: 14px; }
+.clinical-prescription-list dt { font-size: 12px; }
+.clinical-prescription-list dd { margin: 3px 0 0; }
+.clinical-prescription-signature-line { border-top: 1px solid; padding-top: 5px; }
+.clinical-document-collection { display: flex; justify-content: space-between; align-items: center; gap: 18px; font-size: 13px; }
+.clinical-document-collection svg { flex-shrink: 0; }
+.clinical-document > footer { border-top: 1px solid #d3dfe7; margin-top: 35px; padding-top: 15px; font: 11px Arial, sans-serif; color: #63798a; }
+.clinical-document-toolbar { display: flex; position: sticky; bottom: 0; justify-content: flex-end; gap: 10px; padding: 14px 20px; background: #eef5f9; }
+.clinical-document-toolbar button { display: flex; align-items: center; gap: 7px; padding: 9px 14px; background: white; border: 1px solid #b9cddc; border-radius: 6px; cursor: pointer; }
+@media (max-width: 500px) { .clinical-document { padding: 20px; } .clinical-document-reference { flex-direction: column; } .clinical-document h1 { font-size: 22px; } .clinical-prescription-list { grid-template-columns: minmax(0, 1fr); gap: 12px; } .clinical-prescription-list .clinical-prescription-item { grid-template-columns: minmax(0, 1fr) 80px; gap: 10px; } .clinical-prescription-code svg { width: 76px; height: 76px; } }
+@media print {
+  body:has(> .clinical-document-dialog[open]) { background: #fff !important; }
+  body:has(> .clinical-document-dialog[open]) > :not(.clinical-document-dialog) { display: none !important; }
+  body > .clinical-document-dialog[open] { position: static; display: block; width: 100%; max-width: none; max-height: none; overflow: visible; border-radius: 0; margin: 0; box-shadow: none; }
+  .clinical-document { padding: 10mm; color: #000; }
+  .clinical-document-dialog > .mc-modal-header, .clinical-document-toolbar, .clinical-document-save-state, .clinical-document-dialog::backdrop { display: none !important; }
+  .clinical-document section, .clinical-document-signature, .clinical-document-rx, .clinical-prescription-list li { break-inside: avoid; }
+}

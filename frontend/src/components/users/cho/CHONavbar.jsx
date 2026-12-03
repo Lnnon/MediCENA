@@ -1,21 +1,16 @@
 import {
   Activity,
   BarChart3,
-  Bell,
   Boxes,
   ChevronDown,
   X,
   ClipboardList,
   FileText,
   LayoutDashboard,
-  LockKeyhole,
-  LogOut,
   Map,
   Menu,
   PackageCheck,
   Send,
-  Settings,
-  ShieldCheck,
   Truck,
   UserCheck,
   UserCog,
@@ -24,66 +19,62 @@ import {
 } from 'lucide-react'
 import { useState } from 'react'
 import logo from '../../../assets/logo.png'
-import mockProfile from '../../../assets/mock-profile.png'
 import HeaderSearch from '../shared/HeaderSearch'
+import useSidebarNavigation from '../shared/useSidebarNavigation'
+import { WorkspaceAccountMenu } from '../shared/WorkspaceHeaderControls'
+import WorkspaceNotifications from '../shared/WorkspaceNotifications'
+import CompactNavigation from '../shared/CompactNavigation'
 
 const navItems = [
-  { label: 'Dashboard', icon: LayoutDashboard, href: '#cho-dashboard' },
+  { label: 'Dashboard', icon: LayoutDashboard, page: 'dashboard' },
   {
     label: 'Patient',
     icon: Users,
     children: [
-      { label: 'List of Patients', icon: ClipboardList, href: '#cho-patients' },
-      { label: 'Track Patients', icon: Activity, href: '#track-patients' },
+      { label: 'List of Patients', icon: ClipboardList, href: '#cho-patients', page: 'patients' },
+      { label: 'Track Patients', icon: Activity, href: '#track-patients', page: 'trackPatients' },
     ],
   },
   {
     label: 'Referral',
     icon: Send,
     children: [
-      { label: 'Referral Monitoring', icon: Truck, href: '#incoming-referrals' },
-      { label: 'Doctor Assignments', icon: UserCheck, href: '#referred-patients' },
+      { label: 'Referral Monitoring', icon: Truck, href: '#incoming-referrals', page: 'incoming' },
+      { label: 'Doctor Assignments', icon: UserCheck, href: '#referred-patients', page: 'referred' },
     ],
   },
   {
     label: 'Medicine',
     icon: Boxes,
     children: [
-      { label: 'Stock', icon: PackageCheck, href: '#medicine-inventory' },
-      { label: 'Request & Delivery', icon: ClipboardList, href: '#medicine-requests' },
-      { label: 'Patient Distributions', icon: Truck, href: '#patient-distributions' },
+      { label: 'Stock', icon: PackageCheck, href: '#medicine-inventory', page: 'distribution' },
+      { label: 'Request & Delivery', icon: ClipboardList, href: '#medicine-requests', page: 'medicineRequests' },
+      { label: 'Patient Distributions', icon: Truck, href: '#patient-distributions', page: 'patientDistributions' },
     ],
   },
   {
     label: 'Monitoring',
     icon: BarChart3,
     children: [
-      { label: 'HealthMap', icon: Map, href: '#healthmap' },
-      { label: 'Analytics', icon: BarChart3, href: '#analytics' },
-      { label: 'Predictive Analytics', icon: Activity, href: '#predictive-analytics' },
-      { label: 'Reports', icon: FileText, href: '#reports' },
+      { label: 'HealthMap', icon: Map, href: '#healthmap', page: 'healthMap' },
+      { label: 'Analytics', icon: BarChart3, href: '#analytics', page: 'analytics' },
+      { label: 'Predictive Analytics', icon: Activity, href: '#predictive-analytics', page: 'predictiveAnalytics' },
+      { label: 'Reports', icon: FileText, href: '#reports', page: 'reports' },
     ],
   },
   {
     label: 'Staff & Users',
     icon: UserCog,
     children: [
-      { label: "Who's Online?", icon: Wifi, href: '#online-users' },
-      { label: 'Manage Users', icon: Users, href: '#users-list' },
-      { label: 'Personnel Activity', icon: Activity, href: '#personnel-activity' },
-    ],
-  },
-  {
-    label: 'Settings',
-    icon: Settings,
-    children: [
-      { label: 'Change Password', icon: LockKeyhole, href: '#change-password' },
-      { label: 'Change Active Status', icon: ShieldCheck, href: '#active-status' },
+      { label: "Who's Online?", icon: Wifi, href: '#online-users', page: 'onlineUsers' },
+      { label: 'Manage Users', icon: Users, href: '#users-list', page: 'manageUsers' },
+      { label: 'Personnel Activity', icon: Activity, href: '#personnel-activity', page: 'activity' },
     ],
   },
 ]
 
 function CHONavbar({
+  activePage,
   sidebarOpen = true,
   onSidebarOpenChange,
   onLogout,
@@ -109,12 +100,13 @@ function CHONavbar({
   onOpenSettings,
   onNotificationOpen,
   onViewAllNotifications = () => {},
+  onMarkAllRead,
   medicineNewCount = 0,
   referralNewCount = 0,
 }) {
   const [isMenuOpen, setIsMenuOpen] = useState(false)
-  const [collapsedGroups, setCollapsedGroups] = useState(() => navItems.filter((item) => item.children).map((item) => item.label))
-  const closeMenu = () => { setIsMenuOpen(false); setCollapsedGroups(navItems.filter((item) => item.children).map((item) => item.label)) }
+  const { getCurrentChild, isGroupExpanded, setGroupExpanded, setSelectedShortcut } = useSidebarNavigation(activePage)
+  const closeMenu = () => setIsMenuOpen(false)
 
   const getNavBadgeCount = (label) => {
     if (label === 'Medicine Oversight') return medicineNewCount
@@ -130,7 +122,7 @@ function CHONavbar({
           <span className="workspace-role-label">CHO</span>
         </button>
 
-        <HeaderSearch role="cho" notifications={notifications} onNotificationOpen={onNotificationOpen}
+        <HeaderSearch role="cho"
           pages={[
             { label: 'List of Patients', onSelect: onOpenPatients, keywords: 'patient list registration' },
             { label: 'Track Patients', onSelect: onOpenTrackPatients },
@@ -140,7 +132,7 @@ function CHONavbar({
             { label: 'Analytics', onSelect: onOpenAnalytics, keywords: 'outbreak disease monitoring' },
             { label: 'HealthMap', onSelect: onOpenHealthMap, keywords: 'health map gis disease purok barangay' },
             { label: 'Reports', onSelect: onOpenReports, keywords: 'generate export csv print' },
-            { label: 'Manage Users', onSelect: onOpenManageUsers },
+            { label: 'Manage Users', onSelect: onOpenManageUsers, keywords: 'verify accounts staff registration applications approval' },
             { label: 'Dashboard', onSelect: onOpenDashboard },
             { label: 'Doctor Assignments', onSelect: onOpenReferred },
             { label: 'Patient Distributions', onSelect: onOpenPatientDistributions },
@@ -151,49 +143,10 @@ function CHONavbar({
             { label: 'Settings', onSelect: onOpenSettings, keywords: 'change password active login status account' },
             { label: 'Notifications', onSelect: onViewAllNotifications },
           ]} />
-        <div className="cho-notification-wrap">
-          <button className="cho-notification" type="button" aria-label="Notifications">
-            <Bell size={18} />
-            {unreadCount > 0 && <span aria-hidden="true" />}
-          </button>
-          <div className="cho-notification-menu" role="menu">
-            <header>
-              <strong>Notifications</strong>
-              <span>{unreadCount} new</span>
-            </header>
-            {notifications.length > 0 ? (
-              notifications.slice(0, 8).map((notification) => (
-                <button
-                  className={notification.read ? '' : 'is-unread'}
-                  type="button"
-                  role="menuitem"
-                  key={notification.id}
-                  onClick={() => onNotificationOpen(notification)}
-                >
-                  <strong>{notification.title}</strong>
-                  <span>{notification.message}</span>
-                  <time>{new Date(notification.createdAt).toLocaleString()}</time>
-                </button>
-              ))
-            ) : (
-              <p>No notifications yet.</p>
-            )}
-            <button className="notification-view-all" type="button" onClick={onViewAllNotifications}>
-              View all notifications
-            </button>
-          </div>
-        </div>
+        <WorkspaceNotifications notifications={notifications} unreadCount={unreadCount}
+          onNotificationOpen={onNotificationOpen} onViewAllNotifications={onViewAllNotifications} onMarkAllRead={onMarkAllRead} />
 
-        <button className="cho-profile" type="button" onClick={onOpenProfile}>
-          <div className="cho-avatar">
-            <img src={mockProfile} alt="" />
-          </div>
-          <div>
-            <strong>{currentUserName}</strong>
-            <span>online</span>
-          </div>
-          <ChevronDown size={13} aria-hidden="true" />
-        </button>
+        <WorkspaceAccountMenu name={currentUserName} activePage={activePage} onProfile={onOpenProfile} onSettings={onOpenSettings} onLogout={onLogout} />
       </div>
 
       <nav id="cho-sidebar" className="cho-navbar" aria-label="CHO navigation"
@@ -224,17 +177,27 @@ function CHONavbar({
           </li>
           {navItems.map((item) => {
             const Icon = item.icon
+            const currentChild = getCurrentChild(item.children)
+            const isExpanded = sidebarOpen && isGroupExpanded(item.label, currentChild)
             const badgeCount = getNavBadgeCount(item.label)
 
             return (
-              <li className={item.children ? 'has-dropdown' : ''} key={item.label}>
+              <li
+                className={item.children ? 'has-dropdown' : ''}
+                key={item.label}
+                aria-current={!item.children && item.page === activePage ? 'page' : undefined}
+                data-current-section={currentChild ? '' : undefined}
+              >
                 {item.label === 'Dashboard' ? (
                   <button type="button" title="Dashboard" onClick={() => { onOpenDashboard(); closeMenu() }}>
                     <Icon size={16} />
                     <span className="sidebar-item-label">{item.label}</span>
                   </button>
                 ) : (
-                  <button type="button" title={item.label} aria-expanded={sidebarOpen && !collapsedGroups.includes(item.label)} aria-controls={`cho-group-${item.label.replaceAll(' ', '-')}`} onClick={() => { if (!sidebarOpen) { onSidebarOpenChange(true); setCollapsedGroups((current) => current.filter((label) => label !== item.label)) } else { setCollapsedGroups((current) => current.includes(item.label) ? current.filter((label) => label !== item.label) : [...current, item.label]) } }}>
+                  <button type="button" title={item.label} aria-expanded={isExpanded} aria-controls={`cho-group-${item.label.replaceAll(' ', '-')}`} onClick={() => {
+                    if (!sidebarOpen) onSidebarOpenChange(true)
+                    setGroupExpanded(item.label, !isExpanded)
+                  }}>
                     <Icon size={16} />
                     <span className="sidebar-item-label">{item.label}</span>
                     {badgeCount > 0 && (
@@ -245,11 +208,11 @@ function CHONavbar({
                 )}
 
                 {item.children && (
-                  <ul className="cho-dropdown" id={`cho-group-${item.label.replaceAll(' ', '-')}`} hidden={collapsedGroups.includes(item.label)}>
+                  <ul className="cho-dropdown" id={`cho-group-${item.label.replaceAll(' ', '-')}`} hidden={!isExpanded}>
                     {item.children.map((child) => {
                       const ChildIcon = child.icon
                       return (
-                        <li key={child.label}>
+                        <li key={child.label} aria-current={child === currentChild ? 'page' : undefined}>
                           {child.label === 'List of Patients' ? (
                             <button type="button" onClick={() => { onOpenPatients(); closeMenu() }}>
                               <ChildIcon size={15} />
@@ -312,12 +275,11 @@ function CHONavbar({
                               {child.label}
                             </button>
                           ) : child.label === 'Change Password' || child.label === 'Change Active Status' ? (
-                            <button type="button" onClick={() => { onOpenSettings(); closeMenu() }}>
-                              <ChildIcon size={15} />
-                              {child.label}
-                            </button>
-                          ) : child.action === 'logout' ? (
-                            <button className="logout-action" type="button" onClick={() => { onLogout(); closeMenu() }}>
+                            <button type="button" onClick={() => {
+                              setSelectedShortcut(child.label)
+                              onOpenSettings()
+                              closeMenu()
+                            }}>
                               <ChildIcon size={15} />
                               {child.label}
                             </button>
@@ -335,13 +297,19 @@ function CHONavbar({
               </li>
             )
           })}
-          <li className="sidebar-logout">
-            <button type="button" title="Logout" onClick={() => { onLogout(); closeMenu() }}>
-              <LogOut size={17} /><span className="sidebar-item-label">Logout</span>
-            </button>
-          </li>
         </ul>
       </nav>
+      <CompactNavigation role="cho" activePage={activePage} sections={navItems} userName={currentUserName} onLogout={onLogout}
+        onNavigate={(page, label) => {
+          setSelectedShortcut(label)
+          const actions = { dashboard: onOpenDashboard, patients: onOpenPatients, trackPatients: onOpenTrackPatients,
+            incoming: onOpenIncoming, referred: onOpenReferred, medicineRequests: onOpenMedicineRequests,
+            distribution: onOpenDistribution, patientDistributions: onOpenPatientDistributions, healthMap: onOpenHealthMap,
+            analytics: onOpenAnalytics, predictiveAnalytics: onOpenPredictiveAnalytics, reports: onOpenReports,
+            profile: onOpenProfile, onlineUsers: onOpenOnlineUsers, activity: onOpenActivity, manageUsers: onOpenManageUsers,
+            settings: onOpenSettings, notifications: onViewAllNotifications }
+          actions[page]?.()
+        }} />
     </header>
   )
 }

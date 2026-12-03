@@ -1,0 +1,217 @@
+dataset_kind,month,disease_id,disease,barangay,purok_fid,cases,medicine,dosage,form,units_dispensed,usable_stock,stock_as_of,stockout,facility_id
+test,2023-11,900001,Dengue,Ibabang Iyam,900001,34,Sample Medicine A,500 mg,Tablet,163,20,2026-11-19,0,900001
+test,2023-11,900002,Diarrhea,Ibabang Iyam,900001,6,,,,,,,,
+test,2023-11,900003,Influenza-like illness,Ibabang Iyam,900001,12,,,,,,,,
+test,2023-11,900001,Dengue,Cotta,900002,29,Sample Medicine A,500 mg,Tablet,143,240,2026-11-19,0,900002
+test,2023-11,900002,Diarrhea,Cotta,900002,3,,,,,,,,
+test,2023-11,900003,Influenza-like illness,Cotta,900002,7,,,,,,,,
+test,2023-12,900001,Dengue,Ibabang Iyam,900001,30,Sample Medicine A,500 mg,Tablet,150,20,2026-11-19,0,900001
+test,2023-12,900002,Diarrhea,Ibabang Iyam,900001,7,,,,,,,,
+test,2023-12,900003,Influenza-like illness,Ibabang Iyam,900001,12,,,,,,,,
+test,2023-12,900001,Dengue,Cotta,900002,25,Sample Medicine A,500 mg,Tablet,130,240,2026-11-19,0,900002
+test,2023-12,900002,Diarrhea,Cotta,900002,4,,,,,,,,
+test,2023-12,900003,Influenza-like illness,Cotta,900002,7,,,,,,,,
+test,2024-01,900001,Dengue,Ibabang Iyam,900001,27,Sample Medicine A,500 mg,Tablet,141,20,2026-11-19,0,900001
+test,2024-01,900002,Diarrhea,Ibabang Iyam,900001,8,,,,,,,,
+test,2024-01,900003,Influenza-like illness,Ibabang Iyam,900001,12,,,,,,,,
+test,2024-01,900001,Dengue,Cotta,900002,22,Sample Medicine A,500 mg,Tablet,121,240,2026-11-19,0,900002
+test,2024-01,900002,Diarrhea,Cotta,900002,5,,,,,,,,
+test,2024-01,900003,Influenza-like illness,Cotta,900002,7,,,,,,,,
+test,2024-02,900001,Dengue,Ibabang Iyam,900001,12,Sample Medicine A,500 mg,Tablet,75,20,2026-11-19,0,900001
+test,2024-02,900002,Diarrhea,Ibabang Iyam,900001,6,,,,,,,,
+test,2024-02,900003,Influenza-like illness,Ibabang Iyam,900001,12,,,,,,,,
+test,2024-02,900001,Dengue,Cotta,900002,7,Sample Medicine A,500 mg,Tablet,55,240,2026-11-19,0,900002
+test,2024-02,900002,Diarrhea,Cotta,900002,3,,,,,,,,
+test,2024-02,900003,Influenza-like illness,Cotta,900002,7,,,,,,,,
+test,2024-03,900001,Dengue,Ibabang Iyam,900001,13,Sample Medicine A,500 mg,Tablet,82,20,2026-11-19,0,900001
+test,2024-03,900002,Diarrhea,Ibabang Iyam,900001,7,,,,,,,,
+test,2024-03,900003,Influenza-like illness,Ibabang Iyam,900001,12,,,,,,,,
+test,2024-03,900001,Dengue,Cotta,900002,8,Sample Medicine A,500 mg,Tablet,62,240,2026-11-19,0,900002
+test,2024-03,900002,Diarrhea,Cotta,900002,4,,,,,,,,
+test,2024-03,900003,Influenza-like illness,Cotta,900002,7,,,,,,,,
+test,2024-04,900001,Dengue,Ibabang Iyam,900001,13,Sample Medicine A,500 mg,Tablet,85,20,2026-11-19,0,900001
+test,2024-04,900002,Diarrhea,Ibabang Iyam,900001,8,,,,,,,,
+test,2024-04,900003,Influenza-like illness,Ibabang Iyam,900001,12,,,,,,,,
+test,2024-04,900001,Dengue,Cotta,900002,8,Sample Medicine A,500 mg,Tablet,65,240,2026-11-19,0,900002
+test,2024-04,900002,Diarrhea,Cotta,900002,5,,,,,,,,
+test,2024-04,900003,Influenza-like illness,Cotta,900002,7,,,,,,,,
+test,2024-05,900001,Dengue,Ibabang Iyam,900001,13,Sample Medicine A,500 mg,Tablet,79,20,2026-11-19,0,900001
+test,2024-05,900002,Diarrhea,Ibabang Iyam,900001,6,,,,,,,,
+test,2024-05,900003,Influenza-like illness,Ibabang Iyam,900001,13,,,,,,,,
+test,2024-05,900001,Dengue,Cotta,900002,8,Sample Medicine A,500 mg,Tablet,59,240,2026-11-19,0,900002
+test,2024-05,900002,Diarrhea,Cotta,900002,3,,,,,,,,
+test,2024-05,900003,Influenza-like illness,Cotta,900002,8,,,,,,,,
+test,2024-06,900001,Dengue,Ibabang Iyam,900001,21,Sample Medicine A,500 mg,Tablet,114,20,2026-11-19,0,900001
+test,2024-06,900002,Diarrhea,Ibabang Iyam,900001,7,,,,,,,,
+test,2024-06,900003,Influenza-like illness,Ibabang Iyam,900001,21,,,,,,,,
+test,2024-06,900001,Dengue,Cotta,900002,16,Sample Medicine A,500 mg,Tablet,94,240,2026-11-19,0,900002
+test,2024-06,900002,Diarrhea,Cotta,900002,4,,,,,,,,
+test,2024-06,900003,Influenza-like illness,Cotta,900002,16,,,,,,,,
+test,2024-07,900001,Dengue,Ibabang Iyam,900001,26,Sample Medicine A,500 mg,Tablet,137,20,2026-11-19,0,900001
+test,2024-07,900002,Diarrhea,Ibabang Iyam,900001,8,,,,,,,,
+test,2024-07,900003,Influenza-like illness,Ibabang Iyam,900001,21,,,,,,,,
+test,2024-07,900001,Dengue,Cotta,900002,21,Sample Medicine A,500 mg,Tablet,117,240,2026-11-19,0,900002
+test,2024-07,900002,Diarrhea,Cotta,900002,5,,,,,,,,
+test,2024-07,900003,Influenza-like illness,Cotta,900002,16,,,,,,,,
+test,2024-08,900001,Dengue,Ibabang Iyam,900001,14,Sample Medicine A,500 mg,Tablet,83,20,2026-11-19,0,900001
+test,2024-08,900002,Diarrhea,Ibabang Iyam,900001,7,,,,,,,,
+test,2024-08,900003,Influenza-like illness,Ibabang Iyam,900001,21,,,,,,,,
+test,2024-08,900001,Dengue,Cotta,900002,9,Sample Medicine A,500 mg,Tablet,63,240,2026-11-19,0,900002
+test,2024-08,900002,Diarrhea,Cotta,900002,4,,,,,,,,
+test,2024-08,900003,Influenza-like illness,Cotta,900002,16,,,,,,,,
+test,2024-09,900001,Dengue,Ibabang Iyam,900001,14,Sample Medicine A,500 mg,Tablet,86,20,2026-11-19,0,900001
+test,2024-09,900002,Diarrhea,Ibabang Iyam,900001,8,,,,,,,,
+test,2024-09,900003,Influenza-like illness,Ibabang Iyam,900001,13,,,,,,,,
+test,2024-09,900001,Dengue,Cotta,900002,9,Sample Medicine A,500 mg,Tablet,66,240,2026-11-19,0,900002
+test,2024-09,900002,Diarrhea,Cotta,900002,5,,,,,,,,
+test,2024-09,900003,Influenza-like illness,Cotta,900002,8,,,,,,,,
+test,2024-10,900001,Dengue,Ibabang Iyam,900001,14,Sample Medicine A,500 mg,Tablet,89,20,2026-11-19,0,900001
+test,2024-10,900002,Diarrhea,Ibabang Iyam,900001,9,,,,,,,,
+test,2024-10,900003,Influenza-like illness,Ibabang Iyam,900001,13,,,,,,,,
+test,2024-10,900001,Dengue,Cotta,900002,9,Sample Medicine A,500 mg,Tablet,69,240,2026-11-19,0,900002
+test,2024-10,900002,Diarrhea,Cotta,900002,6,,,,,,,,
+test,2024-10,900003,Influenza-like illness,Cotta,900002,8,,,,,,,,
+test,2024-11,900001,Dengue,Ibabang Iyam,900001,37,Sample Medicine A,500 mg,Tablet,175,20,2026-11-19,0,900001
+test,2024-11,900002,Diarrhea,Ibabang Iyam,900001,7,,,,,,,,
+test,2024-11,900003,Influenza-like illness,Ibabang Iyam,900001,14,,,,,,,,
+test,2024-11,900001,Dengue,Cotta,900002,32,Sample Medicine A,500 mg,Tablet,155,240,2026-11-19,0,900002
+test,2024-11,900002,Diarrhea,Cotta,900002,4,,,,,,,,
+test,2024-11,900003,Influenza-like illness,Cotta,900002,9,,,,,,,,
+test,2024-12,900001,Dengue,Ibabang Iyam,900001,33,Sample Medicine A,500 mg,Tablet,162,20,2026-11-19,0,900001
+test,2024-12,900002,Diarrhea,Ibabang Iyam,900001,8,,,,,,,,
+test,2024-12,900003,Influenza-like illness,Ibabang Iyam,900001,14,,,,,,,,
+test,2024-12,900001,Dengue,Cotta,900002,28,Sample Medicine A,500 mg,Tablet,142,240,2026-11-19,0,900002
+test,2024-12,900002,Diarrhea,Cotta,900002,5,,,,,,,,
+test,2024-12,900003,Influenza-like illness,Cotta,900002,9,,,,,,,,
+test,2025-01,900001,Dengue,Ibabang Iyam,900001,30,Sample Medicine A,500 mg,Tablet,153,20,2026-11-19,0,900001
+test,2025-01,900002,Diarrhea,Ibabang Iyam,900001,9,,,,,,,,
+test,2025-01,900003,Influenza-like illness,Ibabang Iyam,900001,14,,,,,,,,
+test,2025-01,900001,Dengue,Cotta,900002,25,Sample Medicine A,500 mg,Tablet,133,240,2026-11-19,0,900002
+test,2025-01,900002,Diarrhea,Cotta,900002,6,,,,,,,,
+test,2025-01,900003,Influenza-like illness,Cotta,900002,9,,,,,,,,
+test,2025-02,900001,Dengue,Ibabang Iyam,900001,15,Sample Medicine A,500 mg,Tablet,87,20,2026-11-19,0,900001
+test,2025-02,900002,Diarrhea,Ibabang Iyam,900001,7,,,,,,,,
+test,2025-02,900003,Influenza-like illness,Ibabang Iyam,900001,14,,,,,,,,
+test,2025-02,900001,Dengue,Cotta,900002,10,Sample Medicine A,500 mg,Tablet,67,240,2026-11-19,0,900002
+test,2025-02,900002,Diarrhea,Cotta,900002,4,,,,,,,,
+test,2025-02,900003,Influenza-like illness,Cotta,900002,9,,,,,,,,
+test,2025-03,900001,Dengue,Ibabang Iyam,900001,16,Sample Medicine A,500 mg,Tablet,94,20,2026-11-19,0,900001
+test,2025-03,900002,Diarrhea,Ibabang Iyam,900001,8,,,,,,,,
+test,2025-03,900003,Influenza-like illness,Ibabang Iyam,900001,14,,,,,,,,
+test,2025-03,900001,Dengue,Cotta,900002,11,Sample Medicine A,500 mg,Tablet,74,240,2026-11-19,0,900002
+test,2025-03,900002,Diarrhea,Cotta,900002,5,,,,,,,,
+test,2025-03,900003,Influenza-like illness,Cotta,900002,9,,,,,,,,
+test,2025-04,900001,Dengue,Ibabang Iyam,900001,16,Sample Medicine A,500 mg,Tablet,97,20,2026-11-19,0,900001
+test,2025-04,900002,Diarrhea,Ibabang Iyam,900001,9,,,,,,,,
+test,2025-04,900003,Influenza-like illness,Ibabang Iyam,900001,14,,,,,,,,
+test,2025-04,900001,Dengue,Cotta,900002,11,Sample Medicine A,500 mg,Tablet,77,240,2026-11-19,0,900002
+test,2025-04,900002,Diarrhea,Cotta,900002,6,,,,,,,,
+test,2025-04,900003,Influenza-like illness,Cotta,900002,9,,,,,,,,
+test,2025-05,900001,Dengue,Ibabang Iyam,900001,16,Sample Medicine A,500 mg,Tablet,91,20,2026-11-19,0,900001
+test,2025-05,900002,Diarrhea,Ibabang Iyam,900001,8,,,,,,,,
+test,2025-05,900003,Influenza-like illness,Ibabang Iyam,900001,15,,,,,,,,
+test,2025-05,900001,Dengue,Cotta,900002,11,Sample Medicine A,500 mg,Tablet,71,240,2026-11-19,0,900002
+test,2025-05,900002,Diarrhea,Cotta,900002,5,,,,,,,,
+test,2025-05,900003,Influenza-like illness,Cotta,900002,10,,,,,,,,
+test,2025-06,900001,Dengue,Ibabang Iyam,900001,24,Sample Medicine A,500 mg,Tablet,126,20,2026-11-19,0,900001
+test,2025-06,900002,Diarrhea,Ibabang Iyam,900001,9,,,,,,,,
+test,2025-06,900003,Influenza-like illness,Ibabang Iyam,900001,23,,,,,,,,
+test,2025-06,900001,Dengue,Cotta,900002,19,Sample Medicine A,500 mg,Tablet,106,240,2026-11-19,0,900002
+test,2025-06,900002,Diarrhea,Cotta,900002,6,,,,,,,,
+test,2025-06,900003,Influenza-like illness,Cotta,900002,18,,,,,,,,
+test,2025-07,900001,Dengue,Ibabang Iyam,900001,29,Sample Medicine A,500 mg,Tablet,149,20,2026-11-19,0,900001
+test,2025-07,900002,Diarrhea,Ibabang Iyam,900001,10,,,,,,,,
+test,2025-07,900003,Influenza-like illness,Ibabang Iyam,900001,23,,,,,,,,
+test,2025-07,900001,Dengue,Cotta,900002,24,Sample Medicine A,500 mg,Tablet,129,240,2026-11-19,0,900002
+test,2025-07,900002,Diarrhea,Cotta,900002,7,,,,,,,,
+test,2025-07,900003,Influenza-like illness,Cotta,900002,18,,,,,,,,
+test,2025-08,900001,Dengue,Ibabang Iyam,900001,17,Sample Medicine A,500 mg,Tablet,95,20,2026-11-19,0,900001
+test,2025-08,900002,Diarrhea,Ibabang Iyam,900001,8,,,,,,,,
+test,2025-08,900003,Influenza-like illness,Ibabang Iyam,900001,23,,,,,,,,
+test,2025-08,900001,Dengue,Cotta,900002,12,Sample Medicine A,500 mg,Tablet,75,240,2026-11-19,0,900002
+test,2025-08,900002,Diarrhea,Cotta,900002,5,,,,,,,,
+test,2025-08,900003,Influenza-like illness,Cotta,900002,18,,,,,,,,
+test,2025-09,900001,Dengue,Ibabang Iyam,900001,17,Sample Medicine A,500 mg,Tablet,98,20,2026-11-19,0,900001
+test,2025-09,900002,Diarrhea,Ibabang Iyam,900001,9,,,,,,,,
+test,2025-09,900003,Influenza-like illness,Ibabang Iyam,900001,15,,,,,,,,
+test,2025-09,900001,Dengue,Cotta,900002,12,Sample Medicine A,500 mg,Tablet,78,240,2026-11-19,0,900002
+test,2025-09,900002,Diarrhea,Cotta,900002,6,,,,,,,,
+test,2025-09,900003,Influenza-like illness,Cotta,900002,10,,,,,,,,
+test,2025-10,900001,Dengue,Ibabang Iyam,900001,17,Sample Medicine A,500 mg,Tablet,101,20,2026-11-19,0,900001
+test,2025-10,900002,Diarrhea,Ibabang Iyam,900001,10,,,,,,,,
+test,2025-10,900003,Influenza-like illness,Ibabang Iyam,900001,15,,,,,,,,
+test,2025-10,900001,Dengue,Cotta,900002,12,Sample Medicine A,500 mg,Tablet,81,240,2026-11-19,0,900002
+test,2025-10,900002,Diarrhea,Cotta,900002,7,,,,,,,,
+test,2025-10,900003,Influenza-like illness,Cotta,900002,10,,,,,,,,
+test,2025-11,900001,Dengue,Ibabang Iyam,900001,40,Sample Medicine A,500 mg,Tablet,187,20,2026-11-19,0,900001
+test,2025-11,900002,Diarrhea,Ibabang Iyam,900001,8,,,,,,,,
+test,2025-11,900003,Influenza-like illness,Ibabang Iyam,900001,16,,,,,,,,
+test,2025-11,900001,Dengue,Cotta,900002,35,Sample Medicine A,500 mg,Tablet,167,240,2026-11-19,0,900002
+test,2025-11,900002,Diarrhea,Cotta,900002,5,,,,,,,,
+test,2025-11,900003,Influenza-like illness,Cotta,900002,11,,,,,,,,
+test,2025-12,900001,Dengue,Ibabang Iyam,900001,36,Sample Medicine A,500 mg,Tablet,174,20,2026-11-19,0,900001
+test,2025-12,900002,Diarrhea,Ibabang Iyam,900001,9,,,,,,,,
+test,2025-12,900003,Influenza-like illness,Ibabang Iyam,900001,16,,,,,,,,
+test,2025-12,900001,Dengue,Cotta,900002,31,Sample Medicine A,500 mg,Tablet,154,240,2026-11-19,0,900002
+test,2025-12,900002,Diarrhea,Cotta,900002,6,,,,,,,,
+test,2025-12,900003,Influenza-like illness,Cotta,900002,11,,,,,,,,
+test,2026-01,900001,Dengue,Ibabang Iyam,900001,33,Sample Medicine A,500 mg,Tablet,165,20,2026-11-19,0,900001
+test,2026-01,900002,Diarrhea,Ibabang Iyam,900001,10,,,,,,,,
+test,2026-01,900003,Influenza-like illness,Ibabang Iyam,900001,16,,,,,,,,
+test,2026-01,900001,Dengue,Cotta,900002,28,Sample Medicine A,500 mg,Tablet,145,240,2026-11-19,0,900002
+test,2026-01,900002,Diarrhea,Cotta,900002,7,,,,,,,,
+test,2026-01,900003,Influenza-like illness,Cotta,900002,11,,,,,,,,
+test,2026-02,900001,Dengue,Ibabang Iyam,900001,18,Sample Medicine A,500 mg,Tablet,99,20,2026-11-19,0,900001
+test,2026-02,900002,Diarrhea,Ibabang Iyam,900001,9,,,,,,,,
+test,2026-02,900003,Influenza-like illness,Ibabang Iyam,900001,16,,,,,,,,
+test,2026-02,900001,Dengue,Cotta,900002,13,Sample Medicine A,500 mg,Tablet,79,240,2026-11-19,0,900002
+test,2026-02,900002,Diarrhea,Cotta,900002,6,,,,,,,,
+test,2026-02,900003,Influenza-like illness,Cotta,900002,11,,,,,,,,
+test,2026-03,900001,Dengue,Ibabang Iyam,900001,19,Sample Medicine A,500 mg,Tablet,106,20,2026-11-19,0,900001
+test,2026-03,900002,Diarrhea,Ibabang Iyam,900001,10,,,,,,,,
+test,2026-03,900003,Influenza-like illness,Ibabang Iyam,900001,16,,,,,,,,
+test,2026-03,900001,Dengue,Cotta,900002,14,Sample Medicine A,500 mg,Tablet,86,240,2026-11-19,0,900002
+test,2026-03,900002,Diarrhea,Cotta,900002,7,,,,,,,,
+test,2026-03,900003,Influenza-like illness,Cotta,900002,11,,,,,,,,
+test,2026-04,900001,Dengue,Ibabang Iyam,900001,19,Sample Medicine A,500 mg,Tablet,109,20,2026-11-19,0,900001
+test,2026-04,900002,Diarrhea,Ibabang Iyam,900001,11,,,,,,,,
+test,2026-04,900003,Influenza-like illness,Ibabang Iyam,900001,16,,,,,,,,
+test,2026-04,900001,Dengue,Cotta,900002,14,Sample Medicine A,500 mg,Tablet,89,240,2026-11-19,0,900002
+test,2026-04,900002,Diarrhea,Cotta,900002,8,,,,,,,,
+test,2026-04,900003,Influenza-like illness,Cotta,900002,11,,,,,,,,
+test,2026-05,900001,Dengue,Ibabang Iyam,900001,19,Sample Medicine A,500 mg,Tablet,103,20,2026-11-19,0,900001
+test,2026-05,900002,Diarrhea,Ibabang Iyam,900001,9,,,,,,,,
+test,2026-05,900003,Influenza-like illness,Ibabang Iyam,900001,17,,,,,,,,
+test,2026-05,900001,Dengue,Cotta,900002,14,Sample Medicine A,500 mg,Tablet,83,240,2026-11-19,0,900002
+test,2026-05,900002,Diarrhea,Cotta,900002,6,,,,,,,,
+test,2026-05,900003,Influenza-like illness,Cotta,900002,12,,,,,,,,
+test,2026-06,900001,Dengue,Ibabang Iyam,900001,27,Sample Medicine A,500 mg,Tablet,138,20,2026-11-19,0,900001
+test,2026-06,900002,Diarrhea,Ibabang Iyam,900001,10,,,,,,,,
+test,2026-06,900003,Influenza-like illness,Ibabang Iyam,900001,25,,,,,,,,
+test,2026-06,900001,Dengue,Cotta,900002,22,Sample Medicine A,500 mg,Tablet,118,240,2026-11-19,0,900002
+test,2026-06,900002,Diarrhea,Cotta,900002,7,,,,,,,,
+test,2026-06,900003,Influenza-like illness,Cotta,900002,20,,,,,,,,
+test,2026-07,900001,Dengue,Ibabang Iyam,900001,32,Sample Medicine A,500 mg,Tablet,161,20,2026-11-19,0,900001
+test,2026-07,900002,Diarrhea,Ibabang Iyam,900001,11,,,,,,,,
+test,2026-07,900003,Influenza-like illness,Ibabang Iyam,900001,25,,,,,,,,
+test,2026-07,900001,Dengue,Cotta,900002,27,Sample Medicine A,500 mg,Tablet,141,240,2026-11-19,0,900002
+test,2026-07,900002,Diarrhea,Cotta,900002,8,,,,,,,,
+test,2026-07,900003,Influenza-like illness,Cotta,900002,20,,,,,,,,
+test,2026-08,900001,Dengue,Ibabang Iyam,900001,20,Sample Medicine A,500 mg,Tablet,107,20,2026-11-19,0,900001
+test,2026-08,900002,Diarrhea,Ibabang Iyam,900001,9,,,,,,,,
+test,2026-08,900003,Influenza-like illness,Ibabang Iyam,900001,25,,,,,,,,
+test,2026-08,900001,Dengue,Cotta,900002,15,Sample Medicine A,500 mg,Tablet,87,240,2026-11-19,0,900002
+test,2026-08,900002,Diarrhea,Cotta,900002,6,,,,,,,,
+test,2026-08,900003,Influenza-like illness,Cotta,900002,20,,,,,,,,
+test,2026-09,900001,Dengue,Ibabang Iyam,900001,45,Sample Medicine A,500 mg,Tablet,210,20,2026-11-19,0,900001
+test,2026-09,900002,Diarrhea,Ibabang Iyam,900001,10,,,,,,,,
+test,2026-09,900003,Influenza-like illness,Ibabang Iyam,900001,17,,,,,,,,
+test,2026-09,900001,Dengue,Cotta,900002,40,Sample Medicine A,500 mg,Tablet,190,240,2026-11-19,0,900002
+test,2026-09,900002,Diarrhea,Cotta,900002,7,,,,,,,,
+test,2026-09,900003,Influenza-like illness,Cotta,900002,12,,,,,,,,
+test,2026-10,900001,Dengue,Ibabang Iyam,900001,45,Sample Medicine A,500 mg,Tablet,213,20,2026-11-19,0,900001
+test,2026-10,900002,Diarrhea,Ibabang Iyam,900001,11,,,,,,,,
+test,2026-10,900003,Influenza-like illness,Ibabang Iyam,900001,17,,,,,,,,
+test,2026-10,900001,Dengue,Cotta,900002,40,Sample Medicine A,500 mg,Tablet,193,240,2026-11-19,0,900002
+test,2026-10,900002,Diarrhea,Cotta,900002,8,,,,,,,,
+test,2026-10,900003,Influenza-like illness,Cotta,900002,12,,,,,,,,

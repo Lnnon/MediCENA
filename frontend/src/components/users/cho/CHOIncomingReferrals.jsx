@@ -1,8 +1,15 @@
-import { useEffect, useMemo, useState } from 'react'
-import { AlertTriangle, Check, Eye, Filter, Search, UserCheck, X } from 'lucide-react'
-import { fetchOpdReferrals, updateReferral } from '../../../services/referrals'
+import { useSuccessToast } from '../shared/appToast'
+import StatusBadge from '../shared/StatusBadge'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { AlertTriangle, CalendarDays, Check, Clock, Eye, Filter, UserCheck, UserRound, X } from 'lucide-react'
+import { addReferralVitalSign, fetchOpdReferrals, hasCompleteOpdVitals, recordReferralVitals, updateReferral } from '../../../services/referrals'
+import { getApiErrorMessage } from '../../../services/apiErrors'
 import { fetchDoctors, fetchOnlineUsers } from '../../../services/users'
-import '../opd/OPDIncomingUI.css'
+import BHCFilterToolbar from '../bhc/BHCFilterToolbar'
+import ReferralQrScanner from '../shared/ReferralQrScanner'
+import VitalSignHistory from '../shared/VitalSignHistory'
+import OPDVitalSignForm from '../opd/OPDVitalSignForm'
+import BHCListHeader from '../bhc/BHCListHeader'
 import '../opd/OPDReferralSheet.css'
 
 const specialtyAliases = {
@@ -13,7 +20,18 @@ const specialtyAliases = {
   'OB/Gyne': 'OB-Gyne',
 }
 
+function formatRecordedDateTime(value) {
+  if (!value) return null
+  const date = new Date(value)
+  if (Number.isNaN(date.getTime())) return null
+  return {
+    date: new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Manila', month: 'short', day: '2-digit', year: 'numeric' }).format(date),
+    time: new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Manila', hour: 'numeric', minute: '2-digit' }).format(date),
+  }
+}
+
 const referralViews = ['Incoming', 'Referred', 'Accepted', 'Online Doctors']
+const emptyFilters = { search: '', date: '', facility: '', department: '', barangay: '', status: '' }
 
 function referralView(item) {
   if (item.status === 'accepted') return 'Accepted'
@@ -49,94 +67,85 @@ function useOnlineDoctors() {
 }
 
 function OnlineDoctors({ staff, message }) {
-  return <section aria-label="Online Doctors">
+  return <section className="opd-referral-content" aria-label="Online Doctors">
     <h2 className="cho-incoming-title">Online Doctors</h2>
-    {message ? <p role="status">{message}</p> : <ul>{staff.map((doctor) => (
-      <li key={doctor.id}><strong>{doctor.name}</strong> · {doctor.specialty || doctor.facility}</li>
-    ))}</ul>}
+    {message ? <p role="status">{message}</p> : <div className="bhc-scroll-cards" role="region" aria-label="Online doctors list" tabIndex={0}>
+      <ul>{staff.map((doctor) => (
+        <li key={doctor.id}><strong>{doctor.name}</strong> · {doctor.specialty || doctor.facility}</li>
+      ))}</ul>
+    </div>}
   </section>
 }
 
-const vitalFields = [
-  ['bp', 'blood_pressure', 'Blood pressure (mmHg)'],
-  ['respirationRate', 'respiration_rate', 'Respiratory rate (breaths/min)'],
-  ['cardiacRate', 'cardiac_rate', 'Heart rate (bpm)'],
-  ['o2sat', 'oxygen_saturation', 'Oxygen saturation (%)'],
-  ['temperature', 'temperature', 'Temperature (°C)'],
-  ['weight', 'weight', 'Weight (kg)'],
-  ['height', 'height', 'Height (cm)'],
-]
-
 function ReferralVitals({ referral, onSaved }) {
-  const [editing, setEditing] = useState(false)
+  const showSuccessToast = useSuccessToast()
   const [saving, setSaving] = useState(false)
-  const [message, setMessage] = useState('')
-  const editableValue = (key) => referral[key] === 'Not set' ? '' : referral[key] || ''
+  const [error, setError] = useState('')
+  const canRecord = !['completed', 'cancelled', 'rejected'].includes(referral.status)
+
   async function save(event) {
     event.preventDefault()
-    const form = new FormData(event.currentTarget)
-    const changes = {}
-    for (const [key, field] of vitalFields) {
-      const value = form.get(key).trim()
-      if (value !== editableValue(key)) changes[field] = value
-    }
-    if (!Object.keys(changes).length) {
-      setEditing(false)
-      return
-    }
+    if (saving) return
+    const form = event.currentTarget
     setSaving(true)
-    setMessage('')
+    setError('')
     try {
-      const updated = await updateReferral(referral.backendId, changes)
-      onSaved(referral.backendId, Object.fromEntries(vitalFields.map(([key]) => [key, updated[key]])))
-      setEditing(false)
-      setMessage('Vital signs saved.')
-    } catch {
-      setMessage('Unable to save vital signs. Please try again.')
+      const reading = await recordReferralVitals(referral.backendId, Object.fromEntries(new FormData(form)))
+      onSaved(referral.backendId, reading)
+      form.reset()
+      showSuccessToast('OPD vital signs recorded.')
+    } catch (requestError) {
+      setError(getApiErrorMessage(requestError, 'Unable to record OPD vital signs.'))
     } finally {
       setSaving(false)
     }
   }
-  return <section className="opd-sheet-section opd-recorded-vitals">
-    <h3>03 · Recorded Vital Signs</h3>
-    {editing ? <form onSubmit={save}>
-      <div className="opd-sheet-vitals">{vitalFields.map(([key, , label]) => (
-        <label key={key}>{label}<input name={key} defaultValue={editableValue(key)} maxLength={40} disabled={saving} /></label>
-      ))}</div>
-      <div className="patient-form-actions">
-        <button type="button" disabled={saving} onClick={() => { setEditing(false); setMessage('') }}>Cancel</button>
-        <button type="submit" disabled={saving}>{saving ? 'Saving…' : 'Save Vital Signs'}</button>
-      </div>
-    </form> : <>
-      <dl className="opd-sheet-vitals">{vitalFields.map(([key, , label]) => (
-        <div key={key}><dt>{label}</dt><dd>{referral[key] || 'Not recorded'}</dd></div>
-      ))}</dl>
-      <div className="patient-form-actions"><button type="button" onClick={() => { setEditing(true); setMessage('') }}>Update Vital Signs</button></div>
-    </>}
-    {message && <p role="status">{message}</p>}
-  </section>
+
+  return <>
+    <VitalSignHistory referral={referral} source="bhc" />
+    {canRecord && (
+      <OPDVitalSignForm onSubmit={save}>
+        <div className="opd-sheet-vital-actions">
+          {error && <p role="alert">{error}</p>}
+          <button className="mc-modal-button mc-modal-primary" type="submit" disabled={saving}>
+            {saving ? 'Saving…' : 'Save OPD Vital Signs'}
+          </button>
+        </div>
+      </OPDVitalSignForm>
+    )}
+    <VitalSignHistory referral={referral} source="opd" />
+  </>
 }
 
 function CHOIncomingReferrals({ onReferralAccepted }) {
+  const showSuccessToast = useSuccessToast()
   const onlineDoctors = useOnlineDoctors()
   const [view, setView] = useState('Incoming')
   const [incomingItems, setIncomingItems] = useState([])
   const [doctorUsers, setDoctorUsers] = useState([])
   const [isLoading, setIsLoading] = useState(true)
   const [incomingError, setIncomingError] = useState('')
-  const [filters, setFilters] = useState({
-    search: '',
-    date: '',
-    facility: '',
-    department: '',
-    barangay: '',
-    status: '',
-  })
+  const [filters, setFilters] = useState(emptyFilters)
   const [selectedForm, setSelectedForm] = useState(null)
   const [selectedAssignment, setSelectedAssignment] = useState(null)
   const [selectedDoctor, setSelectedDoctor] = useState('')
+  const [assigningDoctor, setAssigningDoctor] = useState(false)
   const [assignedDoctors, setAssignedDoctors] = useState({})
   const [actionError, setActionError] = useState('')
+  const results = useRef(null)
+  const formDialog = useRef(null)
+  const activeDialog = selectedAssignment ? 'assign' : selectedForm ? 'preview' : null
+
+  useEffect(() => {
+    if (!activeDialog) return
+    const dialog = formDialog.current
+    const opener = document.activeElement
+    dialog.showModal()
+    return () => {
+      dialog.close()
+      opener?.focus()
+    }
+  }, [activeDialog])
 
   useEffect(() => {
     let isMounted = true
@@ -199,7 +208,7 @@ function CHOIncomingReferrals({ onReferralAccepted }) {
       if (referralView(item) !== view) return false
       const matchesSearch =
         !searchText ||
-        [item.id, item.patient, item.source, item.referredBy, item.barangay, item.department, item.status]
+        [item.id, item.code, item.patient, item.source, item.referredBy, item.barangay, item.department, item.status]
           .some((value) => String(value).toLowerCase().includes(searchText))
       const matchesDate = !filters.date || item.time?.slice(0, 10) === filters.date
 
@@ -213,19 +222,32 @@ function CHOIncomingReferrals({ onReferralAccepted }) {
     })
   }, [filters, incomingItems, view])
 
+  const scrollToStart = () => {
+    if (results.current) results.current.scrollTop = 0
+  }
+
   const updateFilter = (field, value) => {
     setFilters((currentFilters) => ({ ...currentFilters, [field]: value }))
+    scrollToStart()
   }
 
   const openAssignment = (item) => {
+    if (!hasCompleteOpdVitals(item)) return
+    setActionError('')
     setSelectedAssignment(item)
-    setSelectedDoctor(assignedDoctors[item.id] || '')
+    setSelectedDoctor(String(item.assignedDoctorId || ''))
+  }
+
+  const closeAssignment = () => {
+    if (assigningDoctor) return
+    setSelectedAssignment(null)
+    setActionError('')
   }
 
   const handleViewForm = async (item) => {
     setSelectedForm(item)
 
-    if (view !== 'Incoming' || item.status !== 'pending') return
+    if (referralView(item) !== 'Incoming' || item.status !== 'pending') return
 
     try {
       await updateReferral(item.backendId, { status: 'seen' })
@@ -243,6 +265,28 @@ function CHOIncomingReferrals({ onReferralAccepted }) {
     }
   }
 
+  const scanReferral = async (code, signal) => {
+    if (!/^REF-0*[1-9][0-9]*$/.test(code)) return 'Scan a medical referral stub with a REF code.'
+    let refreshed
+    try {
+      refreshed = await fetchOpdReferrals()
+    } catch {
+      return 'Unable to refresh referrals. Check your connection and try again.'
+    }
+    if (signal.aborted) return
+    setIncomingItems(refreshed)
+    setIncomingError('')
+    const item = refreshed.find((referral) => referral.code === code)
+    if (!item) return 'No medical referral matched this code.'
+    const nextView = referralView(item)
+    if (nextView) {
+      setView(nextView)
+      setFilters({ ...emptyFilters, search: code })
+      scrollToStart()
+    }
+    void handleViewForm(item)
+  }
+
   const getAvailableDoctors = (specialty) => {
     const doctorSpecialty = specialtyAliases[specialty] || specialty
     const specialtyDoctors = doctorUsers.filter(
@@ -257,7 +301,7 @@ function CHOIncomingReferrals({ onReferralAccepted }) {
   const handleAssignDoctor = async (event) => {
     event.preventDefault()
 
-    if (!selectedAssignment || !selectedDoctor) return
+    if (!selectedAssignment || !selectedDoctor || assigningDoctor || !hasCompleteOpdVitals(selectedAssignment)) return
 
     const availableDoctors = getAvailableDoctors(selectedAssignment.specialty)
     const doctor = availableDoctors.find((item) => String(item.userId) === selectedDoctor)
@@ -270,29 +314,38 @@ function CHOIncomingReferrals({ onReferralAccepted }) {
       payload.assigned_doctor = Number(selectedDoctor)
     }
 
+    setAssigningDoctor(true)
+    setActionError('')
     try {
       const updatedReferral = await updateReferral(selectedAssignment.backendId, payload)
       setIncomingItems((currentItems) =>
         currentItems.map((item) => item.backendId === selectedAssignment.backendId
-          ? { ...item, status: updatedReferral.status, assignedDoctorId: updatedReferral.assignedDoctorId }
+          ? { ...item, status: updatedReferral.status, assignedDoctorId: updatedReferral.assignedDoctorId, assignedDoctor: updatedReferral.assignedDoctor || doctor?.name || 'Unassigned' }
           : item),
       )
       onReferralAccepted?.(updatedReferral)
       setActionError('')
-    } catch {
-      setActionError('Unable to connect this incoming referral to a doctor.')
+    } catch (error) {
+      setActionError(getApiErrorMessage(error, 'Unable to connect this incoming referral to a doctor.'))
       return
+    } finally {
+      setAssigningDoctor(false)
     }
 
     setAssignedDoctors((currentAssignments) => ({
       ...currentAssignments,
       [selectedAssignment.id]: doctor?.name || selectedDoctor,
     }))
+    showSuccessToast(`${doctor?.name || 'The selected doctor'} was assigned to ${selectedAssignment.patient}.`)
     setSelectedAssignment(null)
+    setSelectedForm(null)
+    setSelectedDoctor('')
   }
 
+  const availableDoctors = selectedAssignment ? getAvailableDoctors(selectedAssignment.specialty) : []
+
   return (
-    <div className="opd-incoming-modern">
+    <div className="opd-referral-workspace">
       <div className="cho-page-heading">
         <div>
           <span>Referral</span>
@@ -301,30 +354,24 @@ function CHOIncomingReferrals({ onReferralAccepted }) {
         </div>
       </div>
 
-      <section className="cho-incoming-page">
-        <nav className="opd-list-tabs" aria-label="Referral navigation">
-          {referralViews.map((name) => (
-            <button key={name} type="button" aria-pressed={view === name} onClick={() => setView(name)}>
-              {name}<span>{name === 'Online Doctors'
-                ? onlineDoctors.staff?.length ?? '–'
-                : isLoading || incomingError ? '–' : incomingItems.filter((item) => referralView(item) === name).length}</span>
-            </button>
-          ))}
-        </nav>
-        {view === 'Online Doctors' ? <OnlineDoctors {...onlineDoctors} /> : <>
-        <section className="cho-filter-panel cho-incoming-sidebar" aria-label="Filter incoming referrals">
-          <label>
-            <span>Search</span>
-            <div>
-              <Search size={15} />
-              <input
-                type="search"
-                placeholder="Code, Firstname, Lastname"
-                value={filters.search}
-                onChange={(event) => updateFilter('search', event.target.value)}
-              />
-            </div>
-          </label>
+      <nav className="opd-list-tabs" aria-label="Referral navigation">
+        {referralViews.map((name) => (
+          <button key={name} type="button" aria-pressed={view === name} onClick={() => { setView(name); scrollToStart() }}>
+            {name}<span>{name === 'Online Doctors'
+              ? onlineDoctors.staff?.length ?? '–'
+              : isLoading || incomingError ? '–' : incomingItems.filter((item) => referralView(item) === name).length}</span>
+          </button>
+        ))}
+      </nav>
+      {view === 'Online Doctors' ? <OnlineDoctors {...onlineDoctors} /> : <>
+        <BHCFilterToolbar
+          placeholder="Code, Firstname, Lastname"
+          searchLabel="Search incoming referrals"
+          value={filters.search}
+          onSearch={(value) => updateFilter('search', value)}
+          active={Boolean(filters.date || filters.barangay || filters.status)}
+          actions={<ReferralQrScanner onScan={scanReferral} />}
+        >
           <label>
             <span>Date</span>
             <input type="date" value={filters.date} onChange={(event) => updateFilter('date', event.target.value)} />
@@ -348,21 +395,21 @@ function CHOIncomingReferrals({ onReferralAccepted }) {
             </select>
           </label>
           <button
-            className="filter-button"
             type="button"
-            onClick={() => setFilters({ search: '', date: '', facility: '', department: '', barangay: '', status: '' })}
+            onClick={() => {
+              setFilters(emptyFilters)
+              scrollToStart()
+            }}
           >
-            <Filter size={14} />
+            <Filter size={14} aria-hidden="true" />
             Reset
           </button>
 
-        </section>
+        </BHCFilterToolbar>
 
-        <div className="cho-incoming-content">
-          <h2 className="cho-incoming-title">{view} Patients</h2>
-
-          <div className="cho-incoming-list">
-            {actionError && (
+        <section className="opd-referral-content">
+          <div ref={results} className="bhc-scroll-cards" role="region" aria-label={`${view} referral cards`} tabIndex={0}>
+            {actionError && !selectedAssignment && (
               <article className="bhc-referral-empty">
                 <AlertTriangle size={18} />
                 <div>
@@ -388,37 +435,47 @@ function CHOIncomingReferrals({ onReferralAccepted }) {
                 </div>
               </article>
             ) : filteredIncomingItems.length > 0 ? (
-              filteredIncomingItems.map((item) => (
-              <article className={item.status === 'Discharged' ? 'cho-incoming-card discharged' : 'cho-incoming-card'} key={item.id}>
-                <div className="incoming-card-icon">
-                  <span aria-hidden="true">{String(item.patient).split(' ').map((part) => part[0]).slice(0, 2).join('')}</span>
-                </div>
-                <div className="incoming-card-body">
-                  <header>
-                    <div>
-                      <h3>{item.patient}</h3>
-                      <p>{item.sex} · {item.age} · {item.department}</p>
-                    </div>
-                    <time>{new Date(item.time).toLocaleString()}</time>
-                  </header>
-                  <dl className="opd-incoming-metadata"><div><dt>Originating BHC</dt><dd>{item.source}</dd></div><div><dt>Referred By</dt><dd>{item.referredBy}</dd></div><div><dt>Referral Status</dt><dd><span className="opd-incoming-status">{item.status}</span></dd></div></dl>
-
-                  <div className="incoming-card-actions">
-                    <button className="view-all-button" type="button" onClick={() => handleViewForm(item)}>
-                      <Eye size={14} />
-                      View Form
-                    </button>
-                    {view === 'Incoming' && <button className="primary-action-button" type="button" onClick={() => openAssignment(item)}>
-                      <UserCheck size={14} />
-                      Assign Doctors
-                    </button>}
-                  </div>
-                  {assignedDoctors[item.id] && (
-                    <p className="assigned-doctor-note">Assigned Doctor: {assignedDoctors[item.id]}</p>
-                  )}
-                </div>
-              </article>
-              ))
+              <div className="opd-referral-table opd-incoming-referral-table" role="table" aria-label={`${view} referrals`}>
+                <BHCListHeader columns={['Patient', 'Source', 'Date & Time', 'Status', 'Actions']} />
+                {filteredIncomingItems.map((item) => {
+                  const recordedAt = formatRecordedDateTime(item.time)
+                  return (
+                    <article className="opd-referral-card" key={item.id} role="row">
+                      <div className="opd-referral-card-identity" role="cell">
+                        <span className="opd-list-avatar" aria-hidden="true"><UserRound size={20} strokeWidth={1.8} /></span>
+                        <div>
+                          <h3>{item.patient}</h3>
+                          <p>{item.code}</p>
+                          <p className="opd-referral-demographics">{item.sex} · {item.age} · {item.department}</p>
+                          {assignedDoctors[item.id] && <p>Assigned Doctor: {assignedDoctors[item.id]}</p>}
+                        </div>
+                      </div>
+                      <div className="opd-referral-cell" role="cell">
+                        <span className="opd-referral-cell-label">Source</span>
+                        <span>{String(item.source || 'Source facility not recorded').replace(/\s+barangay health center$/i, ' BHC')}</span>
+                      </div>
+                      <div className="opd-referral-cell" role="cell">
+                        <span className="opd-referral-cell-label">Date &amp; Time</span>
+                        {recordedAt ? (
+                          <time className="opd-incoming-recorded-at" dateTime={item.time}>
+                            <span><CalendarDays size={14} aria-hidden="true" />{recordedAt.date}</span>
+                            <span><Clock size={14} aria-hidden="true" />{recordedAt.time}</span>
+                          </time>
+                        ) : 'Not recorded'}
+                      </div>
+                      <div className="opd-referral-cell" role="cell">
+                        <span className="opd-referral-cell-label">Status</span>
+                        <StatusBadge status={item.status} />
+                      </div>
+                      <div className="opd-referral-card-actions" role="cell">
+                        <button className="request-view-button" type="button" aria-haspopup="dialog" onClick={() => handleViewForm(item)}>
+                          <Eye size={14} aria-hidden="true" />View Form
+                        </button>
+                      </div>
+                    </article>
+                  )
+                })}
+              </div>
             ) : (
               <article className="bhc-referral-empty">
                 <AlertTriangle size={18} />
@@ -429,92 +486,104 @@ function CHOIncomingReferrals({ onReferralAccepted }) {
               </article>
             )}
           </div>
-        </div>
-        </>}
-      </section>
+        </section>
+      </>}
 
-      {selectedForm && (
-        <div className="patient-modal-backdrop" role="presentation">
-          <section className="patient-modal cho-referral-form-modal opd-medical-sheet-modal" aria-label="Incoming referral form details">
-            <header>
-              <div><h2>Medical Referral Form</h2><p>Barangay Health Center to City Health Office</p></div>
-              <button type="button" aria-label="Close referral form" onClick={() => setSelectedForm(null)}>
+      {activeDialog === 'preview' && (
+          <dialog ref={formDialog} className="mc-modal mc-modal-workflow opd-medical-sheet-modal" aria-labelledby="opd-form-title" onCancel={(event) => { event.preventDefault(); setSelectedForm(null) }}>
+            <header className="mc-modal-header">
+              <div><h2 id="opd-form-title">{selectedForm.isWalkIn ? 'Walk-in Visit' : 'Medical Referral Form'}</h2><p>{selectedForm.isWalkIn ? 'Outpatient Department' : 'Barangay Health Center to City Health Office'}</p></div>
+              <button className="mc-modal-close" type="button" autoFocus aria-label="Close referral form" onClick={() => setSelectedForm(null)}>
                 <X size={18} />
               </button>
             </header>
 
-            <div className="opd-medical-sheet">
-              <div className="opd-sheet-identification"><div><span>Referral Reference</span><strong>{selectedForm.id}</strong></div><div><span>Recorded Time & Date</span><strong>{selectedForm.time ? new Date(selectedForm.time).toLocaleString('en-PH') : 'Not recorded'}</strong></div><div><span>Status</span><strong>{selectedForm.status || 'Not recorded'}</strong></div></div>
-              <section className="opd-sheet-section"><h3>01 · Patient Particulars</h3><dl className="opd-sheet-fields"><div className="opd-sheet-wide"><dt>Patient Name</dt><dd>{selectedForm.patient}</dd></div><div><dt>Age</dt><dd>{selectedForm.age}</dd></div><div><dt>Sex</dt><dd>{selectedForm.sex || 'Not recorded'}</dd></div><div className="opd-sheet-wide"><dt>Barangay</dt><dd>{selectedForm.barangay || 'Not recorded'}</dd></div></dl></section>
-              <section className="opd-sheet-section"><h3>02 · Referral Information</h3><dl className="opd-sheet-fields"><div><dt>Referring Facility</dt><dd>{selectedForm.source}</dd></div><div><dt>Receiving Office</dt><dd>City Health Office</dd></div><div><dt>Specialty</dt><dd>{selectedForm.specialty}</dd></div><div><dt>Receiving Department</dt><dd>{selectedForm.department}</dd></div><div className="opd-sheet-wide"><dt>Chief Complaint / Reason for Referral</dt><dd>{selectedForm.chiefComplaint}</dd></div></dl></section>
-              <ReferralVitals key={selectedForm.backendId} referral={selectedForm} onSaved={(id, vitals) => {
-                setIncomingItems((items) => items.map((item) => item.backendId === id ? { ...item, ...vitals } : item))
-                setSelectedForm((item) => item?.backendId === id ? { ...item, ...vitals } : item)
-              }} />
-              <section className="opd-sheet-section"><h3>04 · eKonsult / BHS Profile</h3><dl className="opd-sheet-vitals"><div><dt>First eKonsult Encounter</dt><dd>{selectedForm.ekonsultEncounter}</dd></div><div><dt>Visit Number</dt><dd>{selectedForm.visitNumber}</dd></div><div><dt>Profiled at BHS</dt><dd>{selectedForm.profiledAtBhs}</dd></div></dl></section>
-              <section className="opd-sheet-section"><h3>05 · Referring Personnel</h3><dl className="opd-sheet-fields"><div><dt>Referred By</dt><dd>{selectedForm.referredBy}</dd></div><div><dt>Referring Facility</dt><dd>{selectedForm.source}</dd></div></dl></section>
-              <p className="opd-sheet-note">Patient is referred for evaluation by the receiving department and assigned doctor. Values shown are from the recorded referral.</p>
+            <div className="mc-modal-scroll mc-modal-workflow-grid opd-medical-sheet">
+              <div className="mc-modal-workflow-full opd-sheet-identification"><div><span>Referral Reference</span><strong>{selectedForm.code}</strong></div><div><span>Recorded Time &amp; Date</span><strong>{selectedForm.time ? new Date(selectedForm.time).toLocaleString('en-PH') : 'Not recorded'}</strong></div><div><span>Status</span><StatusBadge status={selectedForm.status || 'Not recorded'} /></div></div>
+
+              <div className="mc-modal-workflow-column">
+                <section className="opd-sheet-section"><h3>Patient Particulars</h3><dl className="opd-sheet-fields"><div className="opd-sheet-wide"><dt>Patient Name</dt><dd>{selectedForm.patient}</dd></div><div><dt>Age</dt><dd>{selectedForm.age}</dd></div><div><dt>Sex</dt><dd>{selectedForm.sex || 'Not recorded'}</dd></div><div className="opd-sheet-wide"><dt>Barangay</dt><dd>{selectedForm.barangay || 'Not recorded'}</dd></div></dl></section>
+                <section className="opd-sheet-section"><h3>Referral Information</h3><dl className="opd-sheet-fields"><div><dt>Referring Facility</dt><dd>{selectedForm.source}</dd></div><div><dt>Receiving Office</dt><dd>City Health Office</dd></div><div><dt>Specialty</dt><dd>{selectedForm.specialty}</dd></div><div><dt>Receiving Department</dt><dd>{selectedForm.department}</dd></div><div><dt>Assigned Doctor</dt><dd>{selectedForm.assignedDoctor || 'Unassigned'}</dd></div><div className="opd-sheet-wide"><dt>Chief Complaint / Reason for Referral</dt><dd>{selectedForm.chiefComplaint}</dd></div></dl></section>
+              </div>
+
+              <div className="mc-modal-workflow-column">
+                <ReferralVitals key={selectedForm.backendId} referral={selectedForm} onSaved={(id, reading) => {
+                  setIncomingItems((items) => items.map((item) => item.backendId === id ? addReferralVitalSign(item, reading) : item))
+                  setSelectedForm((item) => item?.backendId === id ? addReferralVitalSign(item, reading) : item)
+                }} />
+                <div className="opd-sheet-support">
+                  <section className="opd-sheet-section"><h3>eKonsult / BHS Profile</h3><dl className="opd-sheet-fields"><div><dt>First eKonsult Encounter</dt><dd>{selectedForm.ekonsultEncounter}</dd></div><div><dt>Visit Number</dt><dd>{selectedForm.visitNumber}</dd></div><div><dt>Profiled at BHS</dt><dd>{selectedForm.profiledAtBhs}</dd></div></dl></section>
+                  <section className="opd-sheet-section"><h3>Referring Personnel</h3><dl className="opd-sheet-fields"><div><dt>Referred By</dt><dd>{selectedForm.referredBy}</dd></div><div><dt>Referring Facility</dt><dd>{selectedForm.source}</dd></div></dl></section>
+                </div>
+              </div>
+              <p className="mc-modal-workflow-full opd-sheet-note">Patient is referred for evaluation by the receiving department and assigned doctor. Values shown are from the recorded referral.</p>
             </div>
-          </section>
-        </div>
+            <footer className="mc-modal-actions">
+              {view === 'Incoming' && !selectedForm.assignedDoctorId && !hasCompleteOpdVitals(selectedForm) && (
+                <p className="opd-sheet-note">Record all OPD vital signs before assigning a doctor.</p>
+              )}
+              <button className="mc-modal-button mc-modal-secondary" type="button" onClick={() => setSelectedForm(null)}>Close</button>
+              {view === 'Incoming' && !selectedForm.assignedDoctorId && (
+                <button className="mc-modal-button mc-modal-primary" type="button" aria-haspopup="dialog"
+                  disabled={!hasCompleteOpdVitals(selectedForm)} onClick={() => openAssignment(selectedForm)}>
+                  <UserCheck size={15} aria-hidden="true" />Assign Doctor
+                </button>
+              )}
+            </footer>
+          </dialog>
       )}
 
-      {selectedAssignment && (
-        <div className="patient-modal-backdrop" role="presentation">
-          <section className="patient-modal cho-assign-doctor-modal" aria-label="Assign doctor form">
-            <header>
-              <h2>Assign Doctors</h2>
-              <button type="button" aria-label="Close assign doctor form" onClick={() => setSelectedAssignment(null)}>
-                <X size={18} />
-              </button>
-            </header>
+      {activeDialog === 'assign' && (
+        <dialog ref={formDialog} className="mc-modal mc-modal-workflow opd-assign-doctor-dialog" aria-labelledby="opd-assign-title" onCancel={(event) => { event.preventDefault(); closeAssignment() }}>
+          <header className="mc-modal-header">
+            <h2 id="opd-assign-title">Assign Doctors</h2>
+            <button className="mc-modal-close" type="button" autoFocus disabled={assigningDoctor} aria-label="Close assign doctor form" onClick={closeAssignment}>
+              <X size={18} aria-hidden="true" />
+            </button>
+          </header>
 
-            <form className="cho-assign-doctor-form" onSubmit={handleAssignDoctor}>
-              <div className="assign-patient-summary">
+          <form id="opd-assign-doctor-form" className="mc-modal-form mc-modal-scroll mc-modal-workflow-grid opd-assign-doctor-form" onSubmit={handleAssignDoctor}>
+            <section className="mc-modal-panel mc-modal-workflow-column">
+              <h3 className="mc-modal-panel-heading">Patient</h3>
+              <div className="opd-assignment-patient-summary">
                 <strong>{selectedAssignment.patient}</strong>
-                <span>{selectedAssignment.specialty} | {selectedAssignment.source}</span>
+                <span>{selectedAssignment.code} · {selectedAssignment.source}</span>
               </div>
+              <label>
+                <span>Specialty</span>
+                <select value={selectedAssignment.specialty} disabled={assigningDoctor} onChange={(event) => {
+                  setSelectedAssignment((current) => ({ ...current, specialty: event.target.value }))
+                  setSelectedDoctor('')
+                  setActionError('')
+                }}>
+                  {[...new Set([selectedAssignment.specialty, ...Object.keys(specialtyAliases), ...Object.values(specialtyAliases), ...doctorUsers.map((doctor) => doctor.specialty)].filter(Boolean))].map((specialty) => <option key={specialty}>{specialty}</option>)}
+                </select>
+              </label>
+            </section>
 
-              <label><span>Specialty</span><select value={selectedAssignment.specialty} onChange={(event) => { setSelectedAssignment((current) => ({ ...current, specialty: event.target.value })); setSelectedDoctor('') }}>
-                {[...new Set([selectedAssignment.specialty, ...Object.keys(specialtyAliases), ...Object.values(specialtyAliases), ...doctorUsers.map((doctor) => doctor.specialty)].filter(Boolean))].map((specialty) => <option key={specialty}>{specialty}</option>)}
-              </select></label>
+            <section className="mc-modal-panel mc-modal-workflow-column">
+              <h3 className="mc-modal-panel-heading" id="opd-available-doctors">Available Doctors</h3>
+              {availableDoctors.length ? (
+                <fieldset className="opd-doctor-options" aria-labelledby="opd-available-doctors" disabled={assigningDoctor}>
+                  {availableDoctors.map((doctor) => (
+                    <label key={doctor.userId}>
+                      <input name="assignedDoctor" type="radio" value={doctor.userId} checked={selectedDoctor === String(doctor.userId)} onChange={(event) => setSelectedDoctor(event.target.value)} />
+                      {doctor.name}
+                    </label>
+                  ))}
+                </fieldset>
+              ) : <p className="opd-assign-source">No doctors are configured for this specialty yet.</p>}
+            </section>
+          </form>
 
-              <fieldset>
-                <legend>Available Doctors</legend>
-                {getAvailableDoctors(selectedAssignment.specialty).map((doctor) => {
-                  const doctorValue = String(doctor.userId)
-
-                  return (
-                  <label key={`${doctor.name}-${doctor.userId || 'static'}`}>
-                    <input
-                      name="assignedDoctor"
-                      type="radio"
-                      value={doctorValue}
-                      checked={selectedDoctor === doctorValue}
-                      onChange={(event) => setSelectedDoctor(event.target.value)}
-                    />
-                    {doctor.name}
-                  </label>
-                  )
-                })}
-                {getAvailableDoctors(selectedAssignment.specialty).length === 0 && (
-                  <p>No doctors are configured for this specialty yet.</p>
-                )}
-              </fieldset>
-
-              <div className="patient-form-actions">
-                <button type="button" onClick={() => setSelectedAssignment(null)}>
-                  <X size={15} />
-                  Cancel
-                </button>
-                <button type="submit">
-                  <Check size={15} />
-                  Assign Doctor
-                </button>
-              </div>
-            </form>
-          </section>
-        </div>
+          <footer className="mc-modal-actions">
+            {actionError && <p role="alert">{actionError}</p>}
+            <button className="mc-modal-button mc-modal-secondary" type="button" disabled={assigningDoctor} onClick={closeAssignment}>Cancel</button>
+            <button className="mc-modal-button mc-modal-primary" type="submit" form="opd-assign-doctor-form" disabled={assigningDoctor || !selectedDoctor}>
+              <Check size={15} aria-hidden="true" />{assigningDoctor ? 'Assigning…' : 'Assign Doctor'}
+            </button>
+          </footer>
+        </dialog>
       )}
     </div>
   )

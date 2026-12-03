@@ -21,15 +21,27 @@ const getAge = (dateValue) => {
 }
 
 const getValueOrNotSet = (value) => value || 'Not set'
+const formatReferralCode = (id) => `REF-${String(id).padStart(6, '0')}`
+const opdMeasurements = ['blood_pressure', 'temperature', 'oxygen_saturation', 'cardiac_rate', 'respiration_rate', 'weight', 'height']
 
-export const mapReferral = (referral) => {
+export const isActiveWalkIn = (referral) => referral.isWalkIn && ['pending', 'seen', 'accepted'].includes(referral.status)
+
+export const hasCompleteOpdVitals = (referral) => referral.vitalSignHistory?.some((record) =>
+  record.source === 'opd' && record.recorded_at && opdMeasurements.every((field) => {
+    const value = String(record[field] ?? '').trim()
+    return value && value !== 'Not set'
+  }),
+) ?? false
+
+const mapReferral = (referral) => {
   const patientProfile = referral.patient_detail
   const patientUser = patientProfile?.user
 
   return {
     id: referral.id,
-    code: `REF-${String(referral.id).padStart(6, '0')}`,
-    patientId: patientProfile?.id || null,
+    code: formatReferralCode(referral.id),
+    patientId: patientProfile?.id || referral.patient || null,
+    isWalkIn: Boolean(referral.is_walk_in),
     assignedDoctorId: referral.assigned_doctor || null,
     consultationDetails: referral.consultation_details || [],
     patient: getFullName(patientUser),
@@ -42,10 +54,16 @@ export const mapReferral = (referral) => {
       ? getFullName(referral.assigned_doctor_detail)
       : 'Unassigned',
     specialty: referral.specialty || referral.reason || 'For assessment',
-    referredFrom: referral.source_facility_detail?.name || 'Source facility not set',
+    recordedSpecialty: referral.specialty ?? '',
+    referredFrom: referral.is_walk_in ? 'Walk-in · OPD' : referral.source_facility_detail?.name || 'Source facility not set',
     referredTo: referral.destination_facility_detail?.name || 'Destination facility not set',
     referredBy: getFullName(referral.referred_by_detail),
     chiefComplaint: referral.reason || 'For assessment',
+    chiefComplaints: referral.chief_complaints || [],
+    medicalHistory: referral.medical_history || '',
+    vitalSignHistory: referral.vital_signs || [],
+    philhealthStatus: patientProfile?.philhealth_status || 'None',
+    philhealthId: patientProfile?.philhealth_id || '',
     weight: getValueOrNotSet(referral.weight),
     temperature: getValueOrNotSet(referral.temperature),
     bp: getValueOrNotSet(referral.blood_pressure),
@@ -70,12 +88,28 @@ export const fetchReferrals = async () => {
   return response.data.map(mapReferral)
 }
 
+export const fetchReferral = async (id) => {
+  const response = await getShared(`referrals/${id}/`)
+  return mapReferral(response.data)
+}
+
 export const updateReferral = async (referralId, payload) => {
   const response = await api.patch(`referrals/${referralId}/`, payload)
   return mapReferral(response.data)
 }
 
-export const mapIncomingReferral = (referral) => {
+export const createWalkIn = async (patientId, form) => {
+  const { reason, specialty, recorded_at, ...readings } = Object.fromEntries(form)
+  const response = await api.post('referrals/walk-in/', {
+    patient: patientId,
+    reason,
+    specialty,
+    vital_signs: { ...readings, recorded_at: new Date(recorded_at).toISOString() },
+  })
+  return { visit: mapReferral(response.data), alreadyStarted: response.status === 200 }
+}
+
+const mapIncomingReferral = (referral) => {
   const patientProfile = referral.patient_detail
   const patientUser = patientProfile?.user
   const referredBy = referral.referred_by_detail
@@ -83,17 +117,23 @@ export const mapIncomingReferral = (referral) => {
 
   return {
     id: `INC-${String(referral.id).padStart(6, '0')}`,
+    code: formatReferralCode(referral.id),
     backendId: referral.id,
+    isWalkIn: Boolean(referral.is_walk_in),
     assignedDoctorId: referral.assigned_doctor || null,
+    assignedDoctor: referral.assigned_doctor_detail ? getFullName(referral.assigned_doctor_detail) : 'Unassigned',
     patient: getFullName(patientUser),
     age: getAge(patientProfile?.date_of_birth),
     sex: patientProfile?.sex || 'Not set',
     barangay: patientProfile?.barangay || 'No barangay',
-    source: sourceFacility?.name || 'Source facility not set',
+    source: referral.is_walk_in ? 'Walk-in · OPD' : sourceFacility?.name || 'Source facility not set',
     referredBy: getFullName(referredBy),
     department: referral.specialty || 'General',
     specialty: referral.specialty || 'General',
     chiefComplaint: referral.reason || 'For assessment',
+    chiefComplaints: referral.chief_complaints || [],
+    medicalHistory: referral.medical_history || '',
+    vitalSignHistory: referral.vital_signs || [],
     vitalSigns: [
       `Weight ${getValueOrNotSet(referral.weight)}`,
       `Temp ${getValueOrNotSet(referral.temperature)}`,
@@ -144,6 +184,9 @@ export const createReferral = async (referral) => {
     destination_facility: referral.destinationFacilityId,
     specialty: referral.specialty,
     reason: referral.chiefComplaint || referral.notes || 'For assessment',
+    chief_complaints: referral.chiefComplaints || [],
+    medical_history: referral.medicalHistory || '',
+    ...(referral.bhcRecordedAt ? { bhc_recorded_at: new Date(referral.bhcRecordedAt).toISOString() } : {}),
     weight: referral.weight === 'Not set' ? '' : referral.weight,
     temperature: referral.temperature === 'Not set' ? '' : referral.temperature,
     blood_pressure: referral.bp === 'Not set' ? '' : referral.bp,
@@ -156,11 +199,24 @@ export const createReferral = async (referral) => {
     profiled_at_bhs: referral.profiledAtBhs || 'No',
     other_diagnosis: referral.otherDiagnosis || '',
     call_taken_by: referral.callTakenBy || '',
-    purok_fid: referral.purokFid || null,
-    purok_name: referral.purokName || '',
     status: 'pending',
   }
 
   const response = await api.post('referrals/', payload)
   return mapReferral(response.data)
 }
+
+export const recordReferralVitals = async (id, values) => {
+  const response = await api.post(`referrals/${id}/vital-signs/`, {
+    ...values,
+    recorded_at: new Date(values.recorded_at).toISOString(),
+  })
+  return response.data
+}
+
+export const addReferralVitalSign = (referral, reading) => ({
+  ...referral,
+  vitalSignHistory: [...(referral.vitalSignHistory || []), reading].sort((a, b) =>
+    Date.parse(a.recorded_at) - Date.parse(b.recorded_at) || a.id - b.id,
+  ),
+})

@@ -47,143 +47,6 @@
   object-fit: contain;
 }
 
-.bhc-notification-wrap {
-  position: relative;
-  grid-column: 3;
-}
-
-.bhc-notification {
-  position: relative;
-  width: 38px;
-  height: 38px;
-  display: grid;
-  place-items: center;
-  border: 1px solid var(--line);
-  border-radius: 50%;
-  background: #eef6fd;
-  color: var(--blue);
-  cursor: pointer;
-}
-
-.bhc-notification span {
-  position: absolute;
-  top: 8px;
-  right: 9px;
-  width: 7px;
-  height: 7px;
-  border: 1px solid #ffffff;
-  border-radius: 50%;
-  background: #e11d48;
-}
-
-.bhc-notification-menu {
-  position: absolute;
-  top: calc(100% + 10px);
-  right: 0;
-  z-index: 40;
-  width: min(340px, calc(100vw - 32px));
-  max-height: 420px;
-  display: none;
-  overflow: auto;
-  border: 1px solid var(--line);
-  border-radius: 4px;
-  background: #ffffff;
-  box-shadow: 0 16px 32px rgba(30, 58, 89, 0.16);
-}
-
-.bhc-notification-wrap:hover .bhc-notification-menu,
-.bhc-notification-wrap:focus-within .bhc-notification-menu {
-  display: block;
-}
-
-.bhc-notification-menu header {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 12px 14px;
-  border-bottom: 1px solid var(--line);
-}
-
-.bhc-notification-menu header strong,
-.bhc-notification-menu header span {
-  font-size: 13px;
-}
-
-.bhc-notification-menu button,
-.bhc-notification-menu p {
-  width: 100%;
-  display: grid;
-  gap: 4px;
-  padding: 12px 14px;
-  border: 0;
-  border-bottom: 1px solid #edf1f6;
-  background: #ffffff;
-  color: var(--ink);
-  text-align: left;
-}
-
-.bhc-notification-menu button {
-  cursor: pointer;
-}
-
-.bhc-notification-menu button:hover,
-.bhc-notification-menu button.is-unread {
-  background: #f1f8fc;
-}
-
-.bhc-notification-menu button strong {
-  font-size: 13px;
-}
-
-.bhc-notification-menu button span,
-.bhc-notification-menu button time,
-.bhc-notification-menu p {
-  color: var(--muted);
-  font-size: 12px;
-  line-height: 1.4;
-}
-
-.bhc-profile {
-  grid-column: 4;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.bhc-avatar {
-  width: 38px;
-  height: 38px;
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  background: #eef6fd;
-  color: var(--blue);
-  overflow: hidden;
-}
-
-.bhc-avatar img {
-  width: 100%;
-  height: 100%;
-  display: block;
-  object-fit: cover;
-}
-
-.bhc-profile strong,
-.bhc-profile span {
-  display: block;
-  line-height: 1.2;
-}
-
-.bhc-profile strong {
-  color: var(--ink);
-  font-size: 13px;
-}
-
-.bhc-profile span {
-  color: var(--blue);
-  font-size: 12px;
-}
-
 .bhc-navbar {
   background: #ffffff;
   border-top: 0.5px solid #e0e0e0;
@@ -1690,23 +1553,19 @@
   text-align: center;
 }
 
-.referral-steps div::before {
+.referral-steps div:not(:last-child)::before {
   content: '';
   position: absolute;
   top: 13px;
-  left: 0;
-  right: 0;
+  left: calc(50% + 14px);
+  right: calc(14px - 50%);
   height: 2px;
   background: #d8e2ec;
   z-index: 0;
 }
 
-.referral-steps div:first-child::before {
-  left: 50%;
-}
-
 .referral-steps div:last-child::before {
-  right: 50%;
+  content: none;
 }
 
 .referral-steps span {
@@ -1866,22 +1725,6 @@
 .bhc-medicine-stats strong {
   color: #000000;
   font-size: 22px;
-}
-
-.bhc-medicine-page {
-  margin-top: 0;
-}
-
-.medicine-list-heading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  margin-bottom: 14px;
-}
-
-.medicine-list-heading h2 {
-  margin: 0;
 }
 
 .add-medicine-top-button,
@@ -2151,14 +1994,6 @@
   background: var(--btn-success-hover);
 }
 
-.bhc-medicine-table td {
-  vertical-align: middle;
-}
-
-.bhc-medicine-table td strong {
-  color: var(--btn-primary);
-}
-
 .medicine-status {
   display: inline-flex;
   align-items: center;
@@ -2288,14 +2123,6 @@
 
 .medicine-request-list {
   gap: 18px;
-}
-
-.medicine-request-card header {
-  background: #eef6fd;
-}
-
-.medicine-request-steps {
-  grid-template-columns: repeat(4, minmax(120px, 1fr));
 }
 
 .bhc-medicine-request-list-panel {
@@ -2614,14 +2441,6 @@
     padding: 16px 0;
   }
 
-  .bhc-notification {
-    grid-column: 2;
-  }
-
-  .bhc-profile {
-    grid-column: 3;
-  }
-
   .bhc-menu-button {
     width: min(100% - 24px, 1180px);
     min-height: 44px;
@@ -2713,11 +2532,6 @@
 
   .bhc-hours {
     min-width: 0;
-  }
-
-  .medicine-list-heading {
-    align-items: flex-start;
-    flex-direction: column;
   }
 
   .medicine-form {

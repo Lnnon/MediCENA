@@ -1,9 +1,4 @@
 .role-header .role-brand-label { padding:4px 9px; border-left:1px solid var(--line); color:var(--muted); font-size:12px; font-weight:700; }
-.role-header .role-notification-menu { display:block; }
-.role-header .cho-nav-list .role-nav-active { background:#eef6fd; color:var(--blue); }
-.medical-workspace.role-dashboard .role-header .cho-navbar .cho-nav-list button.role-nav-active { background:transparent; color:#536079; }
-.medical-workspace.role-dashboard .role-header .cho-navbar .cho-nav-list button:hover,
-.medical-workspace.role-dashboard .role-header .cho-navbar .cho-nav-list button:focus-visible { background:#eaf4fc; color:#176baf; }
 .role-header .role-group-open > .cho-dropdown { opacity:1; pointer-events:auto; transform:translateY(0); }
 .role-stats-grid { grid-template-columns:repeat(4,minmax(0,1fr)); }
 .role-content-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }

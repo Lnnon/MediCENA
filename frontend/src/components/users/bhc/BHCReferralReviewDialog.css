@@ -1,0 +1,175 @@
+body .mc-modal.mc-modal-workflow.bhc-referral-review-dialog {
+  width: min(740px, calc(100vw - 2 * var(--modal-workflow-viewport-inset))) !important;
+  min-height: 0;
+}
+
+body .mc-modal.mc-modal-workflow.bhc-referral-review-dialog:is(.is-walk-in, .has-prescription) {
+  width: min(1180px, calc(100vw - 2 * var(--modal-workflow-viewport-inset))) !important;
+}
+
+.bhc-referral-review-layout,
+.bhc-referral-review-form {
+  display: grid;
+  align-content: start;
+  gap: 14px;
+  min-width: 0;
+}
+
+.bhc-referral-review-layout { align-items: start; }
+.bhc-referral-review-intro { display: grid; gap: 8px; }
+.bhc-referral-review-intro > p { margin: 0; }
+.bhc-referral-review-cart {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  min-width: 0;
+  padding: 12px 14px 14px;
+  border: 1px solid var(--modal-line);
+  border-radius: 8px;
+  background: #fff;
+}
+
+.bhc-referral-review-cart-heading,
+.bhc-referral-review-cart .bhc-referral-review-cart-heading h3 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  color: var(--modal-ink);
+}
+
+.bhc-referral-review-cart-heading { justify-content: space-between; }
+.bhc-referral-review-cart .bhc-referral-review-cart-heading h3 {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-size: 15px;
+  text-transform: none;
+}
+.bhc-referral-review-cart-heading span { color: var(--modal-muted); font-size: 12px; }
+
+.bhc-referral-review-item {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  margin: 0;
+  padding: 10px 14px 14px;
+  border: 1px solid var(--modal-line);
+  border-radius: 8px;
+  background: #fff;
+}
+
+.bhc-referral-review-item > legend { padding-inline: 5px; color: var(--modal-ink); font-weight: 600; }
+.bhc-referral-review-item > p { margin: 0; color: var(--modal-muted); overflow-wrap: anywhere; }
+.bhc-referral-review-fields {
+  display: grid;
+  gap: 10px 12px;
+}
+
+.bhc-referral-review-fields { grid-template-columns: repeat(2, minmax(0, 1fr)) minmax(90px, .55fr); }
+.bhc-referral-review-name { grid-column: 1 / -1; }
+.bhc-referral-review-form label { display: grid; gap: 7px; min-width: 0; color: var(--modal-muted); font-size: 12px; }
+.bhc-referral-review-editor-actions,
+.bhc-referral-cart-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px 12px; }
+
+.bhc-referral-review-cart-list {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bhc-referral-review-cart-list > li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  min-width: 0;
+  padding: 8px 10px;
+  border: 1px solid var(--modal-line);
+  border-radius: 6px;
+  background: #fff;
+}
+
+.bhc-referral-review-cart-list > li[data-editing="true"] { border-color: var(--modal-primary); }
+.bhc-referral-cart-medicine { display: grid; flex: 1 1 150px; gap: 3px; min-width: 0; overflow-wrap: anywhere; }
+.bhc-referral-cart-medicine strong { color: var(--modal-ink); font-size: 14px; }
+.bhc-referral-cart-medicine small { color: var(--modal-muted); font-size: 12px; }
+.bhc-referral-cart-actions { flex: none; margin-inline-start: auto; }
+
+body .mc-modal.mc-modal-workflow.bhc-referral-review-dialog > .mc-modal-actions { gap: 12px; }
+
+.bhc-prescription-attachment {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--modal-line);
+  border-radius: 8px;
+  background: #fff;
+}
+
+.bhc-prescription-attachment > span { color: var(--modal-ink); font-size: 13px; font-weight: 600; }
+.bhc-prescription-attachment > p { margin: 0; }
+.bhc-prescription-attachment-actions { display: flex; flex-wrap: wrap; gap: 10px 12px; }
+.bhc-prescription-attachment :is(img, video) {
+  display: block;
+  width: 100%;
+  max-height: min(42dvh, 300px);
+  border-radius: 6px;
+  background: #edf4fa;
+  object-fit: contain;
+}
+
+.bhc-prescription-attachment-file {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  color: var(--modal-ink);
+  font-size: 13px;
+}
+.bhc-prescription-attachment-file > svg { flex: none; }
+.bhc-prescription-attachment-file > span { overflow-wrap: anywhere; min-width: 0; }
+.bhc-prescription-attachment-file > button { flex: none; margin-inline-start: auto; }
+
+@container modal-workflow (min-width: 800px) {
+  .has-prescription .bhc-referral-review-layout { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); }
+}
+
+@container modal-workflow (min-width: 720px) {
+  .is-walk-in .bhc-referral-review-form {
+    grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr);
+    grid-template-rows: auto auto minmax(0, 1fr);
+    grid-template-areas:
+      "intro intro"
+      "attachment patient"
+      "attachment cart";
+    align-items: start;
+    column-gap: 18px;
+  }
+
+  .is-walk-in .bhc-referral-review-intro { grid-area: intro; }
+  .is-walk-in .bhc-referral-review-patient { grid-area: patient; }
+  .is-walk-in .bhc-prescription-attachment { grid-area: attachment; }
+  .is-walk-in .bhc-referral-review-cart { grid-area: cart; }
+
+  .is-walk-in .bhc-prescription-attachment :is(img, video) { max-height: min(50dvh, 460px); }
+
+  @media (min-height: 680px) {
+    .is-walk-in .bhc-prescription-attachment { position: sticky; top: 0; }
+  }
+}
+
+@container modal-workflow (max-width: 480px) {
+  .bhc-referral-review-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .bhc-prescription-attachment-actions > button { flex: 1 1 auto; }
+  body .mc-modal .bhc-referral-cart-actions .bhc-referral-cart-edit {
+    width: 44px;
+    min-width: 44px;
+    padding: 0;
+  }
+  .bhc-referral-cart-edit span { display: none; }
+}

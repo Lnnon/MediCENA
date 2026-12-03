@@ -1,0 +1,55 @@
+.patient-workspace .patient-page-link,
+.patient-workspace .patient-current-stub-heading button,
+.patient-workspace .patient-dashboard-alert button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 40px;
+  padding: 9px 13px;
+  border: 1px solid #c7dfee;
+  border-radius: 7px;
+  background: #f2f8fd;
+  color: #176baf;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.patient-workspace .patient-page-link:hover,
+.patient-workspace .patient-current-stub-heading button:hover { background: #e4f1fb; }
+.patient-workspace .patient-dashboard-row-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 10px; }
+.patient-workspace .patient-dashboard-alert { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.patient-workspace .patient-dashboard-alert > span { flex: 1 1 220px; }
+.patient-workspace .patient-current-referral-selection { display: grid; gap: 7px; max-width: 540px; margin: 0 0 18px; color: #405b72; font-size: 14px; }
+.patient-workspace .patient-current-referral-selection select { min-width: 0; width: 100%; min-height: 44px; padding: 10px 12px; border: 1px solid #c7dfee; border-radius: 7px; background: #fff; color: #183953; font: inherit; }
+.patient-workspace .patient-main .patient-referral-timeline { min-width: 450px; grid-template-columns: repeat(5, minmax(80px, 1fr)); }
+.patient-workspace .patient-current-referral-stub { container: patient-referral-stub / inline-size; margin-top: 22px; min-width: 0; }
+.patient-workspace .patient-current-stub-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.patient-workspace .patient-current-stub-heading h2 { margin: 0; color: #183953; font-size: 18px; }
+.patient-workspace .patient-current-referral-stub > .bhc-referral-stub { border: 1px solid #c7dfee; }
+.patient-workspace .patient-current-referral-stub .bhc-referral-stub-banner { background: #075184; color: #fff; }
+.patient-workspace .patient-current-referral-stub .bhc-referral-stub-banner h2 { color: #fff; }
+.patient-workspace .patient-current-referral-stub .bhc-referral-stub-banner p { color: #e7f3ff; }
+.patient-workspace .patient-current-referral-stub .bhc-referral-stub-details dd { text-transform: uppercase; }
+.patient-workspace .patient-current-referral-stub .bhc-referral-stub-body { min-width: 0; }
+.patient-workspace .patient-current-referral-stub .bhc-referral-stub-body > div { min-width: 0; }
+
+@container patient-referral-stub (max-width: 620px) {
+  .patient-workspace .patient-current-referral-stub .bhc-referral-stub-body { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .patient-workspace .patient-current-referral-stub .bhc-referral-stub-reference { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+  .patient-workspace .patient-current-referral-stub .bhc-referral-stub-details { padding: 0; border: 0; }
+  .patient-workspace .patient-current-referral-stub .bhc-referral-stub-code strong { font-size: 24px; }
+}
+
+@container patient-referral-stub (max-width: 380px) {
+  .patient-workspace .patient-current-referral-stub .bhc-referral-stub-reference { grid-template-columns: minmax(0, 1fr); }
+  .patient-workspace .patient-current-referral-stub .bhc-referral-stub-details > div { grid-template-columns: minmax(0, 1fr); gap: 5px; }
+  .patient-workspace .patient-current-referral-stub .bhc-referral-stub-banner { gap: 10px; padding: 16px; }
+  .patient-workspace .patient-current-referral-stub .bhc-referral-stub-banner > div { padding-inline-start: 10px; }
+}
+
+@media (max-width: 640px) {
+  .patient-workspace .patient-dashboard-row-actions { justify-content: flex-start; }
+  .patient-workspace .patient-current-referral-selection select { font-size: 16px; }
+}

@@ -1,61 +1,50 @@
 import {
-  Bell,
   CalendarCheck,
-  ChevronDown,
   X,
-  ClipboardList,
   LayoutDashboard,
-  LockKeyhole,
-  LogOut,
   Menu,
-  Settings,
-  ShieldCheck,
   Send,
   Users,
 } from 'lucide-react'
 import { useState } from 'react'
 import logo from '../../../assets/logo.png'
-import mockProfile from '../../../assets/mock-profile.png'
 import HeaderSearch from '../shared/HeaderSearch'
+import { WorkspaceAccountMenu } from '../shared/WorkspaceHeaderControls'
+import WorkspaceNotifications from '../shared/WorkspaceNotifications'
+import CompactNavigation from '../shared/CompactNavigation'
 
 const navItems = [
-  { label: 'Dashboard', icon: LayoutDashboard, href: '#doctor-dashboard' },
-  {
-    label: 'Patient',
-    icon: Users,
-    children: [
-      { label: 'Patient List', icon: ClipboardList, href: '#patient-list' },
-    ],
-  },
-  { label: 'Referral', icon: Send, href: '#doctor-referral' },
-  { label: 'Consultation', icon: CalendarCheck, href: '#consultation' },
-  {
-    label: 'Settings',
-    icon: Settings,
-    children: [
-      { label: 'Change Password', icon: LockKeyhole, href: '#change-password' },
-      { label: 'Change Active Status', icon: ShieldCheck, href: '#active-status' },
-    ],
-  },
+  { label: 'Dashboard', icon: LayoutDashboard, page: 'dashboard' },
+  { label: 'Patient', icon: Users, page: 'patients' },
+  { label: 'Referral', icon: Send, page: 'referrals' },
+  { label: 'Consultation', icon: CalendarCheck, page: 'consultation' },
 ]
 
 function DocNavbar({
+  activePage,
   currentUser,
   onLogout,
   onOpenDashboard,
   onOpenPatients,
   onOpenReferrals,
   onOpenConsultation,
+  onOpenProfile,
   onOpenSettings,
   referralNewCount = 0,
   notifications = [],
   unreadCount = 0,
   onNotificationOpen = () => {},
   onViewAllNotifications = () => {},
+  onMarkAllRead,
 }) {
   const [isMenuOpen, setIsMenuOpen] = useState(false)
-  const [openGroups, setOpenGroups] = useState([])
-  const closeMenu = () => { setIsMenuOpen(false); setOpenGroups([]) }
+  const closeMenu = () => setIsMenuOpen(false)
+  const navigate = (page) => {
+    const actions = { dashboard: onOpenDashboard, patients: onOpenPatients, referrals: onOpenReferrals,
+      consultation: onOpenConsultation, profile: onOpenProfile, settings: onOpenSettings, notifications: onViewAllNotifications }
+    actions[page]?.()
+    closeMenu()
+  }
   const doctorName = [currentUser?.first_name, currentUser?.last_name].filter(Boolean).join(' ') || currentUser?.username || 'Doctor'
 
   return (
@@ -66,57 +55,20 @@ function DocNavbar({
           <span className="workspace-role-label">Doctor</span>
         </button>
 
-        <HeaderSearch role="doctor" notifications={notifications} onNotificationOpen={onNotificationOpen}
+        <HeaderSearch role="doctor"
           pages={[
             { label: 'Dashboard', onSelect: onOpenDashboard },
             { label: 'Patient List', onSelect: onOpenPatients },
             { label: 'Referrals', onSelect: onOpenReferrals },
             { label: 'Consultation', onSelect: onOpenConsultation },
+            { label: 'Profile', onSelect: onOpenProfile },
             { label: 'Settings', onSelect: onOpenSettings, keywords: 'change password active login status account' },
             { label: 'Notifications', onSelect: onViewAllNotifications },
           ]} />
-        <div className="doc-notification-wrap">
-          <button className="doc-notification" type="button" aria-label="Notifications">
-            <Bell size={18} />
-            {unreadCount > 0 && <span aria-hidden="true" />}
-          </button>
-          <div className="doc-notification-menu" role="menu">
-            <header>
-              <strong>Notifications</strong>
-              <span>{unreadCount} new</span>
-            </header>
-            {notifications.length > 0 ? (
-              notifications.slice(0, 8).map((notification) => (
-                <button
-                  className={notification.read ? '' : 'is-unread'}
-                  type="button"
-                  role="menuitem"
-                  key={notification.id}
-                  onClick={() => onNotificationOpen(notification)}
-                >
-                  <strong>{notification.title}</strong>
-                  <span>{notification.message}</span>
-                  <time>{new Date(notification.createdAt).toLocaleString()}</time>
-                </button>
-              ))
-            ) : (
-              <p>No notifications yet.</p>
-            )}
-            <button className="notification-view-all" type="button" onClick={onViewAllNotifications}>
-              View all notifications
-            </button>
-          </div>
-        </div>
+        <WorkspaceNotifications notifications={notifications} unreadCount={unreadCount}
+          onNotificationOpen={onNotificationOpen} onViewAllNotifications={onViewAllNotifications} onMarkAllRead={onMarkAllRead} />
 
-        <div className="doc-profile">
-          <div className="doc-avatar">
-            <img src={mockProfile} alt="" />
-          </div>
-          <div>
-            <strong>{doctorName}</strong>
-            <span>online</span>
-          </div>
-        </div>
+        <WorkspaceAccountMenu name={doctorName} activePage={activePage} onProfile={onOpenProfile} onSettings={onOpenSettings} onLogout={onLogout} />
       </div>
 
       <nav className="doc-navbar" aria-label="Doctor navigation">
@@ -147,71 +99,21 @@ function DocNavbar({
           {navItems.map((item) => {
             const Icon = item.icon
             return (
-              <li className={item.children ? 'has-dropdown' : ''} key={item.label}>
-                {item.label === 'Dashboard' ? (
-                  <button type="button" onClick={() => { onOpenDashboard(); closeMenu() }}>
-                    <Icon size={16} aria-label={item.label} />
-                    <span className="medical-nav-label">{item.label}</span>
-                  </button>
-                ) : item.label === 'Referral' ? (
-                  <button type="button" onClick={() => { onOpenReferrals(); closeMenu() }}>
-                    <Icon size={16} aria-label={item.label} />
-                    <span className="medical-nav-label">{item.label}</span>
-                    {referralNewCount > 0 && (
-                      <span className="doc-nav-badge">{referralNewCount} New</span>
-                    )}
-                  </button>
-                ) : item.label === 'Consultation' ? (
-                  <button type="button" onClick={() => { onOpenConsultation(); closeMenu() }}>
-                    <Icon size={16} aria-label={item.label} />
-                    <span className="medical-nav-label">{item.label}</span>
-                  </button>
-                ) : (
-                  <button type="button" aria-expanded={openGroups.includes(item.label)} aria-controls={`doc-group-${item.label.replaceAll(' ', '-')}`} onClick={() => setOpenGroups((current) => current.includes(item.label) ? current.filter((label) => label !== item.label) : [...current, item.label])}>
-                    <Icon size={16} aria-label={item.label} />
-                    <span className="medical-nav-label">{item.label}</span>
-                    {item.children && <ChevronDown className="nav-chevron" size={14} />}
-                  </button>
-                )}
-
-                {item.children && (
-                  <ul className="doc-dropdown" id={`doc-group-${item.label.replaceAll(' ', '-')}`} hidden={!openGroups.includes(item.label)}>
-                    {item.children.map((child) => {
-                      const ChildIcon = child.icon
-                      return (
-                        <li key={child.label}>
-                          {child.label === 'Patient List' ? (
-                            <button type="button" onClick={() => { onOpenPatients(); closeMenu() }}>
-                              <ChildIcon size={15} />
-                              {child.label}
-                            </button>
-                          ) : child.label === 'Change Password' || child.label === 'Change Active Status' ? (
-                            <button type="button" onClick={() => { onOpenSettings(); closeMenu() }}>
-                              <ChildIcon size={15} />
-                              {child.label}
-                            </button>
-                          ) : child.action === 'logout' ? (
-                            <button className="logout-action" type="button" onClick={() => { onLogout(); closeMenu() }}>
-                              <ChildIcon size={15} />
-                              {child.label}
-                            </button>
-                          ) : (
-                            <a href={child.href}>
-                              <ChildIcon size={15} />
-                              {child.label}
-                            </a>
-                          )}
-                        </li>
-                      )
-                    })}
-                  </ul>
-                )}
+              <li key={item.label} aria-current={item.page === activePage ? 'page' : undefined}>
+                <button type="button" onClick={() => navigate(item.page)}>
+                  <Icon size={16} aria-hidden="true" />
+                  <span className="medical-nav-label">{item.label}</span>
+                  {item.page === 'referrals' && referralNewCount > 0 && (
+                    <span className="doc-nav-badge">{referralNewCount} New</span>
+                  )}
+                </button>
               </li>
             )
           })}
-          <li className="medical-sidebar-logout"><button type="button" title="Logout" onClick={() => { onLogout(); closeMenu() }}><LogOut size={17} /><span className="medical-nav-label">Logout</span></button></li>
         </ul>
       </nav>
+      <CompactNavigation role="doctor" activePage={activePage} sections={navItems} userName={doctorName} onLogout={onLogout}
+        onNavigate={navigate} />
     </header>
   )
 }

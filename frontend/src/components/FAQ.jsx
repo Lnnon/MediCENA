@@ -19,7 +19,7 @@ const faqs = [
   },
   {
     question: 'How can a user reset a password?',
-    answer: 'Please contact your facility administrator or IT support team to verify the account and process the password reset.',
+    answer: 'Select Forgot Password on the sign-in page. Enter your User ID and the email address on your account to receive a reset link.',
   },
   {
     question: 'I want to update my account information. What do I do?',

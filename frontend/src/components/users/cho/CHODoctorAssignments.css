@@ -1,0 +1,111 @@
+.cho-doctor-assignments {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.cho-doctor-assignments > :not(.cho-doctor-register) { flex-shrink: 0; }
+.cho-doctor-assignments .cho-monitor-stats { gap: 12px; margin-bottom: 16px; }
+.cho-doctor-assignments .cho-monitor-stats .cho-stat-card { min-height: 82px; padding: 12px 16px; gap: 4px 10px; }
+.cho-doctor-assignments .bhc-filter-toolbar { margin-bottom: 10px; }
+.cho-doctor-assignments .bhc-toolbar-search { background: #fff; }
+.cho-doctor-assignments .bhc-toolbar-search input { font-family: inherit; font-size: 13px; }
+.cho-doctor-assignments .bhc-toolbar-options { padding-top: 12px; }
+.cho-doctor-assignments .bhc-toolbar-options > label { font-size: 12px; }
+.cho-doctor-assignments .bhc-filter-toolbar button { font-family: inherit; font-size: 12px; }
+.cho-doctor-results-count { margin: 0 0 10px; color: #718396; font-size: 11px; line-height: 1.5; }
+
+.cho-doctor-assignments .cho-doctor-register {
+  display: block;
+  min-width: 0;
+  min-height: 120px;
+  overflow: auto;
+  scrollbar-gutter: stable;
+  scroll-padding-top: 50px;
+  container: cho-doctors / inline-size;
+}
+
+.cho-doctor-list {
+  --doctor-columns: minmax(210px, 1.8fr) repeat(4, minmax(82px, .8fr)) minmax(100px, .85fr) minmax(126px, 1fr);
+  min-width: 0;
+}
+
+.cho-doctor-list-header,
+.cho-doctor-list-row {
+  display: grid;
+  grid-template-columns: var(--doctor-columns);
+  align-items: center;
+  gap: 12px;
+  padding-inline: 14px;
+  border: 1px solid transparent;
+}
+
+.cho-doctor-list-header {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  min-height: 42px;
+  margin-bottom: 8px;
+  border-radius: 8px;
+  background: #e4eef7;
+  color: #344f69;
+  font-size: 11px;
+  font-weight: 650;
+  line-height: 1.35;
+  text-transform: uppercase;
+}
+
+.cho-doctor-list-header > :nth-child(n+2):nth-child(-n+5) { text-align: center; }
+.cho-doctor-list-header > :last-child { text-align: right; }
+.cho-doctor-list-row {
+  min-height: 74px;
+  margin-bottom: 8px;
+  padding-block: 12px;
+  border-color: #d4e5f2;
+  border-radius: 10px;
+  background: #fff;
+  color: #40566b;
+  font-size: 12px;
+  line-height: 1.4;
+}
+.cho-doctor-list-row:hover { background: #f8fbfe; }
+.cho-doctor-list-row > [role='cell'] { min-width: 0; }
+.cho-doctor-list-identity { display: flex; align-items: center; gap: 10px; }
+.cho-doctor-list-identity > div { min-width: 0; }
+.cho-doctor-list-avatar { flex: 0 0 40px; height: 40px; display: grid; place-items: center; border-radius: 50%; background: #e3f1fc; color: #176baf; }
+.cho-doctor-list-identity h2 { margin: 0 0 3px; overflow-wrap: anywhere; color: #374c60; font-size: 13px; font-weight: 650; }
+.cho-doctor-list-identity p { margin: 0; overflow-wrap: anywhere; color: #718396; font-size: 11px; }
+.cho-doctor-list-metric { text-align: center; }
+.cho-doctor-list-metric small { display: none; }
+.cho-doctor-list-metric strong { color: #234e70; font-size: 16px; font-weight: 650; font-variant-numeric: tabular-nums; }
+.cho-doctor-list-metric[data-zero='true'] strong { color: #8190a0; font-weight: 500; }
+.cho-doctor-list-status { display: flex; align-items: center; }
+.cho-doctor-list-actions { display: flex; justify-content: flex-end; }
+.cho-doctor-list-actions button { gap: 6px; white-space: nowrap; }
+.cho-doctor-list-message { padding: 28px 18px; border: 1px solid #dce6ef; border-radius: 8px; background: #fff; color: #718396; font-size: 12px; text-align: center; }
+.cho-doctor-list-message > span { display: inline-flex; align-items: center; gap: 9px; }
+
+@container cho-doctors (max-width: 900px) {
+  .cho-doctor-list-header { position: absolute; width: 1px; height: 1px; min-height: 0; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .cho-doctor-list-row { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px 12px; padding: 14px; }
+  .cho-doctor-list-identity { grid-column: 1 / -1; }
+  .cho-doctor-list-metric { align-self: stretch; display: flex; flex-direction: column; justify-content: space-between; gap: 5px; padding: 0 8px; border-left: 1px solid #e5edf4; }
+  .cho-doctor-list-metric:nth-child(2) { border-left: 0; }
+  .cho-doctor-list-metric small { display: block; color: #718396; font-size: 10px; }
+  .cho-doctor-list-status { grid-column: 1 / 3; }
+  .cho-doctor-list-actions { grid-column: 3 / 5; }
+}
+
+@container cho-doctors (max-width: 420px) {
+  .cho-doctor-list-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cho-doctor-list-metric:nth-child(4) { border-left: 0; }
+  .cho-doctor-list-status { grid-column: 1; }
+  .cho-doctor-list-actions { grid-column: 2; }
+}
+
+@media (max-width: 768px) {
+  .cho-doctor-assignments .cho-monitor-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px; }
+  .cho-doctor-assignments .cho-monitor-stats .cho-stat-card { min-height: 70px; padding: 8px 12px; }
+}

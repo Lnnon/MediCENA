@@ -1,0 +1,2 @@
+# Keep PDF documents byte-for-byte; their contents must not be normalized as text.
+*.pdf binary

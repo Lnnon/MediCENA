@@ -1,0 +1,4 @@
+.supply-receipt-record + .supply-receipt-record { border-top: 1px solid #d4e3ef; }
+.supply-receipt-record > button { margin: 0 14px 12px; }
+.supply-receipt-record .supply-receipt-note { grid-column: 1 / -1; }
+.supply-receipt-record dd small { display: block; margin-top: 3px; }

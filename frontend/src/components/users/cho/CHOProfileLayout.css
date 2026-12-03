@@ -25,7 +25,7 @@
 .cho-profile-styled .profile-edit-form label > span { color:#405b71; font-weight:600; }
 .cho-profile-styled .profile-edit-form input { width:100%; min-height:42px; padding:10px 12px; border:1px solid #d4e3ef; border-radius:6px; background:#fff; color:#34495e; font:inherit; font-size:13px; }
 .cho-profile-styled .profile-edit-form input:disabled, .cho-profile-styled .profile-edit-form input[readonly] { background:#f3f7fa; color:#8190a0; }
-.cho-profile-styled .profile-edit-form input:focus { outline:2px solid #bfdcf0; border-color:#4296d2; }
+.cho-profile-styled .profile-edit-form input:focus { outline:2px solid #176baf; outline-offset:-1px; border-color:#176baf; box-shadow:none; }
 .cho-profile-styled .profile-edit-form small { color:#8190a0; font-size:11px; }
 .cho-profile-styled .reports-actions button, .cho-profile-styled .medicine-form-actions button { display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:38px; padding:9px 16px; border:1px solid #bfdcf0; border-radius:6px; background:#eaf4fc; color:#176baf; font:inherit; font-size:12px; font-weight:600; cursor:pointer; }
 .cho-profile-styled .medicine-form-actions button[type="submit"] { border-color:#176baf; background:#176baf; color:#fff; }

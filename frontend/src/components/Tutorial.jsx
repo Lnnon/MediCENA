@@ -6,37 +6,33 @@ function Tutorial() {
       <div className="tutorial-inner">
         <div className="tutorial-copy">
           <span className="section-kicker">About</span>
-          <h2>Mediflow</h2>
+          <h2>MediCENA</h2>
           <div className="tutorial-columns">
             <p>
-              Mediflow expedites the application and approval process of
-              insurance claims by securely and efficiently connecting insurance
-              companies and medical practitioners. The service saves cost,
-              eliminate cross-border duplicated claims, and provide reliable
-              and relevant patient
+              MediCENA connects barangay health centers and the City Health
+              Office in Lucena City. Health workers can register patients,
+              manage referrals, and coordinate care through a shared online workspace.
             </p>
             <p>
-              information to medical institutions and insurance companies.
-              Mediflow allows patients to take full control of their own
-              electronic health records, with proprietary blockchain and
-              cryptographic technologies to ensure a high-level of data and
-              privacy protection.
+              Patients can follow referral progress and medicine requests.
+              Authorized staff can review health records, monitor medicine
+              stocks, and use disease maps and analytics to support planning.
             </p>
           </div>
         </div>
 
-        <div className="tutorial-video" aria-label="Mediflow tutorial video">
+        <div className="tutorial-video" aria-label="MediCENA tutorial video">
           <div className="video-frame">
             <div className="video-topbar">
               <div className="video-logo">M</div>
               <div>
-                <strong>Mediflow - A progressive web application</strong>
+                <strong>MediCENA - A progressive web application</strong>
                 <span>Email</span>
               </div>
             </div>
             <div className="video-art">
               <div className="video-title">
-                <strong>MEDI</strong>FLOW
+                <strong>MEDI</strong>CENA
               </div>
               <div className="video-flow">
                 <span />

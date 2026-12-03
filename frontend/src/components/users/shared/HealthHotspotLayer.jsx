@@ -111,6 +111,7 @@ export default function HealthHotspotLayer({ points, diseaseName, radius: heatRa
     return () => {
       map.off('mousemove', showTooltip)
       map.off('click', showPopup)
+      map.closePopup()
       if (tooltipRef.current) {
         map.removeLayer(tooltipRef.current)
         tooltipRef.current = null

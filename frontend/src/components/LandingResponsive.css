@@ -1,0 +1,131 @@
+/* Public pages use the same blue palette as the compact workspace. */
+.landing-site {
+  --btn-primary: #176baf;
+  --btn-primary-hover: #11568e;
+  --blue: #176baf;
+  --navy: #163553;
+  --muted: #4c647d;
+}
+.landing-site .navbar-inner { flex-direction: row; align-items: center; gap: 22px; min-height: 72px; padding-block: 0; }
+.landing-site .landing-desktop-menu { flex: 1; min-width: 0; width: auto; justify-content: flex-end; padding: 0; }
+.landing-nav-actions { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+.landing-signin { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 10px 18px; border: 0; border-radius: 9px; background: #176baf; color: #fff; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.landing-signin:hover { background: #11568e; }
+.landing-menu-toggle { display: none; }
+.landing-site :is(a, button, input, textarea):focus-visible { outline: 2px solid #176baf; outline-offset: 3px; }
+.landing-site .hero-button { min-height: 46px; font-size: 13px; border-radius: 9px; }
+.landing-site .hero-content h1 { text-transform: none; letter-spacing: -.025em; }
+.landing-menu-dialog:not([open]) { display: none; }
+.landing-menu-dialog {
+  position: fixed;
+  inset: max(16px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) auto auto;
+  width: min(400px, calc(100% - 32px));
+  max-height: calc(100dvh - 32px - env(safe-area-inset-top, 0px));
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 1px solid #cfe0ef;
+  border-radius: 16px;
+  background: #f2f7fb;
+  color: #163553;
+}
+.landing-menu-dialog::backdrop { background: #102c4780; }
+.landing-menu-content { padding: 20px; }
+.landing-menu-content > header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+.landing-menu-content h2 { margin: 0; font-size: 20px; line-height: 1.3; }
+.landing-menu-content > header button { display: grid; place-items: center; flex-shrink: 0; width: 44px; height: 44px; padding: 0; border: 1px solid #cfe0ef; border-radius: 10px; background: #fff; color: #163553; cursor: pointer; }
+.landing-menu-content > nav { display: grid; gap: 4px; }
+.landing-menu-content > nav a { display: flex; align-items: center; min-height: 46px; padding: 10px 12px; border-radius: 9px; color: #163553; text-decoration: none; }
+.landing-menu-content > nav a:is(:hover, [aria-current="location"]) { background: #e0eef9; color: #124779; }
+.landing-menu-content > .landing-signin { width: 100%; margin-top: 16px; }
+.landing-site .footer-bottom div { flex-wrap: wrap; }
+.landing-site .testimonials-inner { padding-inline: 18px; }
+
+@media (max-width: 1024px), (max-width: 1366px) and (pointer: coarse) {
+  .landing-site :is(.topbar-inner, .navbar-inner, .hero-content, .tutorial-inner, .services-inner, .faq-inner, .testimonials-inner, .feedback-inner, .footer-inner) { width: min(1180px, calc(100% - 40px)); }
+  .landing-site .navbar-inner { min-height: 68px; gap: 12px; justify-content: space-between; }
+  .landing-site .brand img { width: 120px; height: 40px; }
+  .landing-site .landing-desktop-menu { display: none; }
+  .landing-site .landing-menu-toggle { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 1px solid #cfe0ef; border-radius: 10px; background: #fff; color: #163553; cursor: pointer; }
+  .landing-site .hero-page { min-height: 460px; }
+  .landing-site .hero-page::before { background: linear-gradient(90deg, #edf7fdf5, #edf7fdd9 55%, #edf7fd66); }
+  .landing-site .hero-content { padding-block: 64px; }
+  .landing-site .hero-content h1 { max-width: 650px; font-size: clamp(32px, 5vw, 42px); line-height: 1.12; }
+  .landing-site .hero-content p { max-width: 460px; font-size: 18px; line-height: 1.6; margin-block: 16px 24px; }
+  .landing-site :is(.tutorial-section, .services-section, .faq-section, .testimonials-section, .feedback-section) { padding-block: 48px; }
+  .landing-site .tutorial-inner { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+  .landing-site .tutorial-copy h2 { margin-bottom: 20px; font-size: 32px; }
+  .landing-site .tutorial-columns { gap: 24px; }
+  .landing-site .tutorial-columns p { text-align: left; font-size: 15px; line-height: 1.75; }
+  .landing-site .video-frame { border: 4px solid #bfdcf0; border-radius: 12px; box-shadow: none; }
+  .landing-site .video-topbar { padding: 10px 12px; }
+  .landing-site .video-topbar > div:last-child { min-width: 0; }
+  .landing-site .video-logo { flex-shrink: 0; }
+  .landing-site .video-topbar strong { font-size: clamp(12px, 2.2vw, 18px); }
+  .landing-site .video-title { left: 50%; top: 38%; transform: translateX(-50%); font-size: clamp(24px, 5vw, 40px); }
+  .landing-site .video-actions { right: 10px; bottom: 8px; min-height: 32px; padding-inline: 12px; font-size: 12px; }
+  .landing-site .services-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .landing-site .service-card { min-width: 0; min-height: 200px; border-radius: 13px; }
+  .landing-site :is(.section-heading h2, .faq-heading h2, .feedback-heading h2) { font-size: 30px; }
+  .landing-site :is(.section-heading p, .faq-heading p, .feedback-heading p) { font-size: 15px; line-height: 1.6; }
+  .landing-site .faq-item summary { min-height: 56px; gap: 12px; padding: 14px; }
+  .landing-site .faq-answer { padding: 0 16px 16px; }
+  .landing-site .faq-answer p { font-size: 14px; line-height: 1.7; }
+  .landing-site .testimonials-carousel { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 12px; }
+  .landing-site .testimonials-inner { padding-inline: 0; }
+  .landing-site .testimonials-grid { grid-column: 1 / -1; grid-row: 1; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .landing-site .testimonial-card { grid-template-columns: 44px minmax(0, 1fr); align-items: start; min-width: 0; gap: 12px; padding: 20px; border-radius: 13px; box-shadow: none; }
+  .landing-site .testimonial-badge { width: 44px; height: 44px; font-size: 11px; }
+  .landing-site .testimonial-content { min-width: 0; }
+  .landing-site .testimonial-content h2 { font-size: 15px; overflow-wrap: anywhere; }
+  .landing-site .testimonial-arrow { position: static; grid-row: 2; width: 44px; height: 44px; transform: none; }
+  .landing-site .testimonial-arrow:hover { transform: none; }
+  .landing-site .testimonial-arrow-left { grid-column: 1; justify-self: end; }
+  .landing-site .testimonial-arrow-right { grid-column: 2; justify-self: start; }
+  .landing-site .testimonial-dots { gap: 2px; margin-top: 12px; }
+  .landing-site .testimonial-dots button { position: relative; display: grid; place-items: center; width: 44px; height: 44px; border: 0; background: transparent; }
+  .landing-site .testimonial-dots button::after { width: 9px; height: 9px; border: 1px solid #176baf; border-radius: 50%; background: #fff; content: ""; }
+  .landing-site .testimonial-dots .active::after { background: #176baf; }
+  .landing-site .feedback-inner { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+  .landing-site .feedback-contact { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+  .landing-site .feedback-contact-item { min-width: 0; }
+  .landing-site .feedback-contact-item p { overflow-wrap: anywhere; }
+  .landing-site .feedback-form :is(input, textarea) { min-width: 0; min-height: 46px; font-size: 16px; }
+  .landing-site .feedback-form button { min-height: 46px; }
+  .landing-site .footer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; }
+  .landing-site .footer-column { gap: 4px; }
+  .landing-site .footer-column a { display: flex; align-items: center; min-height: 44px; }
+  .landing-site .footer-socials a { width: 44px; height: 44px; }
+  .landing-site .footer-contact p { min-width: 0; overflow-wrap: anywhere; }
+}
+
+@media (max-width: 640px) {
+  .landing-site :is(.topbar-inner, .navbar-inner, .hero-content, .tutorial-inner, .services-inner, .faq-inner, .testimonials-inner, .feedback-inner, .footer-inner) { width: calc(100% - 32px); }
+  .landing-site .topbar-inner { display: block; padding-block: 6px; }
+  .landing-site .contact-list { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 0 16px; font-size: 11px; }
+  .landing-site .contact-list a { min-height: 30px; }
+  .landing-site .social-list { display: none; }
+  .landing-site .brand img { width: 108px; height: 38px; }
+  .landing-site .landing-nav-actions { gap: 8px; }
+  .landing-site .landing-signin { padding-inline: 14px; font-size: 13px; }
+  .landing-site .hero-page { min-height: 400px; background-position: 62% center; }
+  .landing-site .hero-page::before { background: linear-gradient(90deg, #edf7fdf5, #edf7fdd9); }
+  .landing-site .hero-content { padding-block: 56px; }
+  .landing-site .hero-content h1 { max-width: 10ch; font-size: 36px; }
+  .landing-site .hero-content p { max-width: 32ch; font-size: 17px; }
+  .landing-site .tutorial-columns { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .landing-site .video-flow span { width: 34px; height: 34px; }
+  .landing-site .services-grid, .landing-site .testimonials-grid, .landing-site .feedback-contact, .landing-site .footer-grid { grid-template-columns: minmax(0, 1fr); }
+  .landing-site .service-card { min-height: 180px; padding: 24px; }
+  .landing-site .feedback-form .form-row { grid-template-columns: minmax(0, 1fr); }
+  .landing-site .footer-bottom { flex-direction: column; gap: 16px; }
+  .landing-site .footer-bottom a { display: inline-flex; align-items: center; min-height: 44px; }
+  .landing-site .footer-logo img { max-width: 180px; }
+  .landing-site .feedback-contact { display: grid; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html:has(.landing-site) { scroll-behavior: auto; }
+  .landing-site :is(button, a, .service-card) { transition: none; }
+}

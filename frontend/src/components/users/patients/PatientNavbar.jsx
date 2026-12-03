@@ -1,48 +1,31 @@
 import {
-  Bell,
   ChevronDown,
   X,
   FileText,
   LayoutDashboard,
-  LockKeyhole,
-  LogOut,
   Menu,
-  PackagePlus,
   Pill,
   Send,
-  Settings,
-  ShieldCheck,
 } from 'lucide-react'
 import { useState } from 'react'
 import logo from '../../../assets/logo.png'
-import mockProfile from '../../../assets/mock-profile.png'
 import HeaderSearch from '../shared/HeaderSearch'
+import useSidebarNavigation from '../shared/useSidebarNavigation'
+import { WorkspaceAccountMenu } from '../shared/WorkspaceHeaderControls'
+import WorkspaceNotifications from '../shared/WorkspaceNotifications'
+import CompactNavigation from '../shared/CompactNavigation'
 
 const navItems = [
-  { label: 'Dashboard', icon: LayoutDashboard, href: '#patient-dashboard' },
+  { label: 'Dashboard', icon: LayoutDashboard, page: 'dashboard' },
   {
     label: 'Referral',
     icon: Send,
     children: [
-      { label: 'Current Referral', icon: Send, href: '#current-referral' },
-      { label: 'Past Referral', icon: FileText, href: '#past-referral' },
+      { label: 'Current Referral', icon: Send, href: '#current-referral', page: 'currentReferral' },
+      { label: 'Past Referral', icon: FileText, href: '#past-referral', page: 'pastReferral' },
     ],
   },
-  {
-    label: 'Medicine',
-    icon: Pill,
-    children: [
-      { label: 'Request Medicine', icon: PackagePlus, href: '#medicine-request' },
-    ],
-  },
-  {
-    label: 'Setting',
-    icon: Settings,
-    children: [
-      { label: 'Change Password', icon: LockKeyhole, href: '#change-password' },
-      { label: 'Change Active Status', icon: ShieldCheck, href: '#active-status' },
-    ],
-  },
+  { label: 'Medicine', icon: Pill, page: 'medicineRequest' },
 ]
 
 function PatientNavbar({
@@ -57,14 +40,15 @@ function PatientNavbar({
   onOpenCurrentReferral,
   onOpenPastReferral,
   onOpenMedicineRequest,
+  onOpenProfile,
   onOpenSettings,
   onNotificationOpen,
   onViewAllNotifications = () => {},
+  onMarkAllRead,
 }) {
   const [isMenuOpen, setIsMenuOpen] = useState(false)
-  const [collapsedGroups, setCollapsedGroups] = useState(() => navItems.filter((item) => item.children).map((item) => item.label))
-  const pageByLabel = { Dashboard: 'dashboard', 'Current Referral': 'currentReferral', 'Past Referral': 'pastReferral', 'Request Medicine': 'medicineRequest', 'Change Password': 'settings', 'Change Active Status': 'settings' }
-  const closeMenu = () => { setIsMenuOpen(false); setCollapsedGroups(navItems.filter((item) => item.children).map((item) => item.label)) }
+  const { getCurrentChild, isGroupExpanded, setGroupExpanded, setSelectedShortcut } = useSidebarNavigation(activePage)
+  const closeMenu = () => setIsMenuOpen(false)
   const patientName = [currentUser?.first_name, currentUser?.last_name].filter(Boolean).join(' ') || currentUser?.username || 'Patient'
   return (
     <header className="patient-header">
@@ -83,58 +67,20 @@ function PatientNavbar({
           <span className="workspace-role-label">Patient</span>
         </a>
 
-        <HeaderSearch role="patient" notifications={notifications} onNotificationOpen={onNotificationOpen}
+        <HeaderSearch role="patient"
           pages={[
             { label: 'Dashboard', onSelect: onOpenDashboard },
             { label: 'Current Referral', onSelect: onOpenCurrentReferral },
             { label: 'Past Referral', onSelect: onOpenPastReferral },
             { label: 'Request Medicine', onSelect: onOpenMedicineRequest },
+            { label: 'Profile', onSelect: onOpenProfile },
             { label: 'Settings', onSelect: onOpenSettings, keywords: 'change password active login status account' },
             { label: 'Notifications', onSelect: onViewAllNotifications },
           ]} />
-        <div className="patient-notification-wrap">
-          <button className="patient-notification" type="button" aria-label="Notifications">
-            <Bell size={18} />
-            {unreadCount > 0 && <span aria-hidden="true" />}
-          </button>
-          <div className="patient-notification-menu" role="menu">
-            <header>
-              <strong>Notifications</strong>
-              <span>{unreadCount} new</span>
-            </header>
-            {notifications.length > 0 ? (
-              notifications.slice(0, 8).map((notification) => (
-                <button
-                  className={notification.read ? '' : 'is-unread'}
-                  type="button"
-                  role="menuitem"
-                  key={notification.id}
-                  onClick={() => onNotificationOpen(notification)}
-                >
-                  <strong>{notification.title}</strong>
-                  <span>{notification.message}</span>
-                  <time>{new Date(notification.createdAt).toLocaleString()}</time>
-                </button>
-              ))
-            ) : (
-              <p>No notifications yet.</p>
-            )}
-            <button className="notification-view-all" type="button" onClick={onViewAllNotifications}>
-              View all notifications
-            </button>
-          </div>
-        </div>
+        <WorkspaceNotifications notifications={notifications} unreadCount={unreadCount}
+          onNotificationOpen={onNotificationOpen} onViewAllNotifications={onViewAllNotifications} onMarkAllRead={onMarkAllRead} />
 
-        <button className="patient-profile" type="button" onClick={onOpenSettings}>
-          <div className="patient-avatar">
-            <img src={mockProfile} alt="" />
-          </div>
-          <div>
-            <strong>{patientName}</strong>
-            <span>online</span>
-          </div>
-          <ChevronDown size={13} aria-hidden="true" />
-        </button>
+        <WorkspaceAccountMenu name={patientName} activePage={activePage} onProfile={onOpenProfile} onSettings={onOpenSettings} onLogout={onLogout} />
       </div>
 
       <nav id="patient-sidebar" className="patient-navbar" aria-label="Patient navigation"
@@ -165,15 +111,29 @@ function PatientNavbar({
           </li>
           {navItems.map((item) => {
             const Icon = item.icon
+            const currentChild = getCurrentChild(item.children)
+            const isExpanded = sidebarOpen && isGroupExpanded(item.label, currentChild)
             return (
-              <li className={`${item.children ? 'has-dropdown' : ''} ${pageByLabel[item.label] === activePage ? 'is-active' : ''}`} key={item.label}>
-                {item.label === 'Dashboard' ? (
-                  <button type="button" title="Dashboard" onClick={() => { onOpenDashboard(); closeMenu() }}>
+              <li
+                className={item.children ? 'has-dropdown' : ''}
+                key={item.label}
+                aria-current={!item.children && item.page === activePage ? 'page' : undefined}
+                data-current-section={currentChild ? '' : undefined}
+              >
+                {!item.children ? (
+                  <button type="button" title={item.label} onClick={() => {
+                    const openPage = { dashboard: onOpenDashboard, medicineRequest: onOpenMedicineRequest }[item.page]
+                    openPage?.()
+                    closeMenu()
+                  }}>
                     <Icon size={16} />
                     <span className="sidebar-item-label">{item.label}</span>
                   </button>
                 ) : (
-                  <button type="button" title={item.label} aria-expanded={sidebarOpen && !collapsedGroups.includes(item.label)} aria-controls={`patient-group-${item.label}`} onClick={() => { if (!sidebarOpen) { onSidebarOpenChange(true); setCollapsedGroups((current) => current.filter((label) => label !== item.label)) } else { setCollapsedGroups((current) => current.includes(item.label) ? current.filter((label) => label !== item.label) : [...current, item.label]) } }}>
+                  <button type="button" title={item.label} aria-expanded={isExpanded} aria-controls={`patient-group-${item.label}`} onClick={() => {
+                    if (!sidebarOpen) onSidebarOpenChange(true)
+                    setGroupExpanded(item.label, !isExpanded)
+                  }}>
                     <Icon size={16} />
                     <span className="sidebar-item-label">{item.label}</span>
                     {item.children && <ChevronDown className="nav-chevron" size={14} />}
@@ -181,11 +141,11 @@ function PatientNavbar({
                 )}
 
                 {item.children && (
-                  <ul className="patient-dropdown" id={`patient-group-${item.label}`} hidden={collapsedGroups.includes(item.label)}>
+                  <ul className="patient-dropdown" id={`patient-group-${item.label}`} hidden={!isExpanded}>
                     {item.children.map((child) => {
                       const ChildIcon = child.icon
                       return (
-                        <li key={child.label} className={pageByLabel[child.label] === activePage ? 'is-active' : ''}>
+                        <li key={child.label} aria-current={child === currentChild ? 'page' : undefined}>
                           {child.label === 'Current Referral' ? (
                             <button type="button" onClick={() => { onOpenCurrentReferral(); closeMenu() }}>
                               <ChildIcon size={15} />
@@ -196,18 +156,12 @@ function PatientNavbar({
                               <ChildIcon size={15} />
                               {child.label}
                             </button>
-                          ) : child.label === 'Request Medicine' ? (
-                            <button type="button" onClick={() => { onOpenMedicineRequest(); closeMenu() }}>
-                              <ChildIcon size={15} />
-                              {child.label}
-                            </button>
                           ) : child.label === 'Change Password' || child.label === 'Change Active Status' ? (
-                            <button type="button" onClick={() => { onOpenSettings(); closeMenu() }}>
-                              <ChildIcon size={15} />
-                              {child.label}
-                            </button>
-                          ) : child.action === 'logout' ? (
-                            <button className="logout-action" type="button" onClick={() => { onLogout(); closeMenu() }}>
+                            <button type="button" onClick={() => {
+                              setSelectedShortcut(child.label)
+                              onOpenSettings()
+                              closeMenu()
+                            }}>
                               <ChildIcon size={15} />
                               {child.label}
                             </button>
@@ -225,13 +179,15 @@ function PatientNavbar({
               </li>
             )
           })}
-          <li className="sidebar-logout">
-            <button type="button" title="Logout" onClick={() => { onLogout(); closeMenu() }}>
-              <LogOut size={17} /><span className="sidebar-item-label">Logout</span>
-            </button>
-          </li>
         </ul>
       </nav>
+      <CompactNavigation role="patient" activePage={activePage} sections={navItems} userName={patientName} onLogout={onLogout}
+        onNavigate={(page, label) => {
+          setSelectedShortcut(label)
+          const actions = { dashboard: onOpenDashboard, currentReferral: onOpenCurrentReferral, pastReferral: onOpenPastReferral,
+            medicineRequest: onOpenMedicineRequest, profile: onOpenProfile, settings: onOpenSettings, notifications: onViewAllNotifications }
+          actions[page]?.()
+        }} />
     </header>
   )
 }

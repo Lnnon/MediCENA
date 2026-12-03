@@ -1,0 +1,69 @@
+.verification-page { --verification-ink: var(--auth-ink); --verification-blue: var(--auth-blue); }
+.verification-card { width: min(630px, 100%); overflow: hidden; }
+.verification-card-body { padding: 28px 56px 18px; }
+.verification-heading { text-align: center; }
+.verification-illustration { display: block; width: 180px; height: 116px; margin: 14px auto 0; overflow: hidden; }
+.verification-heading h1 { margin: 6px 0 0; color: var(--verification-ink); font-size: 28px; font-weight: 750; line-height: 1.25; letter-spacing: -.8px; }
+.verification-intro { margin: 8px 0 0; color: #405c80; font-size: 15px; line-height: 1.5; overflow-wrap: anywhere; }
+.verification-intro strong { color: var(--verification-ink); font-weight: 750; }
+.verification-form { display: grid; gap: 18px; margin-top: 24px; }
+.verification-code-field > span { display: block; font-size: 14px; font-weight: 700; }
+.verification-digit-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; width: min(456px, 100%); margin: 10px auto 0; }
+.verification-digit-grid input { display: block; width: 100%; min-width: 0; height: 62px; padding: 0; border: 1.5px solid #bdd4fb; border-radius: var(--auth-control-radius); outline: none; background: linear-gradient(#fff, #f8fbff); color: #075ec9; font-size: 26px; font-weight: 600; line-height: 1; text-align: center; caret-color: #086bfa; transition: border-color .15s ease, box-shadow .15s ease; }
+.verification-digit-grid input:focus { border-color: #086bff; box-shadow: 0 0 0 3px #086bff13, 0 3px 8px #086bff19; }
+.verification-digit-grid input[aria-invalid='true'] { border-color: #c94545; }
+.verification-code-notice { display: flex; align-items: center; gap: 11px; margin: 0; padding: 11px 14px; border-radius: var(--auth-control-radius); background: #eaf3ff; color: #24466f; font-size: 12px; line-height: 1.5; }
+.verification-code-notice > svg { flex-shrink: 0; color: #0862cc; }
+.verification-submit { display: flex; align-items: center; justify-content: center; gap: 11px; width: 100%; min-height: 48px; padding: 11px 14px; border: 1px solid #0868d9; border-radius: var(--auth-control-radius); background: linear-gradient(100deg, #0765d5, #0056bd); box-shadow: 0 3px 8px #1263c112; color: #fff; font-size: 17px; font-weight: 700; cursor: pointer; }
+.verification-submit:hover:not(:disabled) { background: linear-gradient(100deg, #005bc7, #004da9); }
+.verification-submit:disabled { opacity: .65; cursor: wait; }
+.verification-error { margin: 0; color: #b42318; font-size: 13px; line-height: 1.5; }
+.verification-delivery-actions { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; row-gap: 4px; margin-top: 13px; }
+.verification-delivery-actions button, .verification-back, .verification-staff-access button { display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: 40px; padding: 6px 12px; border: 0; background: none; color: var(--verification-blue); font-size: 14px; font-weight: 700; cursor: pointer; }
+.verification-delivery-actions > button + button { position: relative; margin-left: 17px; padding-left: 26px; }
+.verification-delivery-actions > button + button::before { content: ''; position: absolute; inset: 9px auto 9px 0; width: 1px; background: #bad2f4; }
+.verification-delivery-actions button:disabled { cursor: default; }
+.verification-delivery-actions .verification-resend:disabled { color: #667e9d; }
+.verification-delivery-actions .verification-switch-channel:disabled { color: #5480b6; }
+.verification-back { display: flex; margin: 6px auto 0; }
+.verification-back:disabled { opacity: .6; cursor: default; }
+.verification-card :is(a, button):focus-visible { outline: 2px solid #086bff; outline-offset: 3px; border-radius: 5px; }
+.verification-card :is(a, .verification-back, .verification-staff-access button):hover { text-decoration: underline; }
+.verification-home-divider { display: grid; grid-template-columns: minmax(0, 1fr) 44px minmax(0, 1fr); align-items: center; gap: 12px; margin: 4px 0 0; }
+.verification-home-divider > span { height: 1px; background: #d1e2fb; }
+.verification-home-divider button { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 1px solid #d1e2ff; border-radius: 50%; background: #edf5ff; color: var(--verification-blue); cursor: pointer; }
+.verification-home-divider button:hover { background: #e0edff; }
+.verification-staff-access { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 6px 10px; margin-top: 4px; color: #4a6282; font-size: 14px; }
+.verification-staff-access > svg { flex-shrink: 0; color: var(--verification-blue); }
+.verification-staff-access button { padding-inline: 0; }
+.verification-footer { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 10px 0; padding: 14px 18px; border-top: 1px solid #e4edfc; background: #eaf3ffb3; font-size: 11px; }
+.verification-footer > a { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 24px; padding-inline: 14px; color: var(--verification-blue); text-decoration: none; font-weight: 500; }
+.verification-footer > a + a { border-left: 1px solid #b1cafa; }
+.verification-footer > .verification-support { color: #405f86; }
+.verification-support strong { margin-left: 3px; color: var(--verification-blue); font-weight: 700; }
+@media (max-width: 600px) {
+  .verification-card-body { padding: 26px 26px 16px; }
+  .verification-heading h1 { font-size: 26px; }
+  .verification-intro { font-size: 14px; }
+  .verification-digit-grid { gap: 9px; }
+  .verification-digit-grid input { height: 56px; font-size: 24px; border-radius: var(--auth-control-radius); }
+  .verification-code-notice { align-items: flex-start; padding: 10px 12px; }
+  .verification-code-notice > svg { margin-top: 1px; }
+  .verification-delivery-actions { flex-wrap: nowrap; }
+  .verification-delivery-actions button { min-width: 0; padding-inline: 2px; font-size: 11px; gap: 6px; }
+  .verification-delivery-actions button > svg { width: 18px; height: 18px; flex-shrink: 0; }
+  .verification-delivery-actions > button + button { margin-left: 8px; padding-left: 12px; }
+  .verification-staff-access { font-size: 13px; }
+  .verification-footer { padding: 12px 8px; font-size: 10px; }
+  .verification-footer > a { padding-inline: 9px; gap: 5px; }
+  .verification-footer > .verification-support { width: 100%; border-left: 0; }
+}
+@media (max-width: 380px) {
+  .verification-card-body { padding-inline: 18px; }
+  .verification-heading h1 { font-size: 24px; }
+  .verification-digit-grid { gap: 7px; }
+  .verification-digit-grid input { height: 49px; font-size: 22px; }
+  .verification-staff-access { gap: 5px 7px; font-size: 12px; }
+  .verification-footer > .verification-support { width: 100%; border-left: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .verification-digit-grid input { transition: none; } }

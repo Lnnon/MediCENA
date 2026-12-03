@@ -1,3 +1,4 @@
+import StatusBadge from '../shared/StatusBadge'
 import '../shared/MedicalWorkspace.css'
 import {
   Activity,
@@ -12,19 +13,27 @@ import {
 } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import PatientNavbar from './PatientNavbar'
+import CompactDashboardHero from '../shared/CompactDashboardHero'
 import PatientCurrentReferral from './PatientCurrentReferral'
 import PatientMedicineRequest from './PatientMedicineRequest'
 import PatientPastReferrals from './PatientPastReferrals'
 import PatientSettings from './PatientSettings'
+import DiseaseAlertDialog from '../shared/DiseaseAlertDialog'
 import { getStoredUser } from '../../../services/authUser'
 import { fetchPatientMedicineDistributions } from '../../../services/medicines'
 import { fetchNotifications, markNotificationRead, markNotificationsRead } from '../../../services/notifications'
 import { fetchReferrals } from '../../../services/referrals'
-import { fetchCurrentUser } from '../../../services/users'
+import { isPastPatientReferral, sortPatientReferrals } from '../../../services/patientReferrals'
+import { fetchCurrentPatientProfile } from '../../../services/users'
+import { getPatientAccountCode } from '../../../services/patients'
 import NotificationsPage from '../shared/NotificationsPage'
+import { usePageNavigation } from '../shared/pageNavigation'
+import ProfilePage from '../shared/ProfilePage'
+import pollWhileVisible from '../shared/pollWhileVisible'
 import './PatientStyle.css'
 import './PatientLayout.css'
 import './PatientPagesUI.css'
+import './PatientConnections.css'
 
 const formatDisplayDate = (value = new Date()) => new Intl.DateTimeFormat('en-US', {
   day: '2-digit',
@@ -35,7 +44,8 @@ const formatDisplayDate = (value = new Date()) => new Intl.DateTimeFormat('en-US
 
 const formatShortDate = (value) => {
   if (!value) return ''
-  return new Intl.DateTimeFormat('en-US', { day: '2-digit', month: 'short', year: 'numeric' }).format(new Date(value))
+  const date = new Date(value)
+  return Number.isFinite(date.getTime()) ? new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Manila', day: '2-digit', month: 'short', year: 'numeric' }).format(date) : 'Date unavailable'
 }
 
 const formatStatus = (status) =>
@@ -46,43 +56,54 @@ const sortByNewest = (items, dateField) =>
 
 function PatientReferral({ onLogout }) {
   const [sidebarOpen, setSidebarOpen] = useState(true)
-  const [page, setPage] = useState('dashboard')
+  const [page, setPage] = usePageNavigation('dashboard', { role: 'patient' })
   const [referrals, setReferrals] = useState([])
   const [medicineHistory, setMedicineHistory] = useState([])
   const [currentUser, setCurrentUser] = useState(() => getStoredUser())
+  const [patientProfile, setPatientProfile] = useState(null)
   const [notifications, setNotifications] = useState([])
+  const [diseaseAlertNotification, setDiseaseAlertNotification] = useState(null)
   const [isDashboardLoading, setIsDashboardLoading] = useState(true)
   const [dashboardError, setDashboardError] = useState('')
+  const [focusedReferralId, setFocusedReferralId] = useState(null)
+  const [medicineHistoryTab, setMedicineHistoryTab] = useState(null)
+  const [notificationError, setNotificationError] = useState('')
+
+  const openPage = (nextPage, { referralId = null, historyTab = null } = {}) => {
+    setFocusedReferralId(referralId)
+    setMedicineHistoryTab(historyTab)
+    setPage(nextPage)
+  }
+  const openReferral = (referral) => openPage(isPastPatientReferral(referral) ? 'pastReferral' : 'currentReferral', { referralId: referral.id })
 
   useEffect(() => {
     let isMounted = true
 
     const loadPatientDashboard = async () => {
-      try {
-        const [backendUser, backendReferrals, backendMedicineHistory] = await Promise.all([
-          fetchCurrentUser(),
-          fetchReferrals(),
-          fetchPatientMedicineDistributions(),
-        ])
+      const [userResult, referralResult, medicineResult] = await Promise.allSettled([
+        fetchCurrentPatientProfile(),
+        fetchReferrals(),
+        fetchPatientMedicineDistributions(),
+      ])
 
-        if (!isMounted) return
-        setCurrentUser(backendUser)
-        setReferrals(sortByNewest(backendReferrals, 'date'))
-        setMedicineHistory(sortByNewest(backendMedicineHistory, 'distributedAt'))
-        setDashboardError('')
-      } catch {
-        if (isMounted) setDashboardError('Unable to load your dashboard records from the backend.')
-      } finally {
-        if (isMounted) setIsDashboardLoading(false)
+      if (!isMounted) return
+      if (userResult.status === 'fulfilled') {
+        setCurrentUser(userResult.value.user)
+        setPatientProfile(userResult.value)
       }
+      if (referralResult.status === 'fulfilled') setReferrals(sortPatientReferrals(referralResult.value))
+      if (medicineResult.status === 'fulfilled') setMedicineHistory(sortByNewest(medicineResult.value, 'distributedAt'))
+      const unavailable = [[userResult, 'account'], [referralResult, 'referral'], [medicineResult, 'medicine history']]
+        .filter(([result]) => result.status === 'rejected').map(([, label]) => label)
+      setDashboardError(unavailable.length ? `Unable to refresh ${unavailable.join(', ')} records. Please try again shortly.` : '')
+      setIsDashboardLoading(false)
     }
 
-    loadPatientDashboard()
-    const intervalId = window.setInterval(loadPatientDashboard, 10000)
+    const stop = pollWhileVisible(loadPatientDashboard, 10000)
 
     return () => {
       isMounted = false
-      window.clearInterval(intervalId)
+      stop()
     }
   }, [])
 
@@ -107,7 +128,7 @@ function PatientReferral({ onLogout }) {
     }
   }, [])
 
-  const activeReferralCount = referrals.filter((referral) => !['completed', 'cancelled', 'rejected'].includes(referral.status)).length
+  const activeReferralCount = referrals.filter((referral) => !isPastPatientReferral(referral)).length
   const latestReferral = referrals[0]
   const latestMedicine = medicineHistory[0]
   const visibleReferrals = referrals.slice(0, 5)
@@ -127,34 +148,41 @@ function PatientReferral({ onLogout }) {
     )
     markNotificationRead(notification.id).catch(() => null)
 
-    if (['currentReferral', 'referral', 'trackPatients'].includes(notification.targetPage)) {
-      setPage('currentReferral')
+    if (['surveillance_signal', 'demo_surveillance_signal'].includes(notification.objectType)) {
+      setDiseaseAlertNotification(notification)
       return
     }
 
-    if (['pastReferral', 'history'].includes(notification.targetPage)) {
-      setPage('pastReferral')
+    if (['currentReferral', 'referral', 'trackPatients', 'pastReferral', 'history'].includes(notification.targetPage)) {
+      const referral = referrals.find((item) => String(item.id) === String(notification.objectId))
+      if (referral) openReferral(referral)
+      else openPage(['pastReferral', 'history'].includes(notification.targetPage) ? 'pastReferral' : 'currentReferral', { referralId: notification.objectId })
       return
     }
 
-    if (notification.targetPage === 'settings') {
-      setPage('settings')
+    if (['settings', 'notifications'].includes(notification.targetPage)) {
+      openPage(notification.targetPage)
       return
     }
 
     if (notification.targetPage === 'medicineRequest') {
-      setPage('medicineRequest')
+      openPage('medicineRequest')
       return
     }
 
-    setPage('dashboard')
+    openPage('dashboard')
   }
 
-  const handleMarkAllNotificationsRead = () => {
-    markNotificationsRead(notifications).catch(() => null)
-    setNotifications((currentNotifications) =>
-      currentNotifications.map((notification) => ({ ...notification, read: true })),
-    )
+  const handleMarkAllNotificationsRead = async () => {
+    try {
+      const readIds = await markNotificationsRead(notifications)
+      setNotifications((currentNotifications) =>
+        currentNotifications.map((item) => readIds.has(item.id) ? { ...item, read: true } : item),
+      )
+      setNotificationError('')
+    } catch {
+      setNotificationError('Unable to mark notifications as read. Please try again.')
+    }
   }
 
   return (
@@ -167,24 +195,30 @@ function PatientReferral({ onLogout }) {
         notifications={notifications}
         unreadCount={unreadCount}
         onLogout={onLogout}
-        onOpenDashboard={() => setPage('dashboard')}
-        onOpenCurrentReferral={() => setPage('currentReferral')}
-        onOpenPastReferral={() => setPage('pastReferral')}
-        onOpenMedicineRequest={() => setPage('medicineRequest')}
-        onOpenSettings={() => setPage('settings')}
+        onOpenDashboard={() => openPage('dashboard')}
+        onOpenCurrentReferral={() => openPage('currentReferral')}
+        onOpenPastReferral={() => openPage('pastReferral')}
+        onOpenMedicineRequest={() => openPage('medicineRequest')}
+        onOpenProfile={() => openPage('profile')}
+        onOpenSettings={() => openPage('settings')}
         onNotificationOpen={handleNotificationOpen}
-        onViewAllNotifications={() => setPage('notifications')}
+        onViewAllNotifications={() => openPage('notifications')}
+        onMarkAllRead={handleMarkAllNotificationsRead}
       />
 
       <main id="patient-dashboard" className="patient-main">
-        {page === 'settings' ? (
+        {notificationError && <p className="patient-dashboard-alert" role="alert">{notificationError}</p>}
+        {page === 'dashboard' && <CompactDashboardHero role="patient" onNavigate={openPage} />}
+        {page === 'profile' ? (
+          <div className="cho-profile-styled"><ProfilePage roleLabel="Patient" onProfileUpdated={setCurrentUser} /></div>
+        ) : page === 'settings' ? (
           <PatientSettings />
         ) : page === 'currentReferral' ? (
-          <PatientCurrentReferral />
+          <PatientCurrentReferral key={focusedReferralId || 'current'} referralId={focusedReferralId} onOpenPastReferrals={() => openPage('pastReferral')} />
         ) : page === 'pastReferral' ? (
-          <PatientPastReferrals />
+          <PatientPastReferrals key={focusedReferralId || 'history'} referralId={focusedReferralId} />
         ) : page === 'medicineRequest' ? (
-          <PatientMedicineRequest />
+          <PatientMedicineRequest key={medicineHistoryTab || 'requests'} initialHistoryTab={medicineHistoryTab} />
         ) : page === 'notifications' ? (
           <NotificationsPage
             notifications={notifications}
@@ -243,7 +277,7 @@ function PatientReferral({ onLogout }) {
                 <span>Referral</span>
                 <h2>Referral Timeline</h2>
               </div>
-              <MapPin size={18} />
+              <button className="patient-page-link" type="button" onClick={() => openPage('currentReferral')}><MapPin size={15} />Current Referral</button>
             </div>
             <div className="patient-table">
               {isDashboardLoading ? (
@@ -258,9 +292,7 @@ function PatientReferral({ onLogout }) {
                     <span>{referral.code} | {referral.chiefComplaint}</span>
                     <time>{formatShortDate(referral.date)}</time>
                   </div>
-                  <span className={`status ${referral.status}`}>
-                    {formatStatus(referral.status)}
-                  </span>
+                  <div className="patient-dashboard-row-actions"><StatusBadge status={referral.status}>{formatStatus(referral.status)}</StatusBadge><button className="patient-page-link" type="button" onClick={() => openReferral(referral)} aria-label={`View referral ${referral.code}`}>View Referral</button></div>
                 </div>
               )) : (
                 <div className="patient-empty-state">Your referral timeline will appear here.</div>
@@ -278,12 +310,13 @@ function PatientReferral({ onLogout }) {
             </div>
             <div className="patient-info">
               <strong>{patientName}</strong>
-              <span>Patient ID: {currentUser?.id ? `MF-${String(currentUser.id).padStart(6, '0')}` : 'Not available'}</span>
+              <span>Patient ID: {patientProfile?.id ? getPatientAccountCode({ id: patientProfile.id, createdAt: patientProfile.user?.date_joined }) : 'Not available'}</span>
               <p>
                 {latestReferral
                   ? `Latest referral: ${formatStatus(latestReferral.status)} at ${latestReferral.referredTo}.`
                   : 'Latest referral: No referral record yet.'}
               </p>
+              <button className="patient-page-link" type="button" onClick={() => openPage('profile')}>View Profile</button>
               <p>
                 {latestMedicine
                   ? `Latest medicine: ${latestMedicine.quantity} ${latestMedicine.medicineName} from ${latestMedicine.facility || 'BHC'}.`
@@ -298,7 +331,7 @@ function PatientReferral({ onLogout }) {
                 <span>Medicine</span>
                 <h2>Medicine Distribution History</h2>
               </div>
-              <Pill size={18} />
+              <button className="patient-page-link" type="button" onClick={() => openPage('medicineRequest', { historyTab: 'received' })}><Pill size={15} />View Medicine History</button>
             </div>
             <div className="patient-table">
               {isDashboardLoading ? (
@@ -316,7 +349,7 @@ function PatientReferral({ onLogout }) {
                     </span>
                     <time>{formatShortDate(record.distributedAt)}</time>
                   </div>
-                  <span className="status accepted">Released</span>
+                  <StatusBadge status="Released" />
                 </div>
               )) : (
                 <div className="patient-empty-state">Your distributed medicines will appear here.</div>
@@ -327,6 +360,7 @@ function PatientReferral({ onLogout }) {
           </>
         )}
       </main>
+      {diseaseAlertNotification && <DiseaseAlertDialog notification={diseaseAlertNotification} onClose={() => setDiseaseAlertNotification(null)} />}
     </div>
   )
 }

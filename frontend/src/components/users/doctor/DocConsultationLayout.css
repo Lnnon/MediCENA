@@ -34,7 +34,6 @@
 .doc-consultation-organized .doc-consultation-filters label { min-width: 0; font-weight: 500; }
 .doc-consultation-organized .doc-consultation-filters input { min-width: 0; }
 .doc-consultation-organized .doc-consultation-filters .filter-button { min-height: 36px; padding: 8px 14px; background: #edf6fd; border: 1px solid #bfdcf0; color: #176baf; border-radius: 6px; justify-content: center; }
-.doc-consultation-organized .doc-consultation-workspace { min-width: 0; }
 @media (max-width: 1000px) {
   .doc-consultation-organized .doc-consultation-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
@@ -77,63 +76,311 @@
 @media (max-width: 600px) { .doc-referrals-organized .doc-consultation-filters { grid-template-columns: minmax(0, 1fr); } }
 
 .patient-modal.doc-referral-modal.doc-referral-landscape {
-  width: min(1280px, calc(100vw - 48px));
+  width: min(1080px, calc(100vw - 48px));
+  max-width: calc(100vw - 48px);
   max-height: calc(100dvh - 48px);
   display: flex;
   flex-direction: column;
   overflow: hidden;
   border: 1px solid #c8dbe9;
   border-radius: 10px;
+  font-family: inherit;
+}
+@media screen and (orientation: landscape) {
+  .patient-modal.doc-referral-modal.doc-referral-landscape {
+    width: calc(100vw - 48px);
+    max-width: calc(100vw - 48px);
+  }
+}
+@media screen and (max-width: 767px) {
+  .patient-modal.doc-referral-modal.doc-referral-landscape {
+    width: calc(100vw - 24px);
+    max-width: calc(100vw - 24px);
+    max-height: calc(100dvh - 24px);
+  }
 }
 .patient-modal.doc-referral-landscape > header {
   flex-shrink: 0;
-  padding: 20px 24px;
+  padding: 16px 22px;
   min-height: 72px;
   background: #f5faff;
   border-bottom: 1px solid #dce9f3;
 }
-.doc-referral-landscape .doc-referral-form-view {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 18px;
-  padding: 24px;
+.doc-referral-landscape > header h2 { margin:0; color:#183b61; font-family:inherit; font-size:22px; font-weight:700; }
+.doc-referral-layout {
+  display: grid;
+  flex: 1 1 auto;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 14px;
+  padding: 16px 20px;
   min-height: 0;
   overflow-y: auto;
+  color: #244764;
+  font-family: inherit;
 }
-.doc-referral-landscape .doc-referral-form-view > div { padding: 16px; border-color: #dce9f3; border-radius: 6px; }
-.doc-referral-landscape .doc-referral-form-view .wide { grid-column: span 2; }
-.doc-referral-landscape .doc-referral-form-view dt { font-size: 13px; }
-.doc-referral-landscape .doc-referral-form-view dd { margin-top: 8px; font-size: 14px; line-height: 1.5; overflow-wrap: anywhere; }
-.doc-referral-landscape .doc-referral-modal-actions { flex-shrink: 0; padding: 18px 24px; gap: 12px; border-top: 1px solid #dce9f3; }
-.doc-referral-landscape .doc-referral-modal-actions button { min-height: 42px; padding: 10px 18px; border-radius: 6px; font-size: 14px; }
+.doc-referral-details-panel, .doc-referral-history-panel { min-width:0; overflow:hidden; border:1px solid #cbdff3; border-radius:9px; background:#fff; }
+.doc-referral-details-panel > h3, .doc-referral-history-panel > h3 { display:flex; align-items:center; gap:10px; margin:0; padding:10px 14px; background:#eaf3ff; color:#183b61; font-family:inherit; font-size:16px; font-weight:700; }
+.doc-referral-details-panel > h3 svg, .doc-referral-history-panel > h3 svg { flex:0 0 auto; color:#1475c4; }
+.doc-referral-details-body { display:grid; grid-template-columns:minmax(230px,.72fr) minmax(0,2fr); align-items:stretch; }
+.doc-referral-patient-identity { display:flex; align-items:center; gap:14px; min-width:0; padding:16px; border-right:1px solid #cbdff3; }
+.doc-referral-patient-identity > span { display:grid; flex:0 0 76px; width:76px; height:76px; place-items:center; border-radius:50%; background:#dcecff; color:#1475c4; }
+.doc-referral-patient-identity > div { display:grid; gap:4px; min-width:0; }
+.doc-referral-patient-identity strong { color:#163a61; font-size:18px; overflow-wrap:anywhere; }
+.doc-referral-patient-identity small { color:#637b91; font-size:13px; }
+.doc-referral-info-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); min-width:0; margin:0; }
+.doc-referral-info-grid > div { min-width:0; padding:11px 14px; border-right:1px solid #e2edf7; border-bottom:1px solid #e2edf7; }
+.doc-referral-info-grid dt { display:flex; align-items:center; gap:5px; color:#57728c; font-size:12px; }
+.doc-referral-info-grid dd { margin:5px 0 0; color:#183b61; font-size:14px; font-weight:650; line-height:1.4; overflow-wrap:anywhere; }
+.doc-referral-vitals-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; min-width:0; }
+.doc-referral-vital-card { min-width:0; overflow:hidden; border:1px solid #86baff; border-radius:10px; background:#f7fbff; }
+.doc-referral-vital-card.opd { border-color:#8bcf9e; background:#f5fbf5; }
+.doc-referral-vital-card > header { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; padding:9px 12px; border-bottom:1px solid #d7e8f8; background:#e9f3ff; }
+.doc-referral-vital-card.opd > header { border-color:#d6ecd9; background:#e9f7e9; }
+.doc-referral-vital-card > header h3 { display:flex; align-items:center; gap:8px; margin:0; color:#1b5687; font-family:inherit; font-size:15px; font-weight:700; }
+.doc-referral-vital-card.opd > header h3 { color:#27703e; }
+.doc-referral-vital-card > header > span { display:inline-flex; align-items:center; gap:6px; padding:5px 9px; border:1px solid #cfe1f4; border-radius:20px; background:#f8fbff; color:#365774; font-size:11px; }
+.doc-referral-vital-card.opd > header > span { border-color:#d6e9d8; background:#f8fcf7; }
+.doc-referral-vital-card > dl { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); margin:0; padding:12px 0; }
+.doc-referral-vital-card > dl > div { display:grid; grid-template-rows:48px minmax(28px,auto); align-content:start; align-items:center; justify-items:center; gap:3px; min-width:0; padding:3px 5px; border-right:1px solid #d9e8f6; text-align:center; }
+.doc-referral-vital-card.opd > dl > div { border-color:#deeddf; }
+.doc-referral-vital-card > dl > div:last-child { border-right:0; }
+.doc-referral-vital-card dt { display:grid; grid-template-rows:18px 28px; align-content:center; justify-items:center; gap:2px; min-height:48px; color:#486985; font-size:11px; line-height:1.2; text-align:center; }
+.doc-referral-vital-card dt svg { color:#1980c8; }
+.doc-referral-vital-card.opd dt svg { color:#368950; }
+.doc-referral-vital-card dd { display:flex; align-items:baseline; justify-content:center; flex-wrap:wrap; gap:4px; min-height:28px; margin:0; color:#183b61; font-size:16px; font-weight:700; line-height:1.2; overflow-wrap:anywhere; }
+.doc-referral-vital-card small { color:#58728b; font-size:11px; font-weight:500; white-space:nowrap; }
+.doc-referral-history-panel > p { min-height:42px; margin:0; padding:12px 14px; color:#294c69; font-size:14px; white-space:pre-wrap; overflow-wrap:anywhere; }
+.doc-referral-guidance { display:flex; align-items:center; gap:10px; padding:10px 12px; border:1px solid #cbdff3; border-radius:8px; background:#eaf3ff; color:#315c7c; font-size:12px; line-height:1.5; }
+.doc-referral-guidance svg { flex:0 0 auto; color:#1475c4; }
+.doc-referral-landscape .doc-referral-modal-actions { flex-shrink:0; padding:12px 20px; gap:10px; border-top:1px solid #dce9f3; }
+.doc-referral-landscape .doc-referral-modal-actions button { min-height:42px; padding:10px 18px; border-radius:6px; font-family:inherit; font-size:14px; }
 .doc-referral-landscape .doc-referral-modal-actions .secondary-action-button { background: #edf6fd; color: #176baf; border: 1px solid #b8d5eb; }
 .doc-referral-landscape .doc-referral-modal-actions .success-action-button { background: #176baf; color: #fff; border: 1px solid #176baf; }
 .doc-referral-landscape .doc-referral-modal-actions .secondary-action-button:hover { background: #dceefb; }
 .doc-referral-landscape .doc-referral-modal-actions .success-action-button:hover { background: #12578f; }
 .doc-referral-landscape button:focus-visible { outline: 2px solid #176baf; outline-offset: 3px; }
-@media (max-width: 1000px) { .doc-referral-landscape .doc-referral-form-view { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 1400px) {
+  .doc-referral-details-body { grid-template-columns:minmax(190px,.7fr) minmax(0,2fr); }
+  .doc-referral-info-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .doc-referral-vital-card > dl { grid-template-columns:repeat(4,minmax(0,1fr)); row-gap:10px; }
+  .doc-referral-vital-card > dl > div:nth-child(4) { border-right:0; }
+  .doc-referral-vital-card > dl > div { grid-template-rows:48px minmax(28px,auto); }
+}
 @media (max-width: 600px) {
-  .patient-modal.doc-referral-modal.doc-referral-landscape { width: calc(100vw - 20px); max-height: calc(100dvh - 20px); }
-  .doc-referral-landscape .doc-referral-form-view { grid-template-columns: minmax(0, 1fr); padding: 18px; }
-  .doc-referral-landscape .doc-referral-form-view .wide { grid-column: auto; }
-  .doc-referral-landscape .doc-referral-modal-actions { flex-wrap: wrap; padding: 18px; }
+  .patient-modal.doc-referral-modal.doc-referral-landscape { width: calc(100vw - 24px); max-width: calc(100vw - 24px); max-height: calc(100dvh - 24px); }
+  .doc-referral-layout { gap:12px; padding:12px; }
+  .patient-modal.doc-referral-landscape > header { min-height:60px; padding:12px 14px; }
+  .doc-referral-landscape > header h2 { font-size:19px; }
+  .doc-referral-details-body { grid-template-columns:minmax(0,1fr); }
+  .doc-referral-patient-identity { border-right:0; border-bottom:1px solid #cbdff3; }
+  .doc-referral-vitals-grid { grid-template-columns:minmax(0,1fr); }
+  .doc-referral-vital-card > dl { grid-template-columns:repeat(4,minmax(0,1fr)); }
+  .doc-referral-vital-card > dl > div:nth-child(4) { border-right:0; }
+  .doc-referral-vital-card > dl > div { grid-template-rows:48px minmax(28px,auto); }
+  .doc-referral-vital-card > dl > div:nth-child(5) { border-top:1px solid #d9e8f6; padding-top:8px; }
+  .doc-referral-landscape .doc-referral-modal-actions { flex-wrap:wrap; padding:12px; }
+}
+@media (max-width: 380px) {
+  .doc-referral-info-grid { grid-template-columns:minmax(0,1fr); }
+  .doc-referral-vital-card > dl { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .doc-referral-vital-card > dl > div:nth-child(2n) { border-right:0; }
+  .doc-referral-vital-card > dl > div:nth-child(4) { border-right:0; }
+  .doc-referral-vital-card > dl > div { grid-template-rows:48px minmax(28px,auto); }
+  .doc-referral-vital-card > dl > div:nth-child(n+3) { border-top:1px solid #d9e8f6; padding-top:8px; }
 }
 
-.doc-shell .patient-modal.doc-consultation-modal {
-  width: min(1400px, calc(100vw - 32px)); max-height: calc(100dvh - 32px);
-  display: flex; flex-direction: column; overflow: hidden; border-radius: 10px;
+@media screen {
+  .doc-consultation-modal .doc-consultation-summary {
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    padding: 12px 16px;
+    border-radius: 8px;
+    overflow-wrap: anywhere;
+  }
+  .doc-consultation-summary > div { flex: 1 1 155px; min-width: 0; }
+  .doc-consultation-summary h2 { line-height: 1.25; }
+  .doc-consultation-summary .doc-consultation-autosave-note { margin: 5px 0 0; color: var(--modal-muted); font-size: 12px; }
+
+  .doc-consultation-modal .mc-modal-panel-heading.doc-panel-heading {
+    align-items: center;
+    margin-bottom: 12px;
+  }
+
+  .doc-consultation-modal .doc-panel-heading svg { flex: none; color: var(--modal-primary); }
+  .doc-consultation-modal .doc-consultation-details > div { border-radius: 6px; }
+  .doc-consultation-history { display: grid; gap: 6px; margin-top: 12px; }
+  .doc-consultation-history > * { margin: 0; }
+  .doc-consultation-history h3 { font-size: 14px; }
+  .doc-consultation-panel > p { margin: 0 0 12px; }
+  .doc-consultation-panel > fieldset { margin: 0; padding: 0; border: 0; }
+  .doc-consultation-panel > fieldset + p { margin: 12px 0 0; }
+  body .mc-modal.doc-consultation-modal .clinical-prescription-editor > button { margin-top: 10px; }
+
+  .doc-consultation-certificate > summary { font-size: 16px; font-weight: 600; cursor: pointer; }
+  .doc-consultation-certificate > summary small { margin-inline-start: 6px; color: var(--modal-muted); font-weight: 500; }
+  .doc-consultation-certificate > summary:focus-visible { outline: 3px solid #92c6ec; outline-offset: 3px; }
+  .doc-consultation-certificate[open] > summary { margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px solid var(--modal-line); }
+
+  .doc-consultation-modal .clinical-vital-history { margin: 0; }
+  .doc-consultation-modal .clinical-vital-record { min-width: 0; padding: 12px; }
+  .doc-consultation-modal .clinical-vital-record > header {
+    position: static;
+    display: block;
+    min-height: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+  }
+  .doc-consultation-modal .clinical-vital-record p { margin: 4px 0 0; }
+  .doc-consultation-modal .clinical-vital-record dl {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 92px), 1fr));
+    gap: 8px;
+    margin-top: 10px;
+  }
 }
-.doc-shell .doc-consultation-modal > header { padding: 16px 24px; background: #f5faff; flex-shrink: 0; }
-.doc-shell .doc-consultation-modal > .doc-consultation-summary { padding: 14px 24px; flex-shrink: 0; }
-.doc-shell .doc-consultation-modal-grid { overflow-y: auto; min-height: 0; padding: 20px 24px; gap: 16px; }
-.doc-shell .doc-consultation-modal > footer { display: flex; flex-wrap: wrap; justify-content: flex-end; flex-shrink: 0; gap: 10px; margin: 0; padding: 14px 24px; border-top: 1px solid #dce9f3; }
-.doc-consultation-modal > footer [role='alert'] { margin-right: auto; }
-@media (min-width: 1100px) {
-  .doc-shell .doc-consultation-modal-grid .doc-consultation-form { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+@container modal-workflow (640px <= width < 760px) {
+  .doc-consultation-modal .mc-modal-workflow-column.doc-consultation-context {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 .doc-accept-confirmation { width: min(500px, calc(100vw - 32px)); box-sizing: border-box; padding: 24px; border: 1px solid #c8dbe9; border-radius: 10px; color: #374c60; background: white; box-shadow: 0 22px 70px #17395c33; }
 .doc-accept-confirmation::backdrop { background: rgba(23,57,92,.38); }
 .doc-accept-confirmation h2 { margin: 0; font-size: 20px; }
 .doc-accept-confirmation p { margin: 14px 0 22px; line-height: 1.6; }
 .doc-accept-confirmation footer { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; }
-.doc-shell .doc-accept-confirmation .secondary-action-button, .doc-shell .doc-consultation-modal footer .secondary-action-button { background: #edf6fd; color: #176baf; border-color: #b8d5eb; }
+.doc-shell .doc-accept-confirmation .secondary-action-button { background: #edf6fd; color: #176baf; border-color: #b8d5eb; }
 .doc-consultation-organized > .doc-page-filter-row { padding-block: 8px 12px; }
+
+.medical-workspace.doc-shell > .doc-main.doc-consultation-main {
+  display: flex;
+  flex-direction: column;
+  height: calc(100dvh - 68px);
+}
+
+.doc-consultation-main > :not(.doc-consultation-list-page) { flex-shrink: 0; }
+.doc-consultation-main > .doc-page-heading { margin-bottom: 16px; }
+.doc-consultation-main .doc-consultation-status-cards { margin-bottom: 16px; }
+.doc-consultation-main .doc-consultation-status-cards button { min-height: 64px; padding: 10px 14px; }
+
+.doc-consultation-organized.doc-consultation-list-page,
+.doc-consultation-queue-list {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+  min-width: 0;
+  min-height: 0;
+}
+
+.doc-consultation-list-page > .doc-consultation-filters,
+.doc-consultation-queue-list > .doc-panel-heading {
+  flex-shrink: 0;
+  margin: 0;
+}
+
+.doc-consultation-organized.doc-consultation-list-page > .doc-page-filter-row { padding-block: 0; }
+
+.doc-consultation-queue-list { container-type: inline-size; }
+
+.doc-consultation-main .doc-consultation-cards {
+  grid-template-columns: minmax(0, 1fr);
+  grid-auto-rows: max-content;
+  scrollbar-gutter: stable;
+}
+
+.doc-consultation-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(105px, .32fr) minmax(90px, .25fr) 236px;
+  grid-template-areas: "patient date status actions";
+  align-items: center;
+  gap: 8px 12px;
+  min-height: 64px;
+  padding: 8px 14px;
+  border: 1px solid #d4e5f2;
+  border-radius: 12px;
+  background: #fff;
+  color: #405d76;
+  font-size: 14px;
+  line-height: 1.3;
+}
+
+.doc-consultation-card-patient,
+.doc-consultation-card-date {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.doc-consultation-card-patient { grid-area: patient; gap: 10px; }
+.doc-consultation-card-patient .track-chart-avatar,
+.doc-consultation-card-date svg { flex: none; }
+.doc-consultation-card-patient h3 { margin: 0; color: #000; font-size: inherit; }
+.doc-consultation-card-patient p { margin: 3px 0 0; }
+.doc-consultation-card-date { grid-area: date; }
+.doc-consultation-card-date svg { color: #176baf; }
+.doc-consultation-card-state { grid-area: status; }
+.doc-consultation-card-state .doc-consultation-status { display: inline-block; }
+.doc-consultation-card .doc-consultation-row-actions { grid-area: actions; flex-wrap: wrap; justify-content: flex-end; }
+.doc-shell .doc-consultation-card .doc-consultation-row-actions button { min-height: 32px; padding: 5px 10px; }
+
+@container (max-width: 620px) {
+  .doc-consultation-card {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "patient status" "date actions";
+  }
+
+  .doc-consultation-card-state { justify-self: end; }
+}
+
+@container (max-width: 400px) {
+  .doc-consultation-card { grid-template-areas: "patient status" "date date" "actions actions"; }
+  .doc-consultation-card .doc-consultation-row-actions { justify-content: flex-start; }
+}
+
+@media (max-width: 600px) {
+  .doc-consultation-main .doc-consultation-status-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .doc-consultation-main .doc-consultation-status-cards button { display: grid; gap: 3px; min-height: 54px; padding: 6px 8px; font-size: 12px; }
+  .doc-consultation-main .doc-consultation-stat-icon { display: none; }
+  .doc-consultation-main .doc-consultation-status-cards strong { font-size: 17px; }
+  .doc-consultation-list-page.doc-consultation-organized .doc-consultation-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .doc-consultation-list-page .doc-consultation-filters > label:first-child { grid-column: 1 / -1; }
+  .doc-consultation-list-page .doc-consultation-filters > .filter-button { grid-column: 1 / -1; justify-self: start; }
+}
+
+@media (max-height: 620px) {
+  .medical-workspace.doc-shell > .doc-main.doc-consultation-main { height: auto; }
+  .doc-consultation-main .doc-consultation-cards { max-height: 50dvh; }
+}
+.doc-prescription-medicine { display:grid; gap:6px; align-content:start; min-width:0; }
+.doc-prescription-print { display:flex; justify-content:flex-end; margin-top:12px; }
+.doc-certificate-request { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; margin-bottom: 12px; overflow-wrap: anywhere; }
+.doc-certificate-request > p { margin: 0; }
+
+body .mc-modal.mc-modal-workflow.doc-certificate-request-dialog {
+  width: min(720px, calc(100vw - 2 * var(--modal-workflow-viewport-inset))) !important;
+}
+.doc-certificate-request-body { display: grid; gap: 16px; }
+.doc-certificate-summary {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 18px;
+  margin: 0;
+  padding: 16px;
+  border: 1px solid var(--modal-line);
+  border-radius: 8px;
+  background: var(--modal-soft);
+}
+.doc-certificate-summary dt { color: var(--modal-muted); font-size: 12px; }
+.doc-certificate-summary dd { margin: 3px 0 0; color: var(--modal-ink); overflow-wrap: anywhere; white-space: pre-wrap; }
+.doc-certificate-full { grid-column: 1 / -1; }
+.doc-certificate-recommendations { display: grid; gap: 6px; color: var(--modal-ink); font-size: 13px; font-weight: 600; }
+.doc-certificate-recommendations small { margin-inline-start: 5px; color: var(--modal-muted); font-weight: 400; }
+.doc-certificate-error { margin: 0; color: var(--modal-danger); }
+@container modal-workflow (max-width: 420px) {
+  .doc-certificate-summary { grid-template-columns: minmax(0, 1fr); }
+}

@@ -1,0 +1,160 @@
+body .mc-modal.mc-modal-workflow.bhc-distribution-records-dialog {
+  width: min(1200px, calc(100vw - 2 * var(--modal-workflow-viewport-inset))) !important;
+  max-height: min(820px, calc(100dvh - 2 * var(--modal-workflow-viewport-inset))) !important;
+  min-height: 0;
+}
+
+.bhc-records-toolbar {
+  padding: var(--modal-workflow-gap) var(--modal-workflow-inset);
+}
+
+.bhc-records-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: min(460px, 100%);
+  padding-inline: 12px;
+  border: 1px solid var(--modal-line);
+  border-radius: 7px;
+  background: #fbfdff;
+  color: var(--modal-muted);
+}
+
+.bhc-records-search > svg { flex: none; }
+
+body .bhc-distribution-records-dialog .bhc-records-search input[type='search'] {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 0;
+  border: 0;
+  background: transparent;
+  outline: 0;
+}
+
+.bhc-records-search input::placeholder { text-transform: none; }
+.bhc-records-search input::-webkit-search-cancel-button { display: none; }
+.bhc-records-search:focus-within { outline: 2px solid var(--modal-primary); outline-offset: 1px; }
+
+.bhc-records-clear {
+  display: grid;
+  place-items: center;
+  flex: 0 0 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--modal-primary);
+  cursor: pointer;
+}
+
+.bhc-records-clear:hover { background: #eaf4fc; }
+
+body .mc-modal.mc-modal-workflow.bhc-distribution-records-dialog > .bhc-records-body {
+  padding: 0 var(--modal-workflow-inset) var(--modal-workflow-gap);
+}
+
+.bhc-records-body:focus-visible { outline: 2px solid var(--modal-primary); outline-offset: -2px; }
+
+.bhc-records-table {
+  width: 100%;
+  border-spacing: 0;
+  table-layout: fixed;
+}
+
+.bhc-records-table :is(th, td) {
+  padding: 12px 14px;
+  border-bottom: 1px solid #e4edf4;
+  text-align: left;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+
+.bhc-distribution-records-dialog .bhc-records-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding-block: 10px;
+  background: #e4eef7;
+  color: #344f69;
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.bhc-records-table thead th:first-child { border-start-start-radius: 8px; }
+.bhc-records-table thead th:last-child { border-start-end-radius: 8px; }
+.bhc-records-table tbody tr:nth-child(even) { background: #f8fbfe; }
+.bhc-distribution-records-dialog .bhc-records-table tbody .bhc-records-patient {
+  background: transparent;
+  color: var(--modal-ink);
+  font-size: 13px;
+  font-weight: 650;
+}
+.bhc-records-table .bhc-records-medicine small { display: block; margin-top: 3px; color: var(--modal-muted); }
+.bhc-records-table thead .bhc-records-patient { width: 23%; }
+.bhc-records-table thead .bhc-records-medicine { width: 23%; }
+.bhc-records-table .bhc-records-quantity { width: 12%; text-align: center; font-variant-numeric: tabular-nums; }
+.bhc-records-table thead .bhc-records-date { width: 15%; }
+.bhc-records-table tbody .bhc-records-quantity { color: var(--modal-ink); font-weight: 650; }
+.bhc-records-table tbody .bhc-records-date { color: #405b72; }
+.bhc-records-table .bhc-records-instructions > [data-preserve-case] { white-space: pre-wrap; }
+.bhc-records-mobile-label { display: none; }
+
+.bhc-records-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 0;
+  padding: 24px 16px;
+  border: 1px dashed var(--modal-line);
+  border-radius: 8px;
+  background: var(--modal-soft);
+  color: var(--modal-muted);
+}
+
+.bhc-records-empty svg { flex: none; }
+
+@container modal-workflow (max-width: 700px) {
+  .bhc-records-table { display: block; }
+
+  .bhc-records-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .bhc-records-table tbody {
+    display: grid;
+    gap: 8px;
+  }
+
+  .bhc-records-table tbody tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px 16px;
+    padding: 12px 14px;
+    border: 1px solid var(--modal-line);
+    border-radius: 8px;
+  }
+
+  .bhc-records-table tbody :is(th, td) {
+    padding: 0;
+    border: 0;
+  }
+
+  .bhc-records-table tbody :is(.bhc-records-patient, .bhc-records-medicine, .bhc-records-instructions) { grid-column: 1 / -1; }
+  .bhc-records-table tbody .bhc-records-medicine strong { font-weight: 500; }
+  .bhc-records-table tbody .bhc-records-quantity { width: auto; text-align: left; }
+
+  .bhc-records-mobile-label {
+    display: block;
+    margin-bottom: 2px;
+    color: var(--modal-muted);
+    font-size: 12px;
+    font-weight: 500;
+  }
+}

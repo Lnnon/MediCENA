@@ -43,19 +43,144 @@
   height:0;
 }
 
-/* Use the same type and icon scale for role navigation and its submenus. */
+:is(.medical-workspace, .cho-workspace, .patient-workspace) {
+  --sidebar-navy: #123f6b;
+  --sidebar-text: #f5f9ff;
+  --sidebar-hover: #205b8e;
+  --sidebar-active: #316da3;
+  --sidebar-divider: #ffffff33;
+  --sidebar-background:
+    radial-gradient(ellipse 145% 120px at -44% calc(100% + 28px), #2d7cc350 99%, transparent 100%),
+    radial-gradient(ellipse 160% 205px at -42% calc(100% + 32px), #256dad55 99%, transparent 100%),
+    linear-gradient(155deg, var(--sidebar-navy), #164c80);
+}
+
+:is(.medical-workspace, .cho-workspace, .patient-workspace)
+:is(.bhc-nav-list, .doc-nav-list, .cho-nav-list, .patient-nav-list) {
+  gap: 4px;
+}
+
 :is(.medical-workspace, .cho-workspace, .patient-workspace)
 :is(.bhc-navbar, .doc-navbar, .cho-navbar, .patient-navbar)
 :is(.bhc-nav-list, .doc-nav-list, .cho-nav-list, .patient-nav-list) li:not(.mobile-sidebar-header) > :is(a, button) {
-  font: 600 12px/1.4 Arial, Helvetica, sans-serif;
-  letter-spacing: normal;
   min-height: 44px;
-  gap: 10px;
+  padding-block: 8px;
+  gap: 12px;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--sidebar-text);
+  font: 500 14px/1.35 Arial, Helvetica, sans-serif;
+  letter-spacing: normal;
   white-space: normal;
 }
+
+:is(.medical-workspace, .cho-workspace, .patient-workspace)
+:is(.bhc-navbar, .doc-navbar, .cho-navbar, .patient-navbar)
+:is(.bhc-nav-list, .doc-nav-list, .cho-nav-list, .patient-nav-list)
+:is(.bhc-dropdown, .doc-dropdown, .cho-dropdown, .patient-dropdown) li > :is(a, button) {
+  display: flex;
+  align-items: center;
+  min-height: 38px;
+  font-size: 13px;
+}
+
 :is(.medical-workspace, .cho-workspace, .patient-workspace)
 :is(.bhc-nav-list, .doc-nav-list, .cho-nav-list, .patient-nav-list) li > :is(a, button) > svg:not(.nav-chevron) {
-  width: 1em;
-  height: 1em;
+  width: 17px;
+  height: 17px;
   flex-shrink: 0;
+}
+
+:is(.medical-workspace, .cho-workspace, .patient-workspace)
+:is(.bhc-navbar, .doc-navbar, .cho-navbar, .patient-navbar)
+:is(.bhc-nav-list, .doc-nav-list, .cho-nav-list, .patient-nav-list) li > :is(a, button):is(:hover, :focus-visible) {
+  background: var(--sidebar-hover);
+  color: #fff;
+}
+
+:is(.medical-workspace, .cho-workspace, .patient-workspace)
+:is(.bhc-navbar, .doc-navbar, .cho-navbar, .patient-navbar)
+:is(.bhc-nav-list, .doc-nav-list, .cho-nav-list, .patient-nav-list)
+:is(li[aria-current="page"] > :is(a, button), :is(a, button)[aria-current="page"], [data-current-section]:not(:has(> ul:not([hidden]) [aria-current="page"])) > button) {
+  background: var(--sidebar-active);
+  color: #fff;
+  font-weight: 600;
+}
+
+:is(.medical-workspace, .cho-workspace, .patient-workspace)
+:is(.bhc-navbar, .doc-navbar, .cho-navbar, .patient-navbar) :is(a, button):focus-visible {
+  outline: 2px solid #cbe7ff;
+  outline-offset: -2px;
+}
+
+@media (min-width: 769px) {
+  :is(.medical-workspace, .cho-workspace, .patient-workspace)
+  :is(.bhc-navbar, .doc-navbar, .cho-navbar, .patient-navbar) {
+    background: var(--sidebar-background);
+    border-right: 0;
+  }
+  :is(.medical-workspace, .cho-workspace, .patient-workspace)
+  :is(.bhc-topnav, .doc-topnav, .cho-topnav, .patient-topnav) {
+    padding-left: 0;
+  }
+
+  /* The existing header brand forms the top of the fixed desktop sidebar. */
+  :is(.medical-workspace, .cho-workspace, .patient-workspace)
+  :is(.bhc-topnav, .doc-topnav, .cho-topnav, .patient-topnav)
+  > :is(.bhc-brand, .doc-brand, .cho-brand, .patient-brand) {
+    position: relative;
+    width: 238px;
+    height: 68px;
+    padding: 0 20px;
+    gap: 10px;
+    background: var(--sidebar-navy);
+  }
+
+  :is(.medical-workspace, .cho-workspace, .patient-workspace)
+  :is(.bhc-brand, .doc-brand, .cho-brand, .patient-brand)::after {
+    position: absolute;
+    inset: auto 20px 0;
+    border-bottom: 1px solid var(--sidebar-divider);
+    content: "";
+  }
+
+  :is(.medical-workspace, .cho-workspace, .patient-workspace)
+  :is(.bhc-brand, .doc-brand, .cho-brand, .patient-brand) img {
+    width: 122px;
+    height: 32px;
+    padding: 0px 8px;
+    border-radius: 5px;
+    background: #fff;
+  }
+
+  :is(.medical-workspace, .cho-workspace, .patient-workspace)
+  :is(.bhc-topnav, .doc-topnav, .cho-topnav, .patient-topnav) .workspace-role-label {
+    border-color: var(--sidebar-divider);
+    color: var(--sidebar-text);
+    padding-left: 7px;
+
+  }
+}
+
+@media (max-width: 768px) {
+  :is(.medical-workspace, .cho-workspace, .patient-workspace)
+  :is(.bhc-navbar, .doc-navbar, .cho-navbar, .patient-navbar) {
+    background: var(--sidebar-navy);
+    border-color: var(--sidebar-divider);
+  }
+
+  :is(.medical-workspace, .cho-workspace, .patient-workspace)
+  :is(.bhc-navbar, .doc-navbar, .cho-navbar, .patient-navbar)
+  :is(.bhc-nav-list, .doc-nav-list, .cho-nav-list, .patient-nav-list).is-open {
+    background: var(--sidebar-background);
+    border-color: var(--sidebar-divider);
+  }
+
+  :is(.medical-workspace, .cho-workspace, .patient-workspace)
+  :is(.bhc-navbar, .doc-navbar, .cho-navbar, .patient-navbar)
+  :is(.bhc-menu-button, .doc-menu-button, .cho-menu-button, .patient-menu-button, .mobile-sidebar-header, .mobile-sidebar-header button) {
+    background: transparent;
+    border-color: var(--sidebar-divider);
+    color: var(--sidebar-text);
+  }
 }

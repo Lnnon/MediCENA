@@ -1,0 +1,213 @@
+.bhc-shell .bhc-main .patient-modal.bhc-request-view-sheet.bhc-prescription-review {
+  width: min(1100px, calc(100vw - 24px));
+  border-radius: 13px;
+}
+
+body .mc-modal.mc-modal-workflow.bhc-prescription-review {
+  --modal-workflow-viewport-inset: 12px;
+  --modal-workflow-inset: 20px;
+  --modal-workflow-gap: 16px;
+  width: min(1200px, calc(100vw - 24px)) !important;
+  max-width: calc(100vw - 24px) !important;
+  min-height: 0;
+}
+
+body .mc-modal.mc-modal-workflow.bhc-prescription-review-batch {
+  width: min(1440px, calc(100vw - 24px)) !important;
+}
+
+.bhc-shell .bhc-main .bhc-prescription-review > :is(header, .patient-form-actions) {
+  background: #eff6fc;
+}
+
+.bhc-shell .bhc-main .bhc-prescription-review > header {
+  border-bottom: 1px solid #d4e3ef;
+}
+
+body .mc-modal.mc-modal-workflow.bhc-prescription-review > .mc-modal-header h2 {
+  color: #18365b;
+  font-size: clamp(20px, 3vw, 26px);
+  font-weight: 700;
+}
+
+.bhc-prescription-review .bhc-request-sheet-body { padding: 20px; }
+
+.bhc-prescription-review-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 41fr) minmax(0, 59fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.bhc-prescription-review-grid > * { min-width: 0; }
+.bhc-prescription-review-grid:has(.bhc-prescription-file.is-expanded) { grid-template-columns: minmax(0, 1fr); }
+
+.bhc-walk-in-review .bhc-prescription-review-grid,
+.bhc-walk-in-review .bhc-prescription-review-details { grid-template-columns: minmax(0, 1fr); }
+.bhc-walk-in-review .bhc-prescription-review-details { gap: 16px; }
+.bhc-walk-in-review .bhc-walk-in-patient-info dl { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.bhc-walk-in-review .bhc-walk-in-patient-info :is(.bhc-request-sheet-notes, .bhc-request-accepted-stock) { grid-column: 1 / -1; }
+.bhc-walk-in-review .bhc-prescription-stock-scroll { max-height: clamp(200px, 36dvh, 380px); }
+.bhc-walk-in-review .bhc-prescription-stock-scroll table { min-width: 650px; }
+.bhc-walk-in-review .bhc-prescription-stock-scroll :is(th, td):last-child { width: 130px; white-space: nowrap; }
+.bhc-walk-in-review .bhc-prescription-stock-scroll .app-status-badge-label { white-space: nowrap; overflow-wrap: normal; }
+
+@container modal-workflow (min-width: 760px) {
+  .bhc-walk-in-review .bhc-walk-in-patient-info dl { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+.bhc-prescription-review .bhc-request-sheet-body section {
+  margin-bottom: 0;
+  border-color: #cbdff1;
+  border-radius: 8px;
+}
+
+.bhc-prescription-review .bhc-request-sheet-body h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #183e67;
+  background: #e8f2fb;
+  font-size: 14px;
+}
+
+.bhc-prescription-review .bhc-request-sheet-body h3 svg { flex: none; color: #176baf; }
+.bhc-prescription-review .bhc-request-sheet-summary { margin: 0; padding: 11px 16px; background: #e8f3fc; border-radius: 8px; }
+.bhc-prescription-review .bhc-request-sheet-summary span { margin-bottom: 3px; color: #52697f; font-size: 12px; }
+.bhc-prescription-review .bhc-request-sheet-summary > div + div { border-inline-start: 1px solid #cbdff1; padding-inline-start: 16px; }
+.bhc-prescription-review .bhc-request-sheet-summary strong { font-size: 15px; }
+.bhc-prescription-review-details, .bhc-prescription-review-context { display: grid; gap: 14px; min-width: 0; }
+.bhc-request-medicines { display: grid; gap: 6px; max-height: 210px; overflow: auto; padding: 8px 12px; }
+.bhc-request-medicine-row { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+.bhc-request-medicine-option { display: flex; justify-content: space-between; align-items: center; flex: 1 1 175px; min-width: 0; gap: 8px; padding: 8px 10px; border: 1px solid #cbdff1; border-radius: 5px; background: #fff; color: #214568; text-align: left; cursor: pointer; }
+.bhc-request-medicine-option[aria-pressed="true"] { background: #e8f3fc; border-color: #94bddc; }
+.bhc-request-medicine-option > span { overflow-wrap: anywhere; }
+.bhc-request-medicines button small { display: block; color: #52697f; }
+.bhc-mark-unavailable { padding: 7px 9px; border: 1px solid #e4c68b; border-radius: 5px; background: #fff9e9; color: #704c13; font: inherit; font-size: 12px; cursor: pointer; }
+.bhc-prescription-review .bhc-request-sheet-body dl > div { padding: 9px 14px; }
+.bhc-prescription-review .bhc-request-sheet-body dt { margin-bottom: 2px; color: #52697f; font-size: 12px; }
+.bhc-prescription-review .bhc-request-sheet-body dl > div:last-child { border-bottom: 0; }
+.bhc-prescription-review .bhc-request-sheet-body dd { font-size: 13px; }
+.bhc-prescription-review .bhc-request-sheet-body dd small { display: block; color: #52697f; font-size: 12px; }
+.bhc-prescription-review .bhc-prescription-file { background: #f4f8fc; }
+.bhc-prescription-review .bhc-prescription-file > h3 { text-transform: none; }
+
+.bhc-prescription-file-tools {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px 10px;
+  padding: 9px;
+}
+
+.bhc-prescription-file-tools :is(button, a, select) {
+  display: inline-grid;
+  place-items: center;
+  min-height: 30px;
+  padding: 3px 7px;
+  border: 1px solid #cbdff1;
+  border-radius: 5px;
+  background: #fff;
+  color: #214568;
+  font: inherit;
+  font-size: 12px;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.bhc-prescription-file-tools button:disabled { opacity: .5; cursor: default; }
+.bhc-prescription-page-number { padding: 5px 9px; border-radius: 5px; background: #e3edf7; color: #214568; font-size: 12px; }
+.bhc-prescription-zoom-controls, .bhc-prescription-preview-actions { display: flex; align-items: center; gap: 4px; }
+.bhc-prescription-preview-actions { margin-inline-start: auto; }
+
+.bhc-prescription-image-view, .bhc-prescription-pdf {
+  display: block;
+  width: calc(100% - 16px);
+  height: clamp(280px, 52dvh, 490px);
+  margin: 0 8px 8px;
+  border: 0;
+  background: #aebbc9;
+}
+
+.bhc-prescription-image-view { overflow: auto; padding: 14px; }
+.bhc-prescription-image-view img { display: block; max-width: none; height: auto; margin-inline: auto; background: #fff; box-shadow: 0 3px 10px #18365b38; }
+.bhc-prescription-review-grid .bhc-prescription-file:not(.is-expanded) :is(.bhc-prescription-image-view, .bhc-prescription-pdf) {
+  height: clamp(235px, 55dvh, 500px);
+}
+.bhc-prescription-review-grid .bhc-prescription-image-view img {
+  height: calc(100% * var(--prescription-scale, 1));
+  object-fit: contain;
+  background: transparent;
+  box-shadow: none;
+  filter: drop-shadow(0 3px 8px #18365b38);
+}
+.bhc-prescription-file.is-expanded :is(.bhc-prescription-image-view, .bhc-prescription-pdf) { height: 65dvh; }
+.bhc-prescription-file.is-expanded .bhc-prescription-image-view img { max-width: 960px; }
+.bhc-prescription-preview-message, .bhc-prescription-stock-message { margin: 0; padding: 14px; font-size: 12px; }
+.bhc-prescription-preview-message p { margin: 0; }
+.bhc-prescription-preview-message a { margin-block-start: 10px; }
+
+.bhc-prescription-stocks-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 8px;
+  padding-inline-end: 8px;
+  background: #e8f2fb;
+  border-bottom: 1px solid #cbdff1;
+}
+
+.bhc-prescription-review .bhc-prescription-stocks-heading h3 { border: 0; }
+.bhc-prescription-stocks-heading > span { display: inline-flex; align-items: center; gap: 5px; margin: 4px 0 4px 12px; padding: 4px 6px; border: 1px solid #bdd9f0; border-radius: 5px; background: #edf7ff; color: #214568; font-size: 11px; }
+.bhc-prescription-stocks-heading > span svg { flex: none; color: #176baf; }
+.bhc-prescription-stock-search { display: flex; align-items: center; gap: 8px; margin: 10px 12px; padding: 0 8px; border: 1px solid #cbdff1; border-radius: 5px; }
+.bhc-prescription-stock-search svg { flex: none; }
+.bhc-prescription-stock-search input { flex: 1; min-width: 0; min-height: 32px; border: 0; background: transparent; color: inherit; font: inherit; font-size: 12px; }
+.bhc-prescription-stock-scroll { max-height: 230px; overflow: auto; margin: 0 12px 10px; }
+.bhc-prescription-stock-scroll table { width: 100%; min-width: 465px; border-spacing: 0; color: #223c5b; font-size: 12px; }
+.bhc-prescription-stock-scroll :is(th, td) { padding: 10px 6px; text-align: left; }
+.bhc-prescription-stock-scroll thead th { position: sticky; top: 0; z-index: 1; background: #eaf3fb; font-weight: 600; }
+.bhc-prescription-stock-scroll tbody :is(th, td) { border-bottom: 1px solid #e4edf5; }
+.bhc-prescription-stock-scroll .bhc-prescription-stock-action { position: sticky; inset-inline-end: 0; white-space: nowrap; }
+.bhc-prescription-stock-scroll thead .bhc-prescription-stock-action { z-index: 2; }
+.bhc-prescription-stock-scroll tbody .bhc-prescription-stock-action { background: #fff; }
+.bhc-prescription-stock-batch { display: block; margin-top: 2px; color: #52697f; }
+.bhc-prescription-stock-scroll tbody th svg { margin-inline-end: 3px; color: #176baf; vertical-align: middle; }
+.bhc-prescription-stock-badge { display: inline-flex; align-items: center; gap: 3px; padding: 3px 6px; border-radius: 10px; background: #f8eed9; color: #754e06; font-size: 11px; white-space: nowrap; }
+.bhc-prescription-stock-badge[data-status="Available"] { background: #dff5e6; color: #226b3b; }
+.bhc-prescription-stock-badge:is([data-status="Out of stock"], [data-status="Expired"]) { background: #fce9e9; color: #8f3030; }
+
+@container modal-workflow (min-width: 1110px) {
+  .bhc-prescription-review-batch .bhc-prescription-review-grid:not(:has(> .bhc-prescription-file.is-expanded)) {
+    grid-template-columns: minmax(235px, .9fr) minmax(270px, 1fr) minmax(510px, 1.5fr);
+  }
+
+  .bhc-prescription-review-batch .bhc-prescription-review-grid:not(:has(> .bhc-prescription-file.is-expanded)) > .bhc-prescription-review-details {
+    display: contents;
+  }
+
+  .bhc-prescription-review-batch .bhc-prescription-file-tools { gap: 6px; }
+  .bhc-prescription-review-batch .bhc-prescription-zoom-controls select { width: 76px; }
+  .bhc-prescription-review-batch .bhc-request-medicine-option { flex-basis: 145px; }
+  .bhc-prescription-review-batch .bhc-request-medicines { max-height: 255px; }
+  .bhc-prescription-review-batch .bhc-prescription-stock-scroll { max-height: clamp(230px, 45dvh, 380px); }
+
+  .bhc-prescription-review-batch .bhc-prescription-file:not(.is-expanded) :is(.bhc-prescription-image-view, .bhc-prescription-pdf) {
+    height: clamp(235px, 50dvh, 450px);
+  }
+}
+
+@media (max-width: 890px) {
+  .bhc-prescription-review-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 767px) {
+  body .mc-modal.mc-modal-workflow.bhc-prescription-review { --modal-workflow-inset: 12px; }
+  .bhc-prescription-review .bhc-request-sheet-body { padding: 12px; }
+  .bhc-walk-in-review .bhc-walk-in-patient-info dl { grid-template-columns: minmax(0, 1fr); }
+  .bhc-prescription-image-view, .bhc-prescription-pdf,
+  .bhc-prescription-review-grid .bhc-prescription-file:not(.is-expanded) :is(.bhc-prescription-image-view, .bhc-prescription-pdf) {
+    height: min(420px, 50dvh);
+  }
+}

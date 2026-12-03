@@ -47,71 +47,6 @@
   object-fit: contain;
 }
 
-.doc-notification {
-  position: relative;
-  width: 38px;
-  height: 38px;
-  display: grid;
-  place-items: center;
-  border: 1px solid var(--line);
-  border-radius: 50%;
-  background: #eef6fd;
-  color: var(--blue);
-  cursor: pointer;
-}
-
-.doc-notification span {
-  position: absolute;
-  top: 8px;
-  right: 9px;
-  width: 7px;
-  height: 7px;
-  border: 1px solid #ffffff;
-  border-radius: 50%;
-  background: #e11d48;
-}
-
-.doc-profile {
-  grid-column: 4;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.doc-avatar {
-  width: 38px;
-  height: 38px;
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  background: #eef6fd;
-  color: var(--blue);
-  overflow: hidden;
-}
-
-.doc-avatar img {
-  width: 100%;
-  height: 100%;
-  display: block;
-  object-fit: cover;
-}
-
-.doc-profile strong,
-.doc-profile span {
-  display: block;
-  line-height: 1.2;
-}
-
-.doc-profile strong {
-  color: var(--ink);
-  font-size: 13px;
-}
-
-.doc-profile span {
-  color: var(--blue);
-  font-size: 12px;
-}
-
 .doc-navbar {
   background: #ffffff;
   border-top: 0.5px solid #e0e0e0;
@@ -1305,38 +1240,6 @@
   text-align: center;
 }
 
-.doc-consultation-table {
-  display: grid;
-  gap: 10px;
-}
-
-.doc-consultation-row {
-  align-items: center;
-  border: 1px solid #edf1f6;
-  border-radius: 4px;
-  display: grid;
-  gap: 12px;
-  grid-template-columns: 1fr auto auto;
-  padding: 12px;
-}
-
-.doc-consultation-row strong,
-.doc-consultation-row span,
-.doc-consultation-row time {
-  display: block;
-}
-
-.doc-consultation-row strong {
-  color: var(--ink);
-}
-
-.doc-consultation-row span,
-.doc-consultation-row time {
-  color: var(--muted);
-  font-size: 12px;
-  margin-top: 3px;
-}
-
 .doc-consultation-status {
   border-radius: 999px;
   font-size: 12px;
@@ -1387,27 +1290,6 @@
   opacity: 0.62;
 }
 
-.doc-consultation-modal {
-  width: min(1100px, 100%);
-}
-
-.doc-consultation-modal .doc-consultation-summary {
-  border-left: 0;
-  border-right: 0;
-  border-radius: 0;
-  margin: 0;
-}
-
-.doc-consultation-modal-grid {
-  padding: 16px;
-}
-
-.doc-consultation-workspace {
-  display: grid;
-  gap: 16px;
-  min-width: 0;
-}
-
 .doc-consultation-summary {
   display: flex;
   align-items: center;
@@ -1446,12 +1328,6 @@
   background: #ffffff;
   color: var(--btn-primary);
   font-size: 12px;
-}
-
-.doc-consultation-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
 }
 
 .doc-consultation-panel {
@@ -1560,40 +1436,6 @@
   font-size: 13px;
 }
 
-.doc-consultation-actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 8px;
-  margin-top: 14px;
-}
-
-.doc-consultation-actions button {
-  min-height: 34px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0 12px;
-  border: 0;
-  border-radius: 3px;
-  color: #ffffff;
-  cursor: pointer;
-  font-size: 12px;
-  font-weight: 700;
-}
-
-.doc-consultation-actions button:disabled {
-  cursor: not-allowed;
-  opacity: 0.62;
-}
-
-.doc-consultation-actions .secondary-action-button {
-  background: var(--btn-secondary);
-}
-
-.doc-consultation-actions .primary-action-button {
-  background: var(--btn-primary);
-}
-
 .doc-status-card {
   display: flex;
   align-items: center;
@@ -1661,14 +1503,6 @@
     padding: 16px 0;
   }
 
-  .doc-notification-wrap {
-    grid-column: 2;
-  }
-
-  .doc-profile {
-    grid-column: 3;
-  }
-
   .doc-menu-button {
     width: min(100% - 24px, 1180px);
     min-height: 44px;
@@ -1723,11 +1557,6 @@
   .doc-referred-details {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-
-  .doc-consultation-grid,
-  .doc-consultation-form {
-    grid-template-columns: 1fr;
-  }
 }
 
 @media (max-width: 640px) {
@@ -1768,89 +1597,12 @@
     grid-template-columns: 1fr;
   }
 
-  .doc-consultation-summary {
-    align-items: flex-start;
-    flex-direction: column;
-  }
-
-  .doc-consultation-details,
+  .doc-consultation-form,
   .doc-vitals-grid,
   .doc-prescription-fields {
-    grid-template-columns: 1fr;
-  }
-
-  .doc-consultation-actions {
-    flex-direction: column;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
-.doc-notification-wrap {
-  position: relative;
-  grid-column: 3;
-}
-
-.doc-notification-menu {
-  position: absolute;
-  top: calc(100% + 10px);
-  right: 0;
-  z-index: 40;
-  width: 320px;
-  max-height: 420px;
-  overflow-y: auto;
-  background: #ffffff;
-  border: 1px solid #d8e6f1;
-  border-radius: 8px;
-  box-shadow: 0 18px 40px rgba(15, 47, 74, 0.16);
-  padding: 10px;
-  display: none;
-}
-
-.doc-notification-wrap:hover .doc-notification-menu,
-.doc-notification-wrap:focus-within .doc-notification-menu {
-  display: block;
-}
-
-.doc-notification-menu header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 6px 8px 10px;
-  color: #0f2f4a;
-}
-
-.doc-notification-menu header span,
-.doc-notification-menu button span,
-.doc-notification-menu button time,
-.doc-notification-menu p {
-  color: #587089;
-  font-size: 12px;
-}
-
-.doc-notification-menu button {
-  width: 100%;
-  border: 0;
-  border-radius: 6px;
-  background: transparent;
-  text-align: left;
-  display: grid;
-  gap: 4px;
-  padding: 10px;
-  cursor: pointer;
-}
-
-.doc-notification-menu button:hover,
-.doc-notification-menu button.is-unread {
-  background: #eef7fd;
-}
-
-.doc-notification-menu button strong {
-  color: #0f2f4a;
-  font-size: 13px;
-}
-
-.doc-notification-menu p {
-  margin: 8px;
-}
-
 /* Consistent action buttons throughout the doctor workspace. */
 .doc-shell button:is(.primary-action-button, .success-action-button, .secondary-action-button),
 .doc-shell .doc-referral-modal-actions button {

@@ -1,0 +1,5445 @@
+{
+  "date": "2026-12-01",
+  "models": [
+    {
+      "name": "Facility",
+      "table": "core_facility",
+      "module": "core.models.facilities",
+      "managed": true,
+      "auto_created": false,
+      "fields": [
+        {
+          "name": "id",
+          "column": "id",
+          "type": "BigAutoField",
+          "max_length": null,
+          "pk": true,
+          "unique": true,
+          "nullable": false,
+          "blank": true
+        },
+        {
+          "name": "name",
+          "column": "name",
+          "type": "CharField",
+          "max_length": 150,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": false
+        },
+        {
+          "name": "facility_type",
+          "column": "facility_type",
+          "type": "CharField",
+          "max_length": 20,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": false
+        },
+        {
+          "name": "address",
+          "column": "address",
+          "type": "CharField",
+          "max_length": 255,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": false
+        },
+        {
+          "name": "contact_number",
+          "column": "contact_number",
+          "type": "CharField",
+          "max_length": 30,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": true
+        }
+      ],
+      "unique_together": [],
+      "constraints": []
+    },
+    {
+      "name": "User",
+      "table": "core_user",
+      "module": "core.models.accounts",
+      "managed": true,
+      "auto_created": false,
+      "fields": [
+        {
+          "name": "id",
+          "column": "id",
+          "type": "BigAutoField",
+          "max_length": null,
+          "pk": true,
+          "unique": true,
+          "nullable": false,
+          "blank": true
+        },
+        {
+          "name": "password",
+          "column": "password",
+          "type": "CharField",
+          "max_length": 128,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": false
+        },
+        {
+          "name": "last_login",
+          "column": "last_login",
+          "type": "DateTimeField",
+          "max_length": null,
+          "pk": false,
+          "unique": false,
+          "nullable": true,
+          "blank": true
+        },
+        {
+          "name": "is_superuser",
+          "column": "is_superuser",
+          "type": "BooleanField",
+          "max_length": null,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": false
+        },
+        {
+          "name": "username",
+          "column": "username",
+          "type": "CharField",
+          "max_length": 150,
+          "pk": false,
+          "unique": true,
+          "nullable": false,
+          "blank": false
+        },
+        {
+          "name": "first_name",
+          "column": "first_name",
+          "type": "CharField",
+          "max_length": 150,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": true
+        },
+        {
+          "name": "last_name",
+          "column": "last_name",
+          "type": "CharField",
+          "max_length": 150,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": true
+        },
+        {
+          "name": "email",
+          "column": "email",
+          "type": "CharField",
+          "max_length": 254,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": true
+        },
+        {
+          "name": "is_staff",
+          "column": "is_staff",
+          "type": "BooleanField",
+          "max_length": null,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": false
+        },
+        {
+          "name": "is_active",
+          "column": "is_active",
+          "type": "BooleanField",
+          "max_length": null,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": false
+        },
+        {
+          "name": "date_joined",
+          "column": "date_joined",
+          "type": "DateTimeField",
+          "max_length": null,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": false
+        },
+        {
+          "name": "role",
+          "column": "role",
+          "type": "CharField",
+          "max_length": 20,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": false
+        },
+        {
+          "name": "must_change_password",
+          "column": "must_change_password",
+          "type": "BooleanField",
+          "max_length": null,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": false
+        }
+      ],
+      "unique_together": [],
+      "constraints": []
+    },
+    {
+      "name": "StaffActivity",
+      "table": "core_staffactivity",
+      "module": "core.models.accounts",
+      "managed": true,
+      "auto_created": false,
+      "fields": [
+        {
+          "name": "id",
+          "column": "id",
+          "type": "BigAutoField",
+          "max_length": null,
+          "pk": true,
+          "unique": true,
+          "nullable": false,
+          "blank": true
+        },
+        {
+          "name": "actor",
+          "column": "actor_id",
+          "type": "ForeignKey",
+          "max_length": null,
+          "pk": false,
+          "unique": false,
+          "nullable": true,
+          "blank": false,
+          "target": "User",
+          "target_table": "core_user",
+          "target_column": "id",
+          "one_to_one": false,
+          "on_delete": "SET_NULL"
+        },
+        {
+          "name": "action",
+          "column": "action",
+          "type": "CharField",
+          "max_length": 20,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": false
+        },
+        {
+          "name": "resource",
+          "column": "resource",
+          "type": "CharField",
+          "max_length": 80,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": false
+        },
+        {
+          "name": "object_id",
+          "column": "object_id",
+          "type": "PositiveIntegerField",
+          "max_length": null,
+          "pk": false,
+          "unique": false,
+          "nullable": true,
+          "blank": false
+        },
+        {
+          "name": "created_at",
+          "column": "created_at",
+          "type": "DateTimeField",
+          "max_length": null,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": true
+        }
+      ],
+      "unique_together": [],
+      "constraints": []
+    },
+    {
+      "name": "EmailVerificationCode",
+      "table": "core_emailverificationcode",
+      "module": "core.models.accounts",
+      "managed": true,
+      "auto_created": false,
+      "fields": [
+        {
+          "name": "id",
+          "column": "id",
+          "type": "BigAutoField",
+          "max_length": null,
+          "pk": true,
+          "unique": true,
+          "nullable": false,
+          "blank": true
+        },
+        {
+          "name": "user",
+          "column": "user_id",
+          "type": "ForeignKey",
+          "max_length": null,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": false,
+          "target": "User",
+          "target_table": "core_user",
+          "target_column": "id",
+          "one_to_one": false,
+          "on_delete": "CASCADE"
+        },
+        {
+          "name": "code",
+          "column": "code",
+          "type": "CharField",
+          "max_length": 6,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": false
+        },
+        {
+          "name": "purpose",
+          "column": "purpose",
+          "type": "CharField",
+          "max_length": 40,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": false
+        },
+        {
+          "name": "expires_at",
+          "column": "expires_at",
+          "type": "DateTimeField",
+          "max_length": null,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": false
+        },
+        {
+          "name": "is_used",
+          "column": "is_used",
+          "type": "BooleanField",
+          "max_length": null,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": false
+        },
+        {
+          "name": "attempts",
+          "column": "attempts",
+          "type": "PositiveIntegerField",
+          "max_length": null,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": false
+        },
+        {
+          "name": "created_at",
+          "column": "created_at",
+          "type": "DateTimeField",
+          "max_length": null,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": true
+        }
+      ],
+      "unique_together": [],
+      "constraints": []
+    },
+    {
+      "name": "AccountVerificationChallenge",
+      "table": "core_accountverificationchallenge",
+      "module": "core.models.accounts",
+      "managed": true,
+      "auto_created": false,
+      "fields": [
+        {
+          "name": "id",
+          "column": "id",
+          "type": "UUIDField",
+          "max_length": 32,
+          "pk": true,
+          "unique": true,
+          "nullable": false,
+          "blank": false
+        },
+        {
+          "name": "user",
+          "column": "user_id",
+          "type": "ForeignKey",
+          "max_length": null,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": false,
+          "target": "User",
+          "target_table": "core_user",
+          "target_column": "id",
+          "one_to_one": false,
+          "on_delete": "CASCADE"
+        },
+        {
+          "name": "purpose",
+          "column": "purpose",
+          "type": "CharField",
+          "max_length": 20,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": false
+        },
+        {
+          "name": "channel",
+          "column": "channel",
+          "type": "CharField",
+          "max_length": 5,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": false
+        },
+        {
+          "name": "code_hash",
+          "column": "code_hash",
+          "type": "CharField",
+          "max_length": 128,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": false
+        },
+        {
+          "name": "account_fingerprint",
+          "column": "account_fingerprint",
+          "type": "CharField",
+          "max_length": 64,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": false
+        },
+        {
+          "name": "expires_at",
+          "column": "expires_at",
+          "type": "DateTimeField",
+          "max_length": null,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": false
+        },
+        {
+          "name": "attempts",
+          "column": "attempts",
+          "type": "PositiveSmallIntegerField",
+          "max_length": null,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": false
+        },
+        {
+          "name": "is_used",
+          "column": "is_used",
+          "type": "BooleanField",
+          "max_length": null,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": false
+        },
+        {
+          "name": "provider",
+          "column": "provider",
+          "type": "CharField",
+          "max_length": 12,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": true
+        },
+        {
+          "name": "provider_id",
+          "column": "provider_id",
+          "type": "CharField",
+          "max_length": 64,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": true
+        },
+        {
+          "name": "created_at",
+          "column": "created_at",
+          "type": "DateTimeField",
+          "max_length": null,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": true
+        }
+      ],
+      "unique_together": [],
+      "constraints": []
+    },
+    {
+      "name": "StaffProfile",
+      "table": "core_staffprofile",
+      "module": "core.models.accounts",
+      "managed": true,
+      "auto_created": false,
+      "fields": [
+        {
+          "name": "id",
+          "column": "id",
+          "type": "BigAutoField",
+          "max_length": null,
+          "pk": true,
+          "unique": true,
+          "nullable": false,
+          "blank": true
+        },
+        {
+          "name": "user",
+          "column": "user_id",
+          "type": "OneToOneField",
+          "max_length": null,
+          "pk": false,
+          "unique": true,
+          "nullable": false,
+          "blank": false,
+          "target": "User",
+          "target_table": "core_user",
+          "target_column": "id",
+          "one_to_one": true,
+          "on_delete": "CASCADE"
+        },
+        {
+          "name": "facility",
+          "column": "facility_id",
+          "type": "ForeignKey",
+          "max_length": null,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": false,
+          "target": "Facility",
+          "target_table": "core_facility",
+          "target_column": "id",
+          "one_to_one": false,
+          "on_delete": "PROTECT"
+        },
+        {
+          "name": "contact_number",
+          "column": "contact_number",
+          "type": "CharField",
+          "max_length": 30,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": true
+        },
+        {
+          "name": "license_number",
+          "column": "license_number",
+          "type": "CharField",
+          "max_length": 80,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": true
+        },
+        {
+          "name": "position",
+          "column": "position",
+          "type": "CharField",
+          "max_length": 80,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": false
+        },
+        {
+          "name": "specialty",
+          "column": "specialty",
+          "type": "CharField",
+          "max_length": 100,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": true
+        },
+        {
+          "name": "barangay_designation",
+          "column": "barangay_designation",
+          "type": "CharField",
+          "max_length": 80,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": true
+        },
+        {
+          "name": "face_photo",
+          "column": "face_photo",
+          "type": "BinaryField",
+          "max_length": null,
+          "pk": false,
+          "unique": false,
+          "nullable": true,
+          "blank": false
+        }
+      ],
+      "unique_together": [],
+      "constraints": []
+    },
+    {
+      "name": "StaffRegistration",
+      "table": "core_staffregistration",
+      "module": "core.models.accounts",
+      "managed": true,
+      "auto_created": false,
+      "fields": [
+        {
+          "name": "id",
+          "column": "id",
+          "type": "BigAutoField",
+          "max_length": null,
+          "pk": true,
+          "unique": true,
+          "nullable": false,
+          "blank": true
+        },
+        {
+          "name": "full_name",
+          "column": "full_name",
+          "type": "CharField",
+          "max_length": 304,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": false
+        },
+        {
+          "name": "first_name",
+          "column": "first_name",
+          "type": "CharField",
+          "max_length": 150,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": true
+        },
+        {
+          "name": "middle_initial",
+          "column": "middle_initial",
+          "type": "CharField",
+          "max_length": 1,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": true
+        },
+        {
+          "name": "last_name",
+          "column": "last_name",
+          "type": "CharField",
+          "max_length": 150,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": true
+        },
+        {
+          "name": "staff_id_number",
+          "column": "staff_id_number",
+          "type": "CharField",
+          "max_length": 80,
+          "pk": false,
+          "unique": true,
+          "nullable": false,
+          "blank": false
+        },
+        {
+          "name": "role",
+          "column": "role",
+          "type": "CharField",
+          "max_length": 20,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": false
+        },
+        {
+          "name": "office",
+          "column": "office",
+          "type": "CharField",
+          "max_length": 150,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": false
+        },
+        {
+          "name": "barangay_designation",
+          "column": "barangay_designation",
+          "type": "CharField",
+          "max_length": 80,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": true
+        },
+        {
+          "name": "specialty",
+          "column": "specialty",
+          "type": "CharField",
+          "max_length": 100,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": true
+        },
+        {
+          "name": "contact_number",
+          "column": "contact_number",
+          "type": "CharField",
+          "max_length": 30,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": false
+        },
+        {
+          "name": "email",
+          "column": "email",
+          "type": "CharField",
+          "max_length": 254,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": false
+        },
+        {
+          "name": "username",
+          "column": "username",
+          "type": "CharField",
+          "max_length": 150,
+          "pk": false,
+          "unique": true,
+          "nullable": false,
+          "blank": false
+        },
+        {
+          "name": "password_hash",
+          "column": "password_hash",
+          "type": "CharField",
+          "max_length": 128,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": true
+        },
+        {
+          "name": "id_photo",
+          "column": "id_photo",
+          "type": "BinaryField",
+          "max_length": null,
+          "pk": false,
+          "unique": false,
+          "nullable": true,
+          "blank": false
+        },
+        {
+          "name": "face_photo",
+          "column": "face_photo",
+          "type": "BinaryField",
+          "max_length": null,
+          "pk": false,
+          "unique": false,
+          "nullable": true,
+          "blank": false
+        },
+        {
+          "name": "submitted_at",
+          "column": "submitted_at",
+          "type": "DateTimeField",
+          "max_length": null,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": true
+        },
+        {
+          "name": "approved_at",
+          "column": "approved_at",
+          "type": "DateTimeField",
+          "max_length": null,
+          "pk": false,
+          "unique": false,
+          "nullable": true,
+          "blank": true
+        },
+        {
+          "name": "approved_by",
+          "column": "approved_by_id",
+          "type": "ForeignKey",
+          "max_length": null,
+          "pk": false,
+          "unique": false,
+          "nullable": true,
+          "blank": false,
+          "target": "User",
+          "target_table": "core_user",
+          "target_column": "id",
+          "one_to_one": false,
+          "on_delete": "SET_NULL"
+        },
+        {
+          "name": "account",
+          "column": "account_id",
+          "type": "OneToOneField",
+          "max_length": null,
+          "pk": false,
+          "unique": true,
+          "nullable": true,
+          "blank": false,
+          "target": "User",
+          "target_table": "core_user",
+          "target_column": "id",
+          "one_to_one": true,
+          "on_delete": "SET_NULL"
+        }
+      ],
+      "unique_together": [],
+      "constraints": []
+    },
+    {
+      "name": "PatientProfile",
+      "table": "core_patientprofile",
+      "module": "core.models.patients",
+      "managed": true,
+      "auto_created": false,
+      "fields": [
+        {
+          "name": "id",
+          "column": "id",
+          "type": "BigAutoField",
+          "max_length": null,
+          "pk": true,
+          "unique": true,
+          "nullable": false,
+          "blank": true
+        },
+        {
+          "name": "user",
+          "column": "user_id",
+          "type": "OneToOneField",
+          "max_length": null,
+          "pk": false,
+          "unique": true,
+          "nullable": false,
+          "blank": false,
+          "target": "User",
+          "target_table": "core_user",
+          "target_column": "id",
+          "one_to_one": true,
+          "on_delete": "CASCADE"
+        },
+        {
+          "name": "created_by",
+          "column": "created_by_id",
+          "type": "ForeignKey",
+          "max_length": null,
+          "pk": false,
+          "unique": false,
+          "nullable": true,
+          "blank": true,
+          "target": "User",
+          "target_table": "core_user",
+          "target_column": "id",
+          "one_to_one": false,
+          "on_delete": "SET_NULL"
+        },
+        {
+          "name": "primary_facility",
+          "column": "primary_facility_id",
+          "type": "ForeignKey",
+          "max_length": null,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": false,
+          "target": "Facility",
+          "target_table": "core_facility",
+          "target_column": "id",
+          "one_to_one": false,
+          "on_delete": "PROTECT"
+        },
+        {
+          "name": "philhealth_status",
+          "column": "philhealth_status",
+          "type": "CharField",
+          "max_length": 30,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": false
+        },
+        {
+          "name": "philhealth_id",
+          "column": "philhealth_id",
+          "type": "CharField",
+          "max_length": 60,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": true
+        },
+        {
+          "name": "dependent_information",
+          "column": "dependent_information",
+          "type": "JSONField",
+          "max_length": null,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": true
+        },
+        {
+          "name": "date_of_birth",
+          "column": "date_of_birth",
+          "type": "DateField",
+          "max_length": null,
+          "pk": false,
+          "unique": false,
+          "nullable": true,
+          "blank": true
+        },
+        {
+          "name": "sex",
+          "column": "sex",
+          "type": "CharField",
+          "max_length": 10,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": true
+        },
+        {
+          "name": "civil_status",
+          "column": "civil_status",
+          "type": "CharField",
+          "max_length": 20,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": false
+        },
+        {
+          "name": "region",
+          "column": "region",
+          "type": "CharField",
+          "max_length": 80,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": false
+        },
+        {
+          "name": "province",
+          "column": "province",
+          "type": "CharField",
+          "max_length": 80,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": false
+        },
+        {
+          "name": "municipality",
+          "column": "municipality",
+          "type": "CharField",
+          "max_length": 80,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": false
+        },
+        {
+          "name": "barangay",
+          "column": "barangay",
+          "type": "CharField",
+          "max_length": 80,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": true
+        },
+        {
+          "name": "address",
+          "column": "address",
+          "type": "CharField",
+          "max_length": 255,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": false
+        },
+        {
+          "name": "contact_number",
+          "column": "contact_number",
+          "type": "CharField",
+          "max_length": 30,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": true
+        }
+      ],
+      "unique_together": [],
+      "constraints": []
+    },
+    {
+      "name": "Referral",
+      "table": "core_referral",
+      "module": "core.models.referrals",
+      "managed": true,
+      "auto_created": false,
+      "fields": [
+        {
+          "name": "id",
+          "column": "id",
+          "type": "BigAutoField",
+          "max_length": null,
+          "pk": true,
+          "unique": true,
+          "nullable": false,
+          "blank": true
+        },
+        {
+          "name": "patient",
+          "column": "patient_id",
+          "type": "ForeignKey",
+          "max_length": null,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": false,
+          "target": "PatientProfile",
+          "target_table": "core_patientprofile",
+          "target_column": "id",
+          "one_to_one": false,
+          "on_delete": "CASCADE"
+        },
+        {
+          "name": "referred_by",
+          "column": "referred_by_id",
+          "type": "ForeignKey",
+          "max_length": null,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": false,
+          "target": "User",
+          "target_table": "core_user",
+          "target_column": "id",
+          "one_to_one": false,
+          "on_delete": "PROTECT"
+        },
+        {
+          "name": "source_facility",
+          "column": "source_facility_id",
+          "type": "ForeignKey",
+          "max_length": null,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": false,
+          "target": "Facility",
+          "target_table": "core_facility",
+          "target_column": "id",
+          "one_to_one": false,
+          "on_delete": "PROTECT"
+        },
+        {
+          "name": "destination_facility",
+          "column": "destination_facility_id",
+          "type": "ForeignKey",
+          "max_length": null,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": false,
+          "target": "Facility",
+          "target_table": "core_facility",
+          "target_column": "id",
+          "one_to_one": false,
+          "on_delete": "PROTECT"
+        },
+        {
+          "name": "assigned_doctor",
+          "column": "assigned_doctor_id",
+          "type": "ForeignKey",
+          "max_length": null,
+          "pk": false,
+          "unique": false,
+          "nullable": true,
+          "blank": true,
+          "target": "User",
+          "target_table": "core_user",
+          "target_column": "id",
+          "one_to_one": false,
+          "on_delete": "SET_NULL"
+        },
+        {
+          "name": "specialty",
+          "column": "specialty",
+          "type": "CharField",
+          "max_length": 100,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": true
+        },
+        {
+          "name": "reason",
+          "column": "reason",
+          "type": "TextField",
+          "max_length": null,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": false
+        },
+        {
+          "name": "chief_complaints",
+          "column": "chief_complaints",
+          "type": "JSONField",
+          "max_length": null,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": true
+        },
+        {
+          "name": "medical_history",
+          "column": "medical_history",
+          "type": "TextField",
+          "max_length": null,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": true
+        },
+        {
+          "name": "weight",
+          "column": "weight",
+          "type": "CharField",
+          "max_length": 40,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": true
+        },
+        {
+          "name": "temperature",
+          "column": "temperature",
+          "type": "CharField",
+          "max_length": 40,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": true
+        },
+        {
+          "name": "blood_pressure",
+          "column": "blood_pressure",
+          "type": "CharField",
+          "max_length": 40,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": true
+        },
+        {
+          "name": "oxygen_saturation",
+          "column": "oxygen_saturation",
+          "type": "CharField",
+          "max_length": 40,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": true
+        },
+        {
+          "name": "height",
+          "column": "height",
+          "type": "CharField",
+          "max_length": 40,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": true
+        },
+        {
+          "name": "respiration_rate",
+          "column": "respiration_rate",
+          "type": "CharField",
+          "max_length": 40,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": true
+        },
+        {
+          "name": "cardiac_rate",
+          "column": "cardiac_rate",
+          "type": "CharField",
+          "max_length": 40,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": true
+        },
+        {
+          "name": "ekonsult_encounter",
+          "column": "ekonsult_encounter",
+          "type": "CharField",
+          "max_length": 10,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": false
+        },
+        {
+          "name": "visit_number",
+          "column": "visit_number",
+          "type": "CharField",
+          "max_length": 40,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": true
+        },
+        {
+          "name": "profiled_at_bhs",
+          "column": "profiled_at_bhs",
+          "type": "CharField",
+          "max_length": 10,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": false
+        },
+        {
+          "name": "other_diagnosis",
+          "column": "other_diagnosis",
+          "type": "TextField",
+          "max_length": null,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": true
+        },
+        {
+          "name": "call_taken_by",
+          "column": "call_taken_by",
+          "type": "CharField",
+          "max_length": 120,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": true
+        },
+        {
+          "name": "purok_fid",
+          "column": "purok_fid",
+          "type": "IntegerField",
+          "max_length": null,
+          "pk": false,
+          "unique": false,
+          "nullable": true,
+          "blank": true
+        },
+        {
+          "name": "purok_name",
+          "column": "purok_name",
+          "type": "CharField",
+          "max_length": 150,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": true
+        },
+        {
+          "name": "status",
+          "column": "status",
+          "type": "CharField",
+          "max_length": 20,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": false
+        },
+        {
+          "name": "created_at",
+          "column": "created_at",
+          "type": "DateTimeField",
+          "max_length": null,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": true
+        },
+        {
+          "name": "updated_at",
+          "column": "updated_at",
+          "type": "DateTimeField",
+          "max_length": null,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": true
+        }
+      ],
+      "unique_together": [],
+      "constraints": []
+    },
+    {
+      "name": "Consultation",
+      "table": "core_consultation",
+      "module": "core.models.referrals",
+      "managed": true,
+      "auto_created": false,
+      "fields": [
+        {
+          "name": "id",
+          "column": "id",
+          "type": "BigAutoField",
+          "max_length": null,
+          "pk": true,
+          "unique": true,
+          "nullable": false,
+          "blank": true
+        },
+        {
+          "name": "referral",
+          "column": "referral_id",
+          "type": "ForeignKey",
+          "max_length": null,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": false,
+          "target": "Referral",
+          "target_table": "core_referral",
+          "target_column": "id",
+          "one_to_one": false,
+          "on_delete": "CASCADE"
+        },
+        {
+          "name": "doctor",
+          "column": "doctor_id",
+          "type": "ForeignKey",
+          "max_length": null,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": false,
+          "target": "User",
+          "target_table": "core_user",
+          "target_column": "id",
+          "one_to_one": false,
+          "on_delete": "PROTECT"
+        },
+        {
+          "name": "diagnosis",
+          "column": "diagnosis",
+          "type": "TextField",
+          "max_length": null,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": false
+        },
+        {
+          "name": "treatment_plan",
+          "column": "treatment_plan",
+          "type": "TextField",
+          "max_length": null,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": false
+        },
+        {
+          "name": "subjective",
+          "column": "subjective",
+          "type": "TextField",
+          "max_length": null,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": true
+        },
+        {
+          "name": "objective",
+          "column": "objective",
+          "type": "TextField",
+          "max_length": null,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": true
+        },
+        {
+          "name": "assessment",
+          "column": "assessment",
+          "type": "TextField",
+          "max_length": null,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": true
+        },
+        {
+          "name": "disposition",
+          "column": "disposition",
+          "type": "CharField",
+          "max_length": 120,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": true
+        },
+        {
+          "name": "certificate_purpose",
+          "column": "certificate_purpose",
+          "type": "CharField",
+          "max_length": 255,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": true
+        },
+        {
+          "name": "certificate_recommendations",
+          "column": "certificate_recommendations",
+          "type": "TextField",
+          "max_length": null,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": true
+        },
+        {
+          "name": "certificate_issued_at",
+          "column": "certificate_issued_at",
+          "type": "DateTimeField",
+          "max_length": null,
+          "pk": false,
+          "unique": false,
+          "nullable": true,
+          "blank": true
+        },
+        {
+          "name": "consulted_at",
+          "column": "consulted_at",
+          "type": "DateTimeField",
+          "max_length": null,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": true
+        }
+      ],
+      "unique_together": [],
+      "constraints": []
+    },
+    {
+      "name": "ReferralVitalSign",
+      "table": "core_referralvitalsign",
+      "module": "core.models.referrals",
+      "managed": true,
+      "auto_created": false,
+      "fields": [
+        {
+          "name": "id",
+          "column": "id",
+          "type": "BigAutoField",
+          "max_length": null,
+          "pk": true,
+          "unique": true,
+          "nullable": false,
+          "blank": true
+        },
+        {
+          "name": "referral",
+          "column": "referral_id",
+          "type": "ForeignKey",
+          "max_length": null,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": false,
+          "target": "Referral",
+          "target_table": "core_referral",
+          "target_column": "id",
+          "one_to_one": false,
+          "on_delete": "CASCADE"
+        },
+        {
+          "name": "source",
+          "column": "source",
+          "type": "CharField",
+          "max_length": 3,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": false
+        },
+        {
+          "name": "recorded_by",
+          "column": "recorded_by_id",
+          "type": "ForeignKey",
+          "max_length": null,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": false,
+          "target": "User",
+          "target_table": "core_user",
+          "target_column": "id",
+          "one_to_one": false,
+          "on_delete": "PROTECT"
+        },
+        {
+          "name": "recorded_at",
+          "column": "recorded_at",
+          "type": "DateTimeField",
+          "max_length": null,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": false
+        },
+        {
+          "name": "is_legacy",
+          "column": "is_legacy",
+          "type": "BooleanField",
+          "max_length": null,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": false
+        },
+        {
+          "name": "created_at",
+          "column": "created_at",
+          "type": "DateTimeField",
+          "max_length": null,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": true
+        },
+        {
+          "name": "blood_pressure",
+          "column": "blood_pressure",
+          "type": "CharField",
+          "max_length": 40,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": true
+        },
+        {
+          "name": "temperature",
+          "column": "temperature",
+          "type": "CharField",
+          "max_length": 40,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": true
+        },
+        {
+          "name": "oxygen_saturation",
+          "column": "oxygen_saturation",
+          "type": "CharField",
+          "max_length": 40,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": true
+        },
+        {
+          "name": "cardiac_rate",
+          "column": "cardiac_rate",
+          "type": "CharField",
+          "max_length": 40,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": true
+        },
+        {
+          "name": "respiration_rate",
+          "column": "respiration_rate",
+          "type": "CharField",
+          "max_length": 40,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": true
+        },
+        {
+          "name": "weight",
+          "column": "weight",
+          "type": "CharField",
+          "max_length": 40,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": true
+        },
+        {
+          "name": "height",
+          "column": "height",
+          "type": "CharField",
+          "max_length": 40,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": true
+        }
+      ],
+      "unique_together": [],
+      "constraints": []
+    },
+    {
+      "name": "Prescription",
+      "table": "core_prescription",
+      "module": "core.models.referrals",
+      "managed": true,
+      "auto_created": false,
+      "fields": [
+        {
+          "name": "id",
+          "column": "id",
+          "type": "BigAutoField",
+          "max_length": null,
+          "pk": true,
+          "unique": true,
+          "nullable": false,
+          "blank": true
+        },
+        {
+          "name": "consultation",
+          "column": "consultation_id",
+          "type": "ForeignKey",
+          "max_length": null,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": false,
+          "target": "Consultation",
+          "target_table": "core_consultation",
+          "target_column": "id",
+          "one_to_one": false,
+          "on_delete": "CASCADE"
+        },
+        {
+          "name": "medicine_name",
+          "column": "medicine_name",
+          "type": "CharField",
+          "max_length": 150,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": false
+        },
+        {
+          "name": "dosage",
+          "column": "dosage",
+          "type": "CharField",
+          "max_length": 10,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": false
+        },
+        {
+          "name": "dose",
+          "column": "dose",
+          "type": "CharField",
+          "max_length": 100,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": false
+        },
+        {
+          "name": "frequency",
+          "column": "frequency",
+          "type": "CharField",
+          "max_length": 120,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": false
+        },
+        {
+          "name": "duration",
+          "column": "duration",
+          "type": "CharField",
+          "max_length": 100,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": false
+        },
+        {
+          "name": "quantity",
+          "column": "quantity",
+          "type": "PositiveIntegerField",
+          "max_length": null,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": false
+        },
+        {
+          "name": "dispensed_at",
+          "column": "dispensed_at",
+          "type": "DateTimeField",
+          "max_length": null,
+          "pk": false,
+          "unique": false,
+          "nullable": true,
+          "blank": true
+        },
+        {
+          "name": "dispensed_by",
+          "column": "dispensed_by_id",
+          "type": "ForeignKey",
+          "max_length": null,
+          "pk": false,
+          "unique": false,
+          "nullable": true,
+          "blank": true,
+          "target": "User",
+          "target_table": "core_user",
+          "target_column": "id",
+          "one_to_one": false,
+          "on_delete": "PROTECT"
+        },
+        {
+          "name": "dispensed_medicine",
+          "column": "dispensed_medicine_id",
+          "type": "ForeignKey",
+          "max_length": null,
+          "pk": false,
+          "unique": false,
+          "nullable": true,
+          "blank": true,
+          "target": "Medicine",
+          "target_table": "core_medicine",
+          "target_column": "id",
+          "one_to_one": false,
+          "on_delete": "PROTECT"
+        },
+        {
+          "name": "created_at",
+          "column": "created_at",
+          "type": "DateTimeField",
+          "max_length": null,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": true
+        }
+      ],
+      "unique_together": [],
+      "constraints": []
+    },
+    {
+      "name": "MedicineCatalogEntry",
+      "table": "core_medicinecatalogentry",
+      "module": "core.models.medicines",
+      "managed": true,
+      "auto_created": false,
+      "fields": [
+        {
+          "name": "id",
+          "column": "id",
+          "type": "BigAutoField",
+          "max_length": null,
+          "pk": true,
+          "unique": true,
+          "nullable": false,
+          "blank": true
+        },
+        {
+          "name": "name",
+          "column": "name",
+          "type": "CharField",
+          "max_length": 150,
+          "pk": false,
+          "unique": true,
+          "nullable": false,
+          "blank": false
+        },
+        {
+          "name": "category",
+          "column": "category",
+          "type": "CharField",
+          "max_length": 80,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": false
+        },
+        {
+          "name": "reference_presentations",
+          "column": "reference_presentations",
+          "type": "JSONField",
+          "max_length": null,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": false
+        }
+      ],
+      "unique_together": [],
+      "constraints": []
+    },
+    {
+      "name": "Medicine",
+      "table": "core_medicine",
+      "module": "core.models.medicines",
+      "managed": true,
+      "auto_created": false,
+      "fields": [
+        {
+          "name": "id",
+          "column": "id",
+          "type": "BigAutoField",
+          "max_length": null,
+          "pk": true,
+          "unique": true,
+          "nullable": false,
+          "blank": true
+        },
+        {
+          "name": "name",
+          "column": "name",
+          "type": "CharField",
+          "max_length": 150,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": false
+        },
+        {
+          "name": "category",
+          "column": "category",
+          "type": "CharField",
+          "max_length": 80,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": true
+        },
+        {
+          "name": "medicine_type",
+          "column": "medicine_type",
+          "type": "CharField",
+          "max_length": 50,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": true
+        },
+        {
+          "name": "dosage",
+          "column": "dosage",
+          "type": "CharField",
+          "max_length": 100,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": true
+        },
+        {
+          "name": "issued_date",
+          "column": "issued_date",
+          "type": "DateField",
+          "max_length": null,
+          "pk": false,
+          "unique": false,
+          "nullable": true,
+          "blank": true
+        },
+        {
+          "name": "expiry_date",
+          "column": "expiry_date",
+          "type": "DateField",
+          "max_length": null,
+          "pk": false,
+          "unique": false,
+          "nullable": true,
+          "blank": true
+        },
+        {
+          "name": "batch_number",
+          "column": "batch_number",
+          "type": "CharField",
+          "max_length": 80,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": true
+        },
+        {
+          "name": "description",
+          "column": "description",
+          "type": "TextField",
+          "max_length": null,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": true
+        }
+      ],
+      "unique_together": [],
+      "constraints": []
+    },
+    {
+      "name": "MedicineInventory",
+      "table": "core_medicineinventory",
+      "module": "core.models.medicines",
+      "managed": true,
+      "auto_created": false,
+      "fields": [
+        {
+          "name": "id",
+          "column": "id",
+          "type": "BigAutoField",
+          "max_length": null,
+          "pk": true,
+          "unique": true,
+          "nullable": false,
+          "blank": true
+        },
+        {
+          "name": "facility",
+          "column": "facility_id",
+          "type": "ForeignKey",
+          "max_length": null,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": false,
+          "target": "Facility",
+          "target_table": "core_facility",
+          "target_column": "id",
+          "one_to_one": false,
+          "on_delete": "CASCADE"
+        },
+        {
+          "name": "medicine",
+          "column": "medicine_id",
+          "type": "ForeignKey",
+          "max_length": null,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": false,
+          "target": "Medicine",
+          "target_table": "core_medicine",
+          "target_column": "id",
+          "one_to_one": false,
+          "on_delete": "CASCADE"
+        },
+        {
+          "name": "created_by",
+          "column": "created_by_id",
+          "type": "ForeignKey",
+          "max_length": null,
+          "pk": false,
+          "unique": false,
+          "nullable": true,
+          "blank": true,
+          "target": "User",
+          "target_table": "core_user",
+          "target_column": "id",
+          "one_to_one": false,
+          "on_delete": "SET_NULL"
+        },
+        {
+          "name": "quantity",
+          "column": "quantity",
+          "type": "PositiveIntegerField",
+          "max_length": null,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": false
+        },
+        {
+          "name": "updated_at",
+          "column": "updated_at",
+          "type": "DateTimeField",
+          "max_length": null,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": true
+        }
+      ],
+      "unique_together": [],
+      "constraints": [
+        "<UniqueConstraint: fields=('facility', 'medicine') name='unique_facility_medicine'>"
+      ]
+    },
+    {
+      "name": "MedicineLotCheck",
+      "table": "core_medicinelotcheck",
+      "module": "core.models.medicines",
+      "managed": true,
+      "auto_created": false,
+      "fields": [
+        {
+          "name": "id",
+          "column": "id",
+          "type": "BigAutoField",
+          "max_length": null,
+          "pk": true,
+          "unique": true,
+          "nullable": false,
+          "blank": true
+        },
+        {
+          "name": "inventory",
+          "column": "inventory_id",
+          "type": "ForeignKey",
+          "max_length": null,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": false,
+          "target": "MedicineInventory",
+          "target_table": "core_medicineinventory",
+          "target_column": "id",
+          "one_to_one": false,
+          "on_delete": "PROTECT"
+        },
+        {
+          "name": "actor",
+          "column": "actor_id",
+          "type": "ForeignKey",
+          "max_length": null,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": false,
+          "target": "User",
+          "target_table": "core_user",
+          "target_column": "id",
+          "one_to_one": false,
+          "on_delete": "PROTECT"
+        },
+        {
+          "name": "submission_id",
+          "column": "submission_id",
+          "type": "UUIDField",
+          "max_length": 32,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": false
+        },
+        {
+          "name": "action",
+          "column": "action",
+          "type": "CharField",
+          "max_length": 10,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": false
+        },
+        {
+          "name": "quantity_before",
+          "column": "quantity_before",
+          "type": "PositiveIntegerField",
+          "max_length": null,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": false
+        },
+        {
+          "name": "quantity_after",
+          "column": "quantity_after",
+          "type": "PositiveIntegerField",
+          "max_length": null,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": false
+        },
+        {
+          "name": "reason",
+          "column": "reason",
+          "type": "CharField",
+          "max_length": 500,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": true
+        },
+        {
+          "name": "lot",
+          "column": "lot",
+          "type": "JSONField",
+          "max_length": null,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": false
+        },
+        {
+          "name": "recorded_at",
+          "column": "recorded_at",
+          "type": "DateTimeField",
+          "max_length": null,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": true
+        }
+      ],
+      "unique_together": [],
+      "constraints": [
+        "<UniqueConstraint: fields=('inventory', 'submission_id') name='unique_inventory_check_submission'>"
+      ]
+    },
+    {
+      "name": "PatientMedicineReferralBatch",
+      "table": "core_patientmedicinereferralbatch",
+      "module": "core.models.medicines",
+      "managed": true,
+      "auto_created": false,
+      "fields": [
+        {
+          "name": "id",
+          "column": "id",
+          "type": "BigAutoField",
+          "max_length": null,
+          "pk": true,
+          "unique": true,
+          "nullable": false,
+          "blank": true
+        },
+        {
+          "name": "created_at",
+          "column": "created_at",
+          "type": "DateTimeField",
+          "max_length": null,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": false
+        },
+        {
+          "name": "submission_id",
+          "column": "submission_id",
+          "type": "UUIDField",
+          "max_length": 32,
+          "pk": false,
+          "unique": true,
+          "nullable": true,
+          "blank": true
+        }
+      ],
+      "unique_together": [],
+      "constraints": []
+    },
+    {
+      "name": "MedicineRequest",
+      "table": "core_medicinerequest",
+      "module": "core.models.medicines",
+      "managed": true,
+      "auto_created": false,
+      "fields": [
+        {
+          "name": "id",
+          "column": "id",
+          "type": "BigAutoField",
+          "max_length": null,
+          "pk": true,
+          "unique": true,
+          "nullable": false,
+          "blank": true
+        },
+        {
+          "name": "dispatched_at",
+          "column": "dispatched_at",
+          "type": "DateTimeField",
+          "max_length": null,
+          "pk": false,
+          "unique": false,
+          "nullable": true,
+          "blank": true
+        },
+        {
+          "name": "received_at",
+          "column": "received_at",
+          "type": "DateTimeField",
+          "max_length": null,
+          "pk": false,
+          "unique": false,
+          "nullable": true,
+          "blank": true
+        },
+        {
+          "name": "dispatch_facility",
+          "column": "dispatch_facility_id",
+          "type": "ForeignKey",
+          "max_length": null,
+          "pk": false,
+          "unique": false,
+          "nullable": true,
+          "blank": true,
+          "target": "Facility",
+          "target_table": "core_facility",
+          "target_column": "id",
+          "one_to_one": false,
+          "on_delete": "PROTECT"
+        },
+        {
+          "name": "dispatched_by",
+          "column": "dispatched_by_id",
+          "type": "ForeignKey",
+          "max_length": null,
+          "pk": false,
+          "unique": false,
+          "nullable": true,
+          "blank": true,
+          "target": "User",
+          "target_table": "core_user",
+          "target_column": "id",
+          "one_to_one": false,
+          "on_delete": "SET_NULL"
+        },
+        {
+          "name": "received_by",
+          "column": "received_by_id",
+          "type": "ForeignKey",
+          "max_length": null,
+          "pk": false,
+          "unique": false,
+          "nullable": true,
+          "blank": true,
+          "target": "User",
+          "target_table": "core_user",
+          "target_column": "id",
+          "one_to_one": false,
+          "on_delete": "SET_NULL"
+        },
+        {
+          "name": "requested_by",
+          "column": "requested_by_id",
+          "type": "ForeignKey",
+          "max_length": null,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": false,
+          "target": "User",
+          "target_table": "core_user",
+          "target_column": "id",
+          "one_to_one": false,
+          "on_delete": "PROTECT"
+        },
+        {
+          "name": "patient",
+          "column": "patient_id",
+          "type": "ForeignKey",
+          "max_length": null,
+          "pk": false,
+          "unique": false,
+          "nullable": true,
+          "blank": true,
+          "target": "PatientProfile",
+          "target_table": "core_patientprofile",
+          "target_column": "id",
+          "one_to_one": false,
+          "on_delete": "CASCADE"
+        },
+        {
+          "name": "patient_request",
+          "column": "patient_request_id",
+          "type": "OneToOneField",
+          "max_length": null,
+          "pk": false,
+          "unique": true,
+          "nullable": true,
+          "blank": true,
+          "target": "PatientMedicineRequest",
+          "target_table": "core_patientmedicinerequest",
+          "target_column": "id",
+          "one_to_one": true,
+          "on_delete": "CASCADE"
+        },
+        {
+          "name": "referral_batch",
+          "column": "referral_batch_id",
+          "type": "ForeignKey",
+          "max_length": null,
+          "pk": false,
+          "unique": false,
+          "nullable": true,
+          "blank": true,
+          "target": "PatientMedicineReferralBatch",
+          "target_table": "core_patientmedicinereferralbatch",
+          "target_column": "id",
+          "one_to_one": false,
+          "on_delete": "PROTECT"
+        },
+        {
+          "name": "medicine",
+          "column": "medicine_id",
+          "type": "ForeignKey",
+          "max_length": null,
+          "pk": false,
+          "unique": false,
+          "nullable": true,
+          "blank": true,
+          "target": "Medicine",
+          "target_table": "core_medicine",
+          "target_column": "id",
+          "one_to_one": false,
+          "on_delete": "PROTECT"
+        },
+        {
+          "name": "reviewed_medicine",
+          "column": "reviewed_medicine",
+          "type": "JSONField",
+          "max_length": null,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": true
+        },
+        {
+          "name": "selected_medicine",
+          "column": "selected_medicine_id",
+          "type": "ForeignKey",
+          "max_length": null,
+          "pk": false,
+          "unique": false,
+          "nullable": true,
+          "blank": true,
+          "target": "Medicine",
+          "target_table": "core_medicine",
+          "target_column": "id",
+          "one_to_one": false,
+          "on_delete": "PROTECT"
+        },
+        {
+          "name": "source_facility",
+          "column": "source_facility_id",
+          "type": "ForeignKey",
+          "max_length": null,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": false,
+          "target": "Facility",
+          "target_table": "core_facility",
+          "target_column": "id",
+          "one_to_one": false,
+          "on_delete": "PROTECT"
+        },
+        {
+          "name": "quantity",
+          "column": "quantity",
+          "type": "PositiveIntegerField",
+          "max_length": null,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": false
+        },
+        {
+          "name": "status",
+          "column": "status",
+          "type": "CharField",
+          "max_length": 20,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": false
+        },
+        {
+          "name": "decline_reason",
+          "column": "decline_reason",
+          "type": "CharField",
+          "max_length": 20,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": true
+        },
+        {
+          "name": "decline_notes",
+          "column": "decline_notes",
+          "type": "CharField",
+          "max_length": 1000,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": true
+        },
+        {
+          "name": "created_at",
+          "column": "created_at",
+          "type": "DateTimeField",
+          "max_length": null,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": true
+        }
+      ],
+      "unique_together": [],
+      "constraints": [
+        "<CheckConstraint: condition=(OR: ('medicine__isnull', False), (AND: ('patient_request__isnull', False), (NOT (AND: ('reviewed_medicine', {}))))) name='medicine_request_catalog_or_review'>"
+      ]
+    },
+    {
+      "name": "MedicineSupplyReceipt",
+      "table": "core_medicinesupplyreceipt",
+      "module": "core.models.medicines",
+      "managed": true,
+      "auto_created": false,
+      "fields": [
+        {
+          "name": "id",
+          "column": "id",
+          "type": "BigAutoField",
+          "max_length": null,
+          "pk": true,
+          "unique": true,
+          "nullable": false,
+          "blank": true
+        },
+        {
+          "name": "request",
+          "column": "request_id",
+          "type": "ForeignKey",
+          "max_length": null,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": false,
+          "target": "MedicineRequest",
+          "target_table": "core_medicinerequest",
+          "target_column": "id",
+          "one_to_one": false,
+          "on_delete": "PROTECT"
+        },
+        {
+          "name": "actual_quantity",
+          "column": "actual_quantity",
+          "type": "PositiveIntegerField",
+          "max_length": null,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": false
+        },
+        {
+          "name": "proof",
+          "column": "proof",
+          "type": "FileField",
+          "max_length": 100,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": true
+        },
+        {
+          "name": "discrepancy_reason",
+          "column": "discrepancy_reason",
+          "type": "CharField",
+          "max_length": 16,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": true
+        },
+        {
+          "name": "notes",
+          "column": "notes",
+          "type": "CharField",
+          "max_length": 1000,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": true
+        },
+        {
+          "name": "submitted_by",
+          "column": "submitted_by_id",
+          "type": "ForeignKey",
+          "max_length": null,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": false,
+          "target": "User",
+          "target_table": "core_user",
+          "target_column": "id",
+          "one_to_one": false,
+          "on_delete": "PROTECT"
+        },
+        {
+          "name": "submitted_at",
+          "column": "submitted_at",
+          "type": "DateTimeField",
+          "max_length": null,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": true
+        },
+        {
+          "name": "reviewed_by",
+          "column": "reviewed_by_id",
+          "type": "ForeignKey",
+          "max_length": null,
+          "pk": false,
+          "unique": false,
+          "nullable": true,
+          "blank": true,
+          "target": "User",
+          "target_table": "core_user",
+          "target_column": "id",
+          "one_to_one": false,
+          "on_delete": "PROTECT"
+        },
+        {
+          "name": "reviewed_at",
+          "column": "reviewed_at",
+          "type": "DateTimeField",
+          "max_length": null,
+          "pk": false,
+          "unique": false,
+          "nullable": true,
+          "blank": true
+        },
+        {
+          "name": "review_notes",
+          "column": "review_notes",
+          "type": "CharField",
+          "max_length": 1000,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": true
+        }
+      ],
+      "unique_together": [],
+      "constraints": [
+        "<UniqueConstraint: fields=('request',) name='supply_receipt_confirmed_once' condition=(AND: ('discrepancy_reason', ''))>",
+        "<UniqueConstraint: fields=('request',) name='supply_receipt_one_open_discrepancy' condition=(AND: (NOT (AND: ('discrepancy_reason', ''))), ('reviewed_at__isnull', True))>"
+      ]
+    },
+    {
+      "name": "PatientMedicineDistribution",
+      "table": "core_patientmedicinedistribution",
+      "module": "core.models.medicines",
+      "managed": true,
+      "auto_created": false,
+      "fields": [
+        {
+          "name": "id",
+          "column": "id",
+          "type": "BigAutoField",
+          "max_length": null,
+          "pk": true,
+          "unique": true,
+          "nullable": false,
+          "blank": true
+        },
+        {
+          "name": "request",
+          "column": "request_id",
+          "type": "ForeignKey",
+          "max_length": null,
+          "pk": false,
+          "unique": false,
+          "nullable": true,
+          "blank": true,
+          "target": "PatientMedicineRequest",
+          "target_table": "core_patientmedicinerequest",
+          "target_column": "id",
+          "one_to_one": false,
+          "on_delete": "SET_NULL"
+        },
+        {
+          "name": "patient",
+          "column": "patient_id",
+          "type": "ForeignKey",
+          "max_length": null,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": false,
+          "target": "PatientProfile",
+          "target_table": "core_patientprofile",
+          "target_column": "id",
+          "one_to_one": false,
+          "on_delete": "CASCADE"
+        },
+        {
+          "name": "medicine",
+          "column": "medicine_id",
+          "type": "ForeignKey",
+          "max_length": null,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": false,
+          "target": "Medicine",
+          "target_table": "core_medicine",
+          "target_column": "id",
+          "one_to_one": false,
+          "on_delete": "PROTECT"
+        },
+        {
+          "name": "facility",
+          "column": "facility_id",
+          "type": "ForeignKey",
+          "max_length": null,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": false,
+          "target": "Facility",
+          "target_table": "core_facility",
+          "target_column": "id",
+          "one_to_one": false,
+          "on_delete": "PROTECT"
+        },
+        {
+          "name": "distributed_by",
+          "column": "distributed_by_id",
+          "type": "ForeignKey",
+          "max_length": null,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": false,
+          "target": "User",
+          "target_table": "core_user",
+          "target_column": "id",
+          "one_to_one": false,
+          "on_delete": "PROTECT"
+        },
+        {
+          "name": "quantity",
+          "column": "quantity",
+          "type": "PositiveIntegerField",
+          "max_length": null,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": false
+        },
+        {
+          "name": "instructions",
+          "column": "instructions",
+          "type": "TextField",
+          "max_length": null,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": true
+        },
+        {
+          "name": "notes",
+          "column": "notes",
+          "type": "TextField",
+          "max_length": null,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": true
+        },
+        {
+          "name": "distributed_at",
+          "column": "distributed_at",
+          "type": "DateTimeField",
+          "max_length": null,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": true
+        }
+      ],
+      "unique_together": [],
+      "constraints": []
+    },
+    {
+      "name": "PatientMedicineRequestBatch",
+      "table": "core_patientmedicinerequestbatch",
+      "module": "core.models.medicines",
+      "managed": true,
+      "auto_created": false,
+      "fields": [
+        {
+          "name": "id",
+          "column": "id",
+          "type": "BigAutoField",
+          "max_length": null,
+          "pk": true,
+          "unique": true,
+          "nullable": false,
+          "blank": true
+        },
+        {
+          "name": "created_at",
+          "column": "created_at",
+          "type": "DateTimeField",
+          "max_length": null,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": false
+        }
+      ],
+      "unique_together": [],
+      "constraints": []
+    },
+    {
+      "name": "PatientMedicineRequest",
+      "table": "core_patientmedicinerequest",
+      "module": "core.models.medicines",
+      "managed": true,
+      "auto_created": false,
+      "fields": [
+        {
+          "name": "id",
+          "column": "id",
+          "type": "BigAutoField",
+          "max_length": null,
+          "pk": true,
+          "unique": true,
+          "nullable": false,
+          "blank": true
+        },
+        {
+          "name": "patient",
+          "column": "patient_id",
+          "type": "ForeignKey",
+          "max_length": null,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": false,
+          "target": "PatientProfile",
+          "target_table": "core_patientprofile",
+          "target_column": "id",
+          "one_to_one": false,
+          "on_delete": "CASCADE"
+        },
+        {
+          "name": "requested_by",
+          "column": "requested_by_id",
+          "type": "ForeignKey",
+          "max_length": null,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": false,
+          "target": "User",
+          "target_table": "core_user",
+          "target_column": "id",
+          "one_to_one": false,
+          "on_delete": "PROTECT"
+        },
+        {
+          "name": "bhc_facility",
+          "column": "bhc_facility_id",
+          "type": "ForeignKey",
+          "max_length": null,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": false,
+          "target": "Facility",
+          "target_table": "core_facility",
+          "target_column": "id",
+          "one_to_one": false,
+          "on_delete": "PROTECT"
+        },
+        {
+          "name": "batch",
+          "column": "batch_id",
+          "type": "ForeignKey",
+          "max_length": null,
+          "pk": false,
+          "unique": false,
+          "nullable": true,
+          "blank": true,
+          "target": "PatientMedicineRequestBatch",
+          "target_table": "core_patientmedicinerequestbatch",
+          "target_column": "id",
+          "one_to_one": false,
+          "on_delete": "PROTECT"
+        },
+        {
+          "name": "medicine_name",
+          "column": "medicine_name",
+          "type": "CharField",
+          "max_length": 150,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": true
+        },
+        {
+          "name": "medicine_type",
+          "column": "medicine_type",
+          "type": "CharField",
+          "max_length": 100,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": true
+        },
+        {
+          "name": "dosage",
+          "column": "dosage",
+          "type": "CharField",
+          "max_length": 100,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": true
+        },
+        {
+          "name": "quantity",
+          "column": "quantity",
+          "type": "PositiveIntegerField",
+          "max_length": null,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": false
+        },
+        {
+          "name": "prescription",
+          "column": "prescription",
+          "type": "FileField",
+          "max_length": 100,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": true
+        },
+        {
+          "name": "accepted_bhc_medicine",
+          "column": "accepted_bhc_medicine_id",
+          "type": "ForeignKey",
+          "max_length": null,
+          "pk": false,
+          "unique": false,
+          "nullable": true,
+          "blank": true,
+          "target": "Medicine",
+          "target_table": "core_medicine",
+          "target_column": "id",
+          "one_to_one": false,
+          "on_delete": "PROTECT"
+        },
+        {
+          "name": "accepted_bhc_quantity",
+          "column": "accepted_bhc_quantity",
+          "type": "PositiveIntegerField",
+          "max_length": null,
+          "pk": false,
+          "unique": false,
+          "nullable": true,
+          "blank": true
+        },
+        {
+          "name": "notes",
+          "column": "notes",
+          "type": "TextField",
+          "max_length": null,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": true
+        },
+        {
+          "name": "status",
+          "column": "status",
+          "type": "CharField",
+          "max_length": 20,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": false
+        },
+        {
+          "name": "created_at",
+          "column": "created_at",
+          "type": "DateTimeField",
+          "max_length": null,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": true
+        },
+        {
+          "name": "updated_at",
+          "column": "updated_at",
+          "type": "DateTimeField",
+          "max_length": null,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": true
+        }
+      ],
+      "unique_together": [],
+      "constraints": []
+    },
+    {
+      "name": "SystemNotification",
+      "table": "core_systemnotification",
+      "module": "core.models.notifications",
+      "managed": true,
+      "auto_created": false,
+      "fields": [
+        {
+          "name": "id",
+          "column": "id",
+          "type": "BigAutoField",
+          "max_length": null,
+          "pk": true,
+          "unique": true,
+          "nullable": false,
+          "blank": true
+        },
+        {
+          "name": "recipient",
+          "column": "recipient_id",
+          "type": "ForeignKey",
+          "max_length": null,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": false,
+          "target": "User",
+          "target_table": "core_user",
+          "target_column": "id",
+          "one_to_one": false,
+          "on_delete": "CASCADE"
+        },
+        {
+          "name": "actor",
+          "column": "actor_id",
+          "type": "ForeignKey",
+          "max_length": null,
+          "pk": false,
+          "unique": false,
+          "nullable": true,
+          "blank": true,
+          "target": "User",
+          "target_table": "core_user",
+          "target_column": "id",
+          "one_to_one": false,
+          "on_delete": "SET_NULL"
+        },
+        {
+          "name": "notification_type",
+          "column": "notification_type",
+          "type": "CharField",
+          "max_length": 30,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": false
+        },
+        {
+          "name": "title",
+          "column": "title",
+          "type": "CharField",
+          "max_length": 160,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": false
+        },
+        {
+          "name": "message",
+          "column": "message",
+          "type": "TextField",
+          "max_length": null,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": false
+        },
+        {
+          "name": "target_page",
+          "column": "target_page",
+          "type": "CharField",
+          "max_length": 80,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": true
+        },
+        {
+          "name": "object_type",
+          "column": "object_type",
+          "type": "CharField",
+          "max_length": 80,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": true
+        },
+        {
+          "name": "object_id",
+          "column": "object_id",
+          "type": "PositiveIntegerField",
+          "max_length": null,
+          "pk": false,
+          "unique": false,
+          "nullable": true,
+          "blank": true
+        },
+        {
+          "name": "is_read",
+          "column": "is_read",
+          "type": "BooleanField",
+          "max_length": null,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": false
+        },
+        {
+          "name": "created_at",
+          "column": "created_at",
+          "type": "DateTimeField",
+          "max_length": null,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": true
+        },
+        {
+          "name": "event_key",
+          "column": "event_key",
+          "type": "CharField",
+          "max_length": 64,
+          "pk": false,
+          "unique": true,
+          "nullable": true,
+          "blank": true
+        }
+      ],
+      "unique_together": [],
+      "constraints": []
+    },
+    {
+      "name": "NotificationPreference",
+      "table": "core_notificationpreference",
+      "module": "core.models.notifications",
+      "managed": true,
+      "auto_created": false,
+      "fields": [
+        {
+          "name": "id",
+          "column": "id",
+          "type": "BigAutoField",
+          "max_length": null,
+          "pk": true,
+          "unique": true,
+          "nullable": false,
+          "blank": true
+        },
+        {
+          "name": "user",
+          "column": "user_id",
+          "type": "OneToOneField",
+          "max_length": null,
+          "pk": false,
+          "unique": true,
+          "nullable": false,
+          "blank": false,
+          "target": "User",
+          "target_table": "core_user",
+          "target_column": "id",
+          "one_to_one": true,
+          "on_delete": "CASCADE"
+        },
+        {
+          "name": "sms_enabled",
+          "column": "sms_enabled",
+          "type": "BooleanField",
+          "max_length": null,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": false
+        },
+        {
+          "name": "phone_number",
+          "column": "phone_number",
+          "type": "CharField",
+          "max_length": 16,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": true
+        },
+        {
+          "name": "categories",
+          "column": "categories",
+          "type": "JSONField",
+          "max_length": null,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": true
+        },
+        {
+          "name": "consent_at",
+          "column": "consent_at",
+          "type": "DateTimeField",
+          "max_length": null,
+          "pk": false,
+          "unique": false,
+          "nullable": true,
+          "blank": true
+        }
+      ],
+      "unique_together": [],
+      "constraints": []
+    },
+    {
+      "name": "SMSDelivery",
+      "table": "core_smsdelivery",
+      "module": "core.models.notifications",
+      "managed": true,
+      "auto_created": false,
+      "fields": [
+        {
+          "name": "id",
+          "column": "id",
+          "type": "BigAutoField",
+          "max_length": null,
+          "pk": true,
+          "unique": true,
+          "nullable": false,
+          "blank": true
+        },
+        {
+          "name": "notification",
+          "column": "notification_id",
+          "type": "OneToOneField",
+          "max_length": null,
+          "pk": false,
+          "unique": true,
+          "nullable": true,
+          "blank": false,
+          "target": "SystemNotification",
+          "target_table": "core_systemnotification",
+          "target_column": "id",
+          "one_to_one": true,
+          "on_delete": "SET_NULL"
+        },
+        {
+          "name": "recipient",
+          "column": "recipient_id",
+          "type": "ForeignKey",
+          "max_length": null,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": false,
+          "target": "User",
+          "target_table": "core_user",
+          "target_column": "id",
+          "one_to_one": false,
+          "on_delete": "CASCADE"
+        },
+        {
+          "name": "status",
+          "column": "status",
+          "type": "CharField",
+          "max_length": 24,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": false
+        },
+        {
+          "name": "provider_id",
+          "column": "provider_id",
+          "type": "CharField",
+          "max_length": 64,
+          "pk": false,
+          "unique": true,
+          "nullable": true,
+          "blank": true
+        },
+        {
+          "name": "provider",
+          "column": "provider",
+          "type": "CharField",
+          "max_length": 12,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": true
+        },
+        {
+          "name": "attempts",
+          "column": "attempts",
+          "type": "PositiveIntegerField",
+          "max_length": null,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": false
+        },
+        {
+          "name": "error_code",
+          "column": "error_code",
+          "type": "CharField",
+          "max_length": 80,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": true
+        },
+        {
+          "name": "next_attempt_at",
+          "column": "next_attempt_at",
+          "type": "DateTimeField",
+          "max_length": null,
+          "pk": false,
+          "unique": false,
+          "nullable": true,
+          "blank": true
+        },
+        {
+          "name": "created_at",
+          "column": "created_at",
+          "type": "DateTimeField",
+          "max_length": null,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": true
+        },
+        {
+          "name": "updated_at",
+          "column": "updated_at",
+          "type": "DateTimeField",
+          "max_length": null,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": true
+        }
+      ],
+      "unique_together": [],
+      "constraints": []
+    },
+    {
+      "name": "SMSAttempt",
+      "table": "core_smsattempt",
+      "module": "core.models.notifications",
+      "managed": true,
+      "auto_created": false,
+      "fields": [
+        {
+          "name": "id",
+          "column": "id",
+          "type": "BigAutoField",
+          "max_length": null,
+          "pk": true,
+          "unique": true,
+          "nullable": false,
+          "blank": true
+        },
+        {
+          "name": "delivery",
+          "column": "delivery_id",
+          "type": "ForeignKey",
+          "max_length": null,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": false,
+          "target": "SMSDelivery",
+          "target_table": "core_smsdelivery",
+          "target_column": "id",
+          "one_to_one": false,
+          "on_delete": "CASCADE"
+        },
+        {
+          "name": "status",
+          "column": "status",
+          "type": "CharField",
+          "max_length": 24,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": false
+        },
+        {
+          "name": "error_code",
+          "column": "error_code",
+          "type": "CharField",
+          "max_length": 80,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": true
+        },
+        {
+          "name": "created_at",
+          "column": "created_at",
+          "type": "DateTimeField",
+          "max_length": null,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": true
+        }
+      ],
+      "unique_together": [],
+      "constraints": []
+    },
+    {
+      "name": "BarangayBoundary",
+      "table": "barangays",
+      "module": "core.models.gis",
+      "managed": false,
+      "auto_created": false,
+      "fields": [
+        {
+          "name": "fid",
+          "column": "fid",
+          "type": "IntegerField",
+          "max_length": null,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": false,
+          "physical_type": "int8",
+          "physical_nullable": true,
+          "orm_pk": true
+        },
+        {
+          "name": "barangay",
+          "column": "barangay",
+          "type": "CharField",
+          "max_length": 150,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": false,
+          "physical_type": "varchar",
+          "physical_nullable": true,
+          "orm_pk": false
+        },
+        {
+          "name": "barangay_id",
+          "column": "barangay_id",
+          "type": "IntegerField",
+          "max_length": null,
+          "pk": true,
+          "unique": true,
+          "nullable": true,
+          "blank": true,
+          "physical_type": "int4",
+          "physical_nullable": false,
+          "orm_pk": false
+        },
+        {
+          "name": "population",
+          "column": "population",
+          "type": "IntegerField",
+          "max_length": null,
+          "pk": false,
+          "unique": false,
+          "nullable": true,
+          "blank": true,
+          "physical_type": "int4",
+          "physical_nullable": true,
+          "orm_pk": false
+        },
+        {
+          "name": "geom",
+          "column": "geom",
+          "type": "TextField",
+          "max_length": null,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": false,
+          "physical_type": "geometry",
+          "physical_nullable": true,
+          "orm_pk": false
+        }
+      ],
+      "unique_together": [],
+      "constraints": []
+    },
+    {
+      "name": "PurokBoundary",
+      "table": "puroks",
+      "module": "core.models.gis",
+      "managed": false,
+      "auto_created": false,
+      "fields": [
+        {
+          "name": "fid",
+          "column": "fid",
+          "type": "IntegerField",
+          "max_length": null,
+          "pk": true,
+          "unique": true,
+          "nullable": false,
+          "blank": false,
+          "physical_type": "int8",
+          "physical_nullable": false,
+          "orm_pk": true
+        },
+        {
+          "name": "purok_id",
+          "column": "purok_id",
+          "type": "IntegerField",
+          "max_length": null,
+          "pk": false,
+          "unique": false,
+          "nullable": true,
+          "blank": true,
+          "physical_type": "int4",
+          "physical_nullable": true,
+          "orm_pk": false
+        },
+        {
+          "name": "barangay",
+          "column": "barangay",
+          "type": "CharField",
+          "max_length": 150,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": false,
+          "physical_type": "varchar",
+          "physical_nullable": true,
+          "orm_pk": false
+        },
+        {
+          "name": "purok_name",
+          "column": "purok_name",
+          "type": "CharField",
+          "max_length": 150,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": false,
+          "physical_type": "varchar",
+          "physical_nullable": true,
+          "orm_pk": false
+        },
+        {
+          "name": "geom",
+          "column": "geom",
+          "type": "TextField",
+          "max_length": null,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": false,
+          "physical_type": "geometry",
+          "physical_nullable": true,
+          "orm_pk": false
+        },
+        {
+          "name": "barangay_id",
+          "column": "barangay_id",
+          "type": "int4",
+          "pk": false,
+          "unique": false,
+          "blank": null,
+          "max_length": null,
+          "nullable": true,
+          "gis_only": true,
+          "physical_type": "int4",
+          "physical_nullable": true,
+          "orm_pk": false
+        },
+        {
+          "name": "purok_code",
+          "column": "purok_code",
+          "type": "varchar",
+          "pk": false,
+          "unique": false,
+          "blank": null,
+          "max_length": 30,
+          "nullable": true,
+          "gis_only": true,
+          "physical_type": "varchar",
+          "physical_nullable": true,
+          "orm_pk": false
+        }
+      ],
+      "unique_together": [],
+      "constraints": []
+    },
+    {
+      "name": "Disease",
+      "table": "diseases",
+      "module": "core.models.gis",
+      "managed": false,
+      "auto_created": false,
+      "fields": [
+        {
+          "name": "id",
+          "column": "id",
+          "type": "IntegerField",
+          "max_length": null,
+          "pk": true,
+          "unique": true,
+          "nullable": false,
+          "blank": false,
+          "physical_type": "int4",
+          "physical_nullable": false,
+          "orm_pk": true
+        },
+        {
+          "name": "disease_name",
+          "column": "disease_name",
+          "type": "CharField",
+          "max_length": 150,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": false,
+          "physical_type": "varchar",
+          "physical_nullable": false,
+          "orm_pk": false
+        },
+        {
+          "name": "category",
+          "column": "category",
+          "type": "CharField",
+          "max_length": 120,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": true,
+          "physical_type": "varchar",
+          "physical_nullable": true,
+          "orm_pk": false
+        }
+      ],
+      "unique_together": [],
+      "constraints": []
+    },
+    {
+      "name": "DiseaseCase",
+      "table": "disease_cases",
+      "module": "core.models.gis",
+      "managed": false,
+      "auto_created": false,
+      "fields": [
+        {
+          "name": "id",
+          "column": "id",
+          "type": "IntegerField",
+          "max_length": null,
+          "pk": true,
+          "unique": true,
+          "nullable": false,
+          "blank": false,
+          "physical_type": "int4",
+          "physical_nullable": false,
+          "orm_pk": true
+        },
+        {
+          "name": "disease",
+          "column": "disease_id",
+          "type": "ForeignKey",
+          "max_length": null,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": false,
+          "target": "Disease",
+          "target_table": "diseases",
+          "target_column": "id",
+          "one_to_one": false,
+          "on_delete": "DO_NOTHING",
+          "physical_type": "int4",
+          "physical_nullable": true,
+          "orm_pk": false
+        },
+        {
+          "name": "purok",
+          "column": "purok_fid",
+          "type": "ForeignKey",
+          "max_length": null,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": false,
+          "target": "PurokBoundary",
+          "target_table": "puroks",
+          "target_column": "fid",
+          "one_to_one": false,
+          "on_delete": "DO_NOTHING",
+          "physical_type": "int4",
+          "physical_nullable": true,
+          "orm_pk": false
+        },
+        {
+          "name": "case_date",
+          "column": "case_date",
+          "type": "DateField",
+          "max_length": null,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": false,
+          "physical_type": "date",
+          "physical_nullable": false,
+          "orm_pk": false
+        },
+        {
+          "name": "total_cases",
+          "column": "total_cases",
+          "type": "IntegerField",
+          "max_length": null,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": false,
+          "physical_type": "int4",
+          "physical_nullable": false,
+          "orm_pk": false
+        }
+      ],
+      "unique_together": [],
+      "constraints": []
+    },
+    {
+      "name": "MedicineStockMovement",
+      "table": "core_medicinestockmovement",
+      "module": "core.models.analytics",
+      "managed": true,
+      "auto_created": false,
+      "fields": [
+        {
+          "name": "id",
+          "column": "id",
+          "type": "BigAutoField",
+          "max_length": null,
+          "pk": true,
+          "unique": true,
+          "nullable": false,
+          "blank": true
+        },
+        {
+          "name": "facility",
+          "column": "facility_id",
+          "type": "ForeignKey",
+          "max_length": null,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": false,
+          "target": "Facility",
+          "target_table": "core_facility",
+          "target_column": "id",
+          "one_to_one": false,
+          "on_delete": "PROTECT"
+        },
+        {
+          "name": "medicine",
+          "column": "medicine_id",
+          "type": "ForeignKey",
+          "max_length": null,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": false,
+          "target": "Medicine",
+          "target_table": "core_medicine",
+          "target_column": "id",
+          "one_to_one": false,
+          "on_delete": "PROTECT"
+        },
+        {
+          "name": "actor",
+          "column": "actor_id",
+          "type": "ForeignKey",
+          "max_length": null,
+          "pk": false,
+          "unique": false,
+          "nullable": true,
+          "blank": false,
+          "target": "User",
+          "target_table": "core_user",
+          "target_column": "id",
+          "one_to_one": false,
+          "on_delete": "SET_NULL"
+        },
+        {
+          "name": "kind",
+          "column": "kind",
+          "type": "CharField",
+          "max_length": 12,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": false
+        },
+        {
+          "name": "quantity_change",
+          "column": "quantity_change",
+          "type": "IntegerField",
+          "max_length": null,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": false
+        },
+        {
+          "name": "lot_snapshot",
+          "column": "lot_snapshot",
+          "type": "JSONField",
+          "max_length": null,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": false
+        },
+        {
+          "name": "reference_id",
+          "column": "reference_id",
+          "type": "PositiveIntegerField",
+          "max_length": null,
+          "pk": false,
+          "unique": false,
+          "nullable": true,
+          "blank": false
+        },
+        {
+          "name": "recorded_at",
+          "column": "recorded_at",
+          "type": "DateTimeField",
+          "max_length": null,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": true
+        }
+      ],
+      "unique_together": [],
+      "constraints": []
+    },
+    {
+      "name": "StockAlert",
+      "table": "core_stockalert",
+      "module": "core.models.analytics",
+      "managed": true,
+      "auto_created": false,
+      "fields": [
+        {
+          "name": "id",
+          "column": "id",
+          "type": "BigAutoField",
+          "max_length": null,
+          "pk": true,
+          "unique": true,
+          "nullable": false,
+          "blank": true
+        },
+        {
+          "name": "facility",
+          "column": "facility_id",
+          "type": "ForeignKey",
+          "max_length": null,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": false,
+          "target": "Facility",
+          "target_table": "core_facility",
+          "target_column": "id",
+          "one_to_one": false,
+          "on_delete": "PROTECT"
+        },
+        {
+          "name": "variant_key",
+          "column": "variant_key",
+          "type": "CharField",
+          "max_length": 64,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": false
+        },
+        {
+          "name": "snapshot",
+          "column": "snapshot",
+          "type": "JSONField",
+          "max_length": null,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": false
+        },
+        {
+          "name": "opened_at",
+          "column": "opened_at",
+          "type": "DateTimeField",
+          "max_length": null,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": true
+        },
+        {
+          "name": "resolved_at",
+          "column": "resolved_at",
+          "type": "DateTimeField",
+          "max_length": null,
+          "pk": false,
+          "unique": false,
+          "nullable": true,
+          "blank": false
+        }
+      ],
+      "unique_together": [],
+      "constraints": [
+        "<UniqueConstraint: fields=('facility', 'variant_key') name='unique_open_stock_alert' condition=(AND: ('resolved_at__isnull', True))>"
+      ]
+    },
+    {
+      "name": "StockRecommendationReview",
+      "table": "core_stockrecommendationreview",
+      "module": "core.models.analytics",
+      "managed": true,
+      "auto_created": false,
+      "fields": [
+        {
+          "name": "id",
+          "column": "id",
+          "type": "BigAutoField",
+          "max_length": null,
+          "pk": true,
+          "unique": true,
+          "nullable": false,
+          "blank": true
+        },
+        {
+          "name": "alert",
+          "column": "alert_id",
+          "type": "ForeignKey",
+          "max_length": null,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": false,
+          "target": "StockAlert",
+          "target_table": "core_stockalert",
+          "target_column": "id",
+          "one_to_one": false,
+          "on_delete": "PROTECT"
+        },
+        {
+          "name": "quantity",
+          "column": "quantity",
+          "type": "PositiveIntegerField",
+          "max_length": null,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": false
+        },
+        {
+          "name": "evidence",
+          "column": "evidence",
+          "type": "JSONField",
+          "max_length": null,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": false
+        },
+        {
+          "name": "status",
+          "column": "status",
+          "type": "CharField",
+          "max_length": 12,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": false
+        },
+        {
+          "name": "reviewer",
+          "column": "reviewer_id",
+          "type": "ForeignKey",
+          "max_length": null,
+          "pk": false,
+          "unique": false,
+          "nullable": true,
+          "blank": false,
+          "target": "User",
+          "target_table": "core_user",
+          "target_column": "id",
+          "one_to_one": false,
+          "on_delete": "SET_NULL"
+        },
+        {
+          "name": "review_notes",
+          "column": "review_notes",
+          "type": "TextField",
+          "max_length": null,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": true
+        },
+        {
+          "name": "reviewed_at",
+          "column": "reviewed_at",
+          "type": "DateTimeField",
+          "max_length": null,
+          "pk": false,
+          "unique": false,
+          "nullable": true,
+          "blank": false
+        },
+        {
+          "name": "created_at",
+          "column": "created_at",
+          "type": "DateTimeField",
+          "max_length": null,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": true
+        }
+      ],
+      "unique_together": [],
+      "constraints": [
+        "<UniqueConstraint: fields=('alert',) name='unique_pending_restock_review' condition=(AND: ('status', 'pending'))>"
+      ]
+    },
+    {
+      "name": "DiseaseSurveillanceSignal",
+      "table": "core_diseasesurveillancesignal",
+      "module": "core.models.analytics",
+      "managed": true,
+      "auto_created": false,
+      "fields": [
+        {
+          "name": "id",
+          "column": "id",
+          "type": "BigAutoField",
+          "max_length": null,
+          "pk": true,
+          "unique": true,
+          "nullable": false,
+          "blank": true
+        },
+        {
+          "name": "disease_id",
+          "column": "disease_id",
+          "type": "PositiveIntegerField",
+          "max_length": null,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": false
+        },
+        {
+          "name": "disease_name",
+          "column": "disease_name",
+          "type": "CharField",
+          "max_length": 150,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": false
+        },
+        {
+          "name": "barangay",
+          "column": "barangay",
+          "type": "CharField",
+          "max_length": 150,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": false
+        },
+        {
+          "name": "period",
+          "column": "period",
+          "type": "DateField",
+          "max_length": null,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": false
+        },
+        {
+          "name": "evidence",
+          "column": "evidence",
+          "type": "JSONField",
+          "max_length": null,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": false
+        },
+        {
+          "name": "status",
+          "column": "status",
+          "type": "CharField",
+          "max_length": 16,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": false
+        },
+        {
+          "name": "detected_at",
+          "column": "detected_at",
+          "type": "DateTimeField",
+          "max_length": null,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": true
+        }
+      ],
+      "unique_together": [],
+      "constraints": [
+        "<UniqueConstraint: fields=('disease_id', 'barangay', 'period') name='unique_monthly_disease_signal'>"
+      ]
+    },
+    {
+      "name": "SurveillanceDecision",
+      "table": "core_surveillancedecision",
+      "module": "core.models.analytics",
+      "managed": true,
+      "auto_created": false,
+      "fields": [
+        {
+          "name": "id",
+          "column": "id",
+          "type": "BigAutoField",
+          "max_length": null,
+          "pk": true,
+          "unique": true,
+          "nullable": false,
+          "blank": true
+        },
+        {
+          "name": "signal",
+          "column": "signal_id",
+          "type": "ForeignKey",
+          "max_length": null,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": false,
+          "target": "DiseaseSurveillanceSignal",
+          "target_table": "core_diseasesurveillancesignal",
+          "target_column": "id",
+          "one_to_one": false,
+          "on_delete": "PROTECT"
+        },
+        {
+          "name": "reviewer",
+          "column": "reviewer_id",
+          "type": "ForeignKey",
+          "max_length": null,
+          "pk": false,
+          "unique": false,
+          "nullable": true,
+          "blank": false,
+          "target": "User",
+          "target_table": "core_user",
+          "target_column": "id",
+          "one_to_one": false,
+          "on_delete": "SET_NULL"
+        },
+        {
+          "name": "decision",
+          "column": "decision",
+          "type": "CharField",
+          "max_length": 16,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": false
+        },
+        {
+          "name": "notes",
+          "column": "notes",
+          "type": "TextField",
+          "max_length": null,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": false
+        },
+        {
+          "name": "decided_at",
+          "column": "decided_at",
+          "type": "DateTimeField",
+          "max_length": null,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": true
+        }
+      ],
+      "unique_together": [],
+      "constraints": []
+    },
+    {
+      "name": "DiseaseSourceApproval",
+      "table": "core_diseasesourceapproval",
+      "module": "core.models.analytics",
+      "managed": true,
+      "auto_created": false,
+      "fields": [
+        {
+          "name": "id",
+          "column": "id",
+          "type": "BigAutoField",
+          "max_length": null,
+          "pk": true,
+          "unique": true,
+          "nullable": false,
+          "blank": true
+        },
+        {
+          "name": "disease_id",
+          "column": "disease_id",
+          "type": "PositiveIntegerField",
+          "max_length": null,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": false
+        },
+        {
+          "name": "barangay",
+          "column": "barangay",
+          "type": "CharField",
+          "max_length": 150,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": false
+        },
+        {
+          "name": "fingerprint",
+          "column": "fingerprint",
+          "type": "CharField",
+          "max_length": 64,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": false
+        },
+        {
+          "name": "source_reference",
+          "column": "source_reference",
+          "type": "CharField",
+          "max_length": 255,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": false
+        },
+        {
+          "name": "reviewer",
+          "column": "reviewer_id",
+          "type": "ForeignKey",
+          "max_length": null,
+          "pk": false,
+          "unique": false,
+          "nullable": true,
+          "blank": false,
+          "target": "User",
+          "target_table": "core_user",
+          "target_column": "id",
+          "one_to_one": false,
+          "on_delete": "SET_NULL"
+        },
+        {
+          "name": "reviewed_at",
+          "column": "reviewed_at",
+          "type": "DateTimeField",
+          "max_length": null,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": true
+        }
+      ],
+      "unique_together": [],
+      "constraints": [
+        "<UniqueConstraint: fields=('disease_id', 'barangay', 'fingerprint') name='unique_disease_source_approval'>"
+      ]
+    },
+    {
+      "name": "DiseaseMedicineAssociation",
+      "table": "core_diseasemedicineassociation",
+      "module": "core.models.analytics",
+      "managed": true,
+      "auto_created": false,
+      "fields": [
+        {
+          "name": "id",
+          "column": "id",
+          "type": "BigAutoField",
+          "max_length": null,
+          "pk": true,
+          "unique": true,
+          "nullable": false,
+          "blank": true
+        },
+        {
+          "name": "disease_id",
+          "column": "disease_id",
+          "type": "PositiveIntegerField",
+          "max_length": null,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": false
+        },
+        {
+          "name": "medicine",
+          "column": "medicine_id",
+          "type": "ForeignKey",
+          "max_length": null,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": false,
+          "target": "Medicine",
+          "target_table": "core_medicine",
+          "target_column": "id",
+          "one_to_one": false,
+          "on_delete": "PROTECT"
+        },
+        {
+          "name": "variant_key",
+          "column": "variant_key",
+          "type": "CharField",
+          "max_length": 64,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": false
+        },
+        {
+          "name": "association_type",
+          "column": "association_type",
+          "type": "CharField",
+          "max_length": 80,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": false
+        },
+        {
+          "name": "usage_factor",
+          "column": "usage_factor",
+          "type": "DecimalField",
+          "max_length": null,
+          "pk": false,
+          "unique": false,
+          "nullable": true,
+          "blank": false
+        },
+        {
+          "name": "evidence_reference",
+          "column": "evidence_reference",
+          "type": "CharField",
+          "max_length": 255,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": false
+        },
+        {
+          "name": "usage_assumptions",
+          "column": "usage_assumptions",
+          "type": "TextField",
+          "max_length": null,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": true
+        },
+        {
+          "name": "status",
+          "column": "status",
+          "type": "CharField",
+          "max_length": 8,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": false
+        },
+        {
+          "name": "reviewer",
+          "column": "reviewer_id",
+          "type": "ForeignKey",
+          "max_length": null,
+          "pk": false,
+          "unique": false,
+          "nullable": true,
+          "blank": false,
+          "target": "User",
+          "target_table": "core_user",
+          "target_column": "id",
+          "one_to_one": false,
+          "on_delete": "SET_NULL"
+        },
+        {
+          "name": "reviewed_at",
+          "column": "reviewed_at",
+          "type": "DateTimeField",
+          "max_length": null,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": true
+        }
+      ],
+      "unique_together": [],
+      "constraints": [
+        "<UniqueConstraint: fields=('disease_id', 'variant_key') name='unique_disease_medicine_variant'>"
+      ]
+    },
+    {
+      "name": "AnalyticsPlanningPolicy",
+      "table": "core_analyticsplanningpolicy",
+      "module": "core.models.analytics",
+      "managed": true,
+      "auto_created": false,
+      "fields": [
+        {
+          "name": "id",
+          "column": "id",
+          "type": "BigAutoField",
+          "max_length": null,
+          "pk": true,
+          "unique": true,
+          "nullable": false,
+          "blank": true
+        },
+        {
+          "name": "values",
+          "column": "values",
+          "type": "JSONField",
+          "max_length": null,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": false
+        },
+        {
+          "name": "reviewer",
+          "column": "reviewer_id",
+          "type": "ForeignKey",
+          "max_length": null,
+          "pk": false,
+          "unique": false,
+          "nullable": true,
+          "blank": false,
+          "target": "User",
+          "target_table": "core_user",
+          "target_column": "id",
+          "one_to_one": false,
+          "on_delete": "SET_NULL"
+        },
+        {
+          "name": "reason",
+          "column": "reason",
+          "type": "CharField",
+          "max_length": 500,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": false
+        },
+        {
+          "name": "created_at",
+          "column": "created_at",
+          "type": "DateTimeField",
+          "max_length": null,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": true
+        }
+      ],
+      "unique_together": [],
+      "constraints": []
+    },
+    {
+      "name": "AnalyticsImportBatch",
+      "table": "core_analyticsimportbatch",
+      "module": "core.models.analytics",
+      "managed": true,
+      "auto_created": false,
+      "fields": [
+        {
+          "name": "id",
+          "column": "id",
+          "type": "BigAutoField",
+          "max_length": null,
+          "pk": true,
+          "unique": true,
+          "nullable": false,
+          "blank": true
+        },
+        {
+          "name": "name",
+          "column": "name",
+          "type": "CharField",
+          "max_length": 150,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": false
+        },
+        {
+          "name": "is_test",
+          "column": "is_test",
+          "type": "BooleanField",
+          "max_length": null,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": false
+        },
+        {
+          "name": "source_reference",
+          "column": "source_reference",
+          "type": "CharField",
+          "max_length": 255,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": false
+        },
+        {
+          "name": "records",
+          "column": "records",
+          "type": "JSONField",
+          "max_length": null,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": false
+        },
+        {
+          "name": "review_state",
+          "column": "review_state",
+          "type": "JSONField",
+          "max_length": null,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": true
+        },
+        {
+          "name": "status",
+          "column": "status",
+          "type": "CharField",
+          "max_length": 12,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": false
+        },
+        {
+          "name": "uploaded_by",
+          "column": "uploaded_by_id",
+          "type": "ForeignKey",
+          "max_length": null,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": false,
+          "target": "User",
+          "target_table": "core_user",
+          "target_column": "id",
+          "one_to_one": false,
+          "on_delete": "PROTECT"
+        },
+        {
+          "name": "created_at",
+          "column": "created_at",
+          "type": "DateTimeField",
+          "max_length": null,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": true
+        }
+      ],
+      "unique_together": [],
+      "constraints": []
+    },
+    {
+      "name": "StockRecommendationReview_replenishment_requests",
+      "table": "core_stockrecommendationreview_replenishment_requests",
+      "module": "core.models.analytics",
+      "managed": true,
+      "auto_created": true,
+      "fields": [
+        {
+          "name": "id",
+          "column": "id",
+          "type": "BigAutoField",
+          "max_length": null,
+          "pk": true,
+          "unique": true,
+          "nullable": false,
+          "blank": true
+        },
+        {
+          "name": "stockrecommendationreview",
+          "column": "stockrecommendationreview_id",
+          "type": "ForeignKey",
+          "max_length": null,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": false,
+          "target": "StockRecommendationReview",
+          "target_table": "core_stockrecommendationreview",
+          "target_column": "id",
+          "one_to_one": false,
+          "on_delete": "CASCADE"
+        },
+        {
+          "name": "medicinerequest",
+          "column": "medicinerequest_id",
+          "type": "ForeignKey",
+          "max_length": null,
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "blank": false,
+          "target": "MedicineRequest",
+          "target_table": "core_medicinerequest",
+          "target_column": "id",
+          "one_to_one": false,
+          "on_delete": "CASCADE"
+        }
+      ],
+      "unique_together": [
+        [
+          "stockrecommendationreview",
+          "medicinerequest"
+        ]
+      ],
+      "constraints": []
+    }
+  ],
+  "relationships": [
+    {
+      "parent": "User",
+      "child": "StaffActivity",
+      "field": "actor_id",
+      "parent_optional": true,
+      "max_children": "many",
+      "enforced": true
+    },
+    {
+      "parent": "User",
+      "child": "EmailVerificationCode",
+      "field": "user_id",
+      "parent_optional": false,
+      "max_children": "many",
+      "enforced": true
+    },
+    {
+      "parent": "User",
+      "child": "AccountVerificationChallenge",
+      "field": "user_id",
+      "parent_optional": false,
+      "max_children": "many",
+      "enforced": true
+    },
+    {
+      "parent": "User",
+      "child": "StaffProfile",
+      "field": "user_id",
+      "parent_optional": false,
+      "max_children": 1,
+      "enforced": true
+    },
+    {
+      "parent": "Facility",
+      "child": "StaffProfile",
+      "field": "facility_id",
+      "parent_optional": false,
+      "max_children": "many",
+      "enforced": true
+    },
+    {
+      "parent": "User",
+      "child": "StaffRegistration",
+      "field": "approved_by_id",
+      "parent_optional": true,
+      "max_children": "many",
+      "enforced": true
+    },
+    {
+      "parent": "User",
+      "child": "StaffRegistration",
+      "field": "account_id",
+      "parent_optional": true,
+      "max_children": 1,
+      "enforced": true
+    },
+    {
+      "parent": "User",
+      "child": "PatientProfile",
+      "field": "user_id",
+      "parent_optional": false,
+      "max_children": 1,
+      "enforced": true
+    },
+    {
+      "parent": "User",
+      "child": "PatientProfile",
+      "field": "created_by_id",
+      "parent_optional": true,
+      "max_children": "many",
+      "enforced": true
+    },
+    {
+      "parent": "Facility",
+      "child": "PatientProfile",
+      "field": "primary_facility_id",
+      "parent_optional": false,
+      "max_children": "many",
+      "enforced": true
+    },
+    {
+      "parent": "PatientProfile",
+      "child": "Referral",
+      "field": "patient_id",
+      "parent_optional": false,
+      "max_children": "many",
+      "enforced": true
+    },
+    {
+      "parent": "User",
+      "child": "Referral",
+      "field": "referred_by_id",
+      "parent_optional": false,
+      "max_children": "many",
+      "enforced": true
+    },
+    {
+      "parent": "Facility",
+      "child": "Referral",
+      "field": "source_facility_id",
+      "parent_optional": false,
+      "max_children": "many",
+      "enforced": true
+    },
+    {
+      "parent": "Facility",
+      "child": "Referral",
+      "field": "destination_facility_id",
+      "parent_optional": false,
+      "max_children": "many",
+      "enforced": true
+    },
+    {
+      "parent": "User",
+      "child": "Referral",
+      "field": "assigned_doctor_id",
+      "parent_optional": true,
+      "max_children": "many",
+      "enforced": true
+    },
+    {
+      "parent": "Referral",
+      "child": "Consultation",
+      "field": "referral_id",
+      "parent_optional": false,
+      "max_children": "many",
+      "enforced": true
+    },
+    {
+      "parent": "User",
+      "child": "Consultation",
+      "field": "doctor_id",
+      "parent_optional": false,
+      "max_children": "many",
+      "enforced": true
+    },
+    {
+      "parent": "Referral",
+      "child": "ReferralVitalSign",
+      "field": "referral_id",
+      "parent_optional": false,
+      "max_children": "many",
+      "enforced": true
+    },
+    {
+      "parent": "User",
+      "child": "ReferralVitalSign",
+      "field": "recorded_by_id",
+      "parent_optional": false,
+      "max_children": "many",
+      "enforced": true
+    },
+    {
+      "parent": "Consultation",
+      "child": "Prescription",
+      "field": "consultation_id",
+      "parent_optional": false,
+      "max_children": "many",
+      "enforced": true
+    },
+    {
+      "parent": "User",
+      "child": "Prescription",
+      "field": "dispensed_by_id",
+      "parent_optional": true,
+      "max_children": "many",
+      "enforced": true
+    },
+    {
+      "parent": "Medicine",
+      "child": "Prescription",
+      "field": "dispensed_medicine_id",
+      "parent_optional": true,
+      "max_children": "many",
+      "enforced": true
+    },
+    {
+      "parent": "Facility",
+      "child": "MedicineInventory",
+      "field": "facility_id",
+      "parent_optional": false,
+      "max_children": "many",
+      "enforced": true
+    },
+    {
+      "parent": "Medicine",
+      "child": "MedicineInventory",
+      "field": "medicine_id",
+      "parent_optional": false,
+      "max_children": "many",
+      "enforced": true
+    },
+    {
+      "parent": "User",
+      "child": "MedicineInventory",
+      "field": "created_by_id",
+      "parent_optional": true,
+      "max_children": "many",
+      "enforced": true
+    },
+    {
+      "parent": "MedicineInventory",
+      "child": "MedicineLotCheck",
+      "field": "inventory_id",
+      "parent_optional": false,
+      "max_children": "many",
+      "enforced": true
+    },
+    {
+      "parent": "User",
+      "child": "MedicineLotCheck",
+      "field": "actor_id",
+      "parent_optional": false,
+      "max_children": "many",
+      "enforced": true
+    },
+    {
+      "parent": "Facility",
+      "child": "MedicineRequest",
+      "field": "dispatch_facility_id",
+      "parent_optional": true,
+      "max_children": "many",
+      "enforced": true
+    },
+    {
+      "parent": "User",
+      "child": "MedicineRequest",
+      "field": "dispatched_by_id",
+      "parent_optional": true,
+      "max_children": "many",
+      "enforced": true
+    },
+    {
+      "parent": "User",
+      "child": "MedicineRequest",
+      "field": "received_by_id",
+      "parent_optional": true,
+      "max_children": "many",
+      "enforced": true
+    },
+    {
+      "parent": "User",
+      "child": "MedicineRequest",
+      "field": "requested_by_id",
+      "parent_optional": false,
+      "max_children": "many",
+      "enforced": true
+    },
+    {
+      "parent": "PatientProfile",
+      "child": "MedicineRequest",
+      "field": "patient_id",
+      "parent_optional": true,
+      "max_children": "many",
+      "enforced": true
+    },
+    {
+      "parent": "PatientMedicineRequest",
+      "child": "MedicineRequest",
+      "field": "patient_request_id",
+      "parent_optional": true,
+      "max_children": 1,
+      "enforced": true
+    },
+    {
+      "parent": "PatientMedicineReferralBatch",
+      "child": "MedicineRequest",
+      "field": "referral_batch_id",
+      "parent_optional": true,
+      "max_children": "many",
+      "enforced": true
+    },
+    {
+      "parent": "Medicine",
+      "child": "MedicineRequest",
+      "field": "medicine_id",
+      "parent_optional": true,
+      "max_children": "many",
+      "enforced": true
+    },
+    {
+      "parent": "Medicine",
+      "child": "MedicineRequest",
+      "field": "selected_medicine_id",
+      "parent_optional": true,
+      "max_children": "many",
+      "enforced": true
+    },
+    {
+      "parent": "Facility",
+      "child": "MedicineRequest",
+      "field": "source_facility_id",
+      "parent_optional": false,
+      "max_children": "many",
+      "enforced": true
+    },
+    {
+      "parent": "MedicineRequest",
+      "child": "MedicineSupplyReceipt",
+      "field": "request_id",
+      "parent_optional": false,
+      "max_children": "many",
+      "enforced": true
+    },
+    {
+      "parent": "User",
+      "child": "MedicineSupplyReceipt",
+      "field": "submitted_by_id",
+      "parent_optional": false,
+      "max_children": "many",
+      "enforced": true
+    },
+    {
+      "parent": "User",
+      "child": "MedicineSupplyReceipt",
+      "field": "reviewed_by_id",
+      "parent_optional": true,
+      "max_children": "many",
+      "enforced": true
+    },
+    {
+      "parent": "PatientMedicineRequest",
+      "child": "PatientMedicineDistribution",
+      "field": "request_id",
+      "parent_optional": true,
+      "max_children": "many",
+      "enforced": true
+    },
+    {
+      "parent": "PatientProfile",
+      "child": "PatientMedicineDistribution",
+      "field": "patient_id",
+      "parent_optional": false,
+      "max_children": "many",
+      "enforced": true
+    },
+    {
+      "parent": "Medicine",
+      "child": "PatientMedicineDistribution",
+      "field": "medicine_id",
+      "parent_optional": false,
+      "max_children": "many",
+      "enforced": true
+    },
+    {
+      "parent": "Facility",
+      "child": "PatientMedicineDistribution",
+      "field": "facility_id",
+      "parent_optional": false,
+      "max_children": "many",
+      "enforced": true
+    },
+    {
+      "parent": "User",
+      "child": "PatientMedicineDistribution",
+      "field": "distributed_by_id",
+      "parent_optional": false,
+      "max_children": "many",
+      "enforced": true
+    },
+    {
+      "parent": "PatientProfile",
+      "child": "PatientMedicineRequest",
+      "field": "patient_id",
+      "parent_optional": false,
+      "max_children": "many",
+      "enforced": true
+    },
+    {
+      "parent": "User",
+      "child": "PatientMedicineRequest",
+      "field": "requested_by_id",
+      "parent_optional": false,
+      "max_children": "many",
+      "enforced": true
+    },
+    {
+      "parent": "Facility",
+      "child": "PatientMedicineRequest",
+      "field": "bhc_facility_id",
+      "parent_optional": false,
+      "max_children": "many",
+      "enforced": true
+    },
+    {
+      "parent": "PatientMedicineRequestBatch",
+      "child": "PatientMedicineRequest",
+      "field": "batch_id",
+      "parent_optional": true,
+      "max_children": "many",
+      "enforced": true
+    },
+    {
+      "parent": "Medicine",
+      "child": "PatientMedicineRequest",
+      "field": "accepted_bhc_medicine_id",
+      "parent_optional": true,
+      "max_children": "many",
+      "enforced": true
+    },
+    {
+      "parent": "User",
+      "child": "SystemNotification",
+      "field": "recipient_id",
+      "parent_optional": false,
+      "max_children": "many",
+      "enforced": true
+    },
+    {
+      "parent": "User",
+      "child": "SystemNotification",
+      "field": "actor_id",
+      "parent_optional": true,
+      "max_children": "many",
+      "enforced": true
+    },
+    {
+      "parent": "User",
+      "child": "NotificationPreference",
+      "field": "user_id",
+      "parent_optional": false,
+      "max_children": 1,
+      "enforced": true
+    },
+    {
+      "parent": "SystemNotification",
+      "child": "SMSDelivery",
+      "field": "notification_id",
+      "parent_optional": true,
+      "max_children": 1,
+      "enforced": true
+    },
+    {
+      "parent": "User",
+      "child": "SMSDelivery",
+      "field": "recipient_id",
+      "parent_optional": false,
+      "max_children": "many",
+      "enforced": true
+    },
+    {
+      "parent": "SMSDelivery",
+      "child": "SMSAttempt",
+      "field": "delivery_id",
+      "parent_optional": false,
+      "max_children": "many",
+      "enforced": true
+    },
+    {
+      "parent": "Disease",
+      "child": "DiseaseCase",
+      "field": "disease_id",
+      "parent_optional": true,
+      "max_children": "many",
+      "enforced": true
+    },
+    {
+      "parent": "PurokBoundary",
+      "child": "DiseaseCase",
+      "field": "purok_fid",
+      "parent_optional": true,
+      "max_children": "many",
+      "enforced": true
+    },
+    {
+      "parent": "Facility",
+      "child": "MedicineStockMovement",
+      "field": "facility_id",
+      "parent_optional": false,
+      "max_children": "many",
+      "enforced": true
+    },
+    {
+      "parent": "Medicine",
+      "child": "MedicineStockMovement",
+      "field": "medicine_id",
+      "parent_optional": false,
+      "max_children": "many",
+      "enforced": true
+    },
+    {
+      "parent": "User",
+      "child": "MedicineStockMovement",
+      "field": "actor_id",
+      "parent_optional": true,
+      "max_children": "many",
+      "enforced": true
+    },
+    {
+      "parent": "Facility",
+      "child": "StockAlert",
+      "field": "facility_id",
+      "parent_optional": false,
+      "max_children": "many",
+      "enforced": true
+    },
+    {
+      "parent": "StockAlert",
+      "child": "StockRecommendationReview",
+      "field": "alert_id",
+      "parent_optional": false,
+      "max_children": "many",
+      "enforced": true
+    },
+    {
+      "parent": "User",
+      "child": "StockRecommendationReview",
+      "field": "reviewer_id",
+      "parent_optional": true,
+      "max_children": "many",
+      "enforced": true
+    },
+    {
+      "parent": "DiseaseSurveillanceSignal",
+      "child": "SurveillanceDecision",
+      "field": "signal_id",
+      "parent_optional": false,
+      "max_children": "many",
+      "enforced": true
+    },
+    {
+      "parent": "User",
+      "child": "SurveillanceDecision",
+      "field": "reviewer_id",
+      "parent_optional": true,
+      "max_children": "many",
+      "enforced": true
+    },
+    {
+      "parent": "User",
+      "child": "DiseaseSourceApproval",
+      "field": "reviewer_id",
+      "parent_optional": true,
+      "max_children": "many",
+      "enforced": true
+    },
+    {
+      "parent": "Medicine",
+      "child": "DiseaseMedicineAssociation",
+      "field": "medicine_id",
+      "parent_optional": false,
+      "max_children": "many",
+      "enforced": true
+    },
+    {
+      "parent": "User",
+      "child": "DiseaseMedicineAssociation",
+      "field": "reviewer_id",
+      "parent_optional": true,
+      "max_children": "many",
+      "enforced": true
+    },
+    {
+      "parent": "User",
+      "child": "AnalyticsPlanningPolicy",
+      "field": "reviewer_id",
+      "parent_optional": true,
+      "max_children": "many",
+      "enforced": true
+    },
+    {
+      "parent": "User",
+      "child": "AnalyticsImportBatch",
+      "field": "uploaded_by_id",
+      "parent_optional": false,
+      "max_children": "many",
+      "enforced": true
+    },
+    {
+      "parent": "StockRecommendationReview",
+      "child": "StockRecommendationReview_replenishment_requests",
+      "field": "stockrecommendationreview_id",
+      "parent_optional": false,
+      "max_children": "many",
+      "enforced": true
+    },
+    {
+      "parent": "MedicineRequest",
+      "child": "StockRecommendationReview_replenishment_requests",
+      "field": "medicinerequest_id",
+      "parent_optional": false,
+      "max_children": "many",
+      "enforced": true
+    }
+  ],
+  "schema_checks": {
+    "default": {
+      "vendor": "sqlite",
+      "missing_tables": [],
+      "missing_columns": []
+    },
+    "gis_columns": [
+      {
+        "table": "barangays",
+        "column": "barangay_id",
+        "type": "integer",
+        "udt": "int4",
+        "nullable": "NO",
+        "max_length": null
+      },
+      {
+        "table": "barangays",
+        "column": "geom",
+        "type": "USER-DEFINED",
+        "udt": "geometry",
+        "nullable": "YES",
+        "max_length": null
+      },
+      {
+        "table": "barangays",
+        "column": "fid",
+        "type": "bigint",
+        "udt": "int8",
+        "nullable": "YES",
+        "max_length": null
+      },
+      {
+        "table": "barangays",
+        "column": "barangay",
+        "type": "character varying",
+        "udt": "varchar",
+        "nullable": "YES",
+        "max_length": null
+      },
+      {
+        "table": "barangays",
+        "column": "population",
+        "type": "integer",
+        "udt": "int4",
+        "nullable": "YES",
+        "max_length": null
+      },
+      {
+        "table": "disease_cases",
+        "column": "id",
+        "type": "integer",
+        "udt": "int4",
+        "nullable": "NO",
+        "max_length": null
+      },
+      {
+        "table": "disease_cases",
+        "column": "disease_id",
+        "type": "integer",
+        "udt": "int4",
+        "nullable": "YES",
+        "max_length": null
+      },
+      {
+        "table": "disease_cases",
+        "column": "purok_fid",
+        "type": "integer",
+        "udt": "int4",
+        "nullable": "YES",
+        "max_length": null
+      },
+      {
+        "table": "disease_cases",
+        "column": "case_date",
+        "type": "date",
+        "udt": "date",
+        "nullable": "NO",
+        "max_length": null
+      },
+      {
+        "table": "disease_cases",
+        "column": "total_cases",
+        "type": "integer",
+        "udt": "int4",
+        "nullable": "NO",
+        "max_length": null
+      },
+      {
+        "table": "diseases",
+        "column": "id",
+        "type": "integer",
+        "udt": "int4",
+        "nullable": "NO",
+        "max_length": null
+      },
+      {
+        "table": "diseases",
+        "column": "disease_name",
+        "type": "character varying",
+        "udt": "varchar",
+        "nullable": "NO",
+        "max_length": 100
+      },
+      {
+        "table": "diseases",
+        "column": "category",
+        "type": "character varying",
+        "udt": "varchar",
+        "nullable": "YES",
+        "max_length": 100
+      },
+      {
+        "table": "puroks",
+        "column": "fid",
+        "type": "bigint",
+        "udt": "int8",
+        "nullable": "NO",
+        "max_length": null
+      },
+      {
+        "table": "puroks",
+        "column": "geom",
+        "type": "USER-DEFINED",
+        "udt": "geometry",
+        "nullable": "YES",
+        "max_length": null
+      },
+      {
+        "table": "puroks",
+        "column": "purok_id",
+        "type": "integer",
+        "udt": "int4",
+        "nullable": "YES",
+        "max_length": null
+      },
+      {
+        "table": "puroks",
+        "column": "barangay",
+        "type": "character varying",
+        "udt": "varchar",
+        "nullable": "YES",
+        "max_length": null
+      },
+      {
+        "table": "puroks",
+        "column": "purok_name",
+        "type": "character varying",
+        "udt": "varchar",
+        "nullable": "YES",
+        "max_length": null
+      },
+      {
+        "table": "puroks",
+        "column": "barangay_id",
+        "type": "integer",
+        "udt": "int4",
+        "nullable": "YES",
+        "max_length": null
+      },
+      {
+        "table": "puroks",
+        "column": "purok_code",
+        "type": "character varying",
+        "udt": "varchar",
+        "nullable": "YES",
+        "max_length": 30
+      }
+    ],
+    "gis_foreign_keys": [
+      {
+        "table": "disease_cases",
+        "name": "disease_cases_disease_id_fkey",
+        "definition": "FOREIGN KEY (disease_id) REFERENCES diseases(id)"
+      },
+      {
+        "table": "disease_cases",
+        "name": "disease_cases_purok_fid_fkey",
+        "definition": "FOREIGN KEY (purok_fid) REFERENCES puroks(fid)"
+      }
+    ],
+    "gis_keys": [
+      {
+        "table": "barangays",
+        "kind": "p",
+        "columns": [
+          "barangay_id"
+        ]
+      },
+      {
+        "table": "disease_cases",
+        "kind": "p",
+        "columns": [
+          "id"
+        ]
+      },
+      {
+        "table": "diseases",
+        "kind": "p",
+        "columns": [
+          "id"
+        ]
+      },
+      {
+        "table": "puroks",
+        "kind": "p",
+        "columns": [
+          "fid"
+        ]
+      }
+    ]
+  },
+  "logical_lookups": [
+    {
+      "parent": "PurokBoundary",
+      "child": "Referral",
+      "field": "purok_fid",
+      "label": "purok_fid - app lookup"
+    },
+    {
+      "parent": "Disease",
+      "child": "DiseaseSurveillanceSignal",
+      "field": "disease_id",
+      "label": "disease_id - app lookup"
+    },
+    {
+      "parent": "Disease",
+      "child": "DiseaseSourceApproval",
+      "field": "disease_id",
+      "label": "disease_id - app lookup"
+    },
+    {
+      "parent": "Disease",
+      "child": "DiseaseMedicineAssociation",
+      "field": "disease_id",
+      "label": "disease_id - app lookup"
+    },
+    {
+      "parent": "BarangayBoundary",
+      "child": "PurokBoundary",
+      "field": "barangay_id",
+      "label": "barangay_id/name - app lookup"
+    }
+  ]
+}

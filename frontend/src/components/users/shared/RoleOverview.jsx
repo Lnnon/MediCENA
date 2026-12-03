@@ -1,12 +1,12 @@
+import StatusBadge from './StatusBadge'
 import { AlertTriangle, Ambulance, CalendarDays, ClipboardList, FileCheck2, PackageCheck, Stethoscope, Truck, Users } from 'lucide-react'
 
 const formatDate = (date) => new Intl.DateTimeFormat('en-PH', { month: 'short', day: '2-digit', year: 'numeric' }).format(new Date(date))
-const badgeClass = (status) => ['completed', 'released'].includes(status) ? 'delivered' : ['approved', 'dispatched', 'accepted'].includes(status) ? 'approved' : 'pending'
 
 function OverviewPanel({ title, subtitle, icon: Icon, rows, emptyMessage, onOpen, action }) {
   return <article className="cho-panel">
     <div className="cho-panel-heading"><div><span>{subtitle}</span><h2>{title}</h2></div><Icon size={20} /></div>
-    <div className="cho-table">{rows.length ? rows.slice(0, 5).map((row) => <div className="cho-table-row" key={row.id}><div><strong>{row.title}</strong><span>{row.description}</span></div><span className={`cho-request-status ${badgeClass(row.status)}`}>{row.statusLabel || row.status}</span><time>{row.date ? formatDate(row.date) : '—'}</time></div>) : <div className="role-empty-state">{emptyMessage}</div>}</div>
+    <div className="cho-table">{rows.length ? rows.slice(0, 5).map((row) => <div className="cho-table-row" key={row.id}><div><strong>{row.title}</strong><span>{row.description}</span></div><StatusBadge status={row.status}>{row.statusLabel || row.status}</StatusBadge><time>{row.date ? formatDate(row.date) : '—'}</time></div>) : <div className="role-empty-state">{emptyMessage}</div>}</div>
     <button className="role-panel-action" type="button" onClick={onOpen}>{action} <span aria-hidden="true">→</span></button>
   </article>
 }
@@ -36,7 +36,7 @@ function RoleOverview({ role, data, loading, onNavigate }) {
           <OverviewPanel title="Recent Referral Activity" subtitle="Patient progress" icon={ClipboardList} rows={referralRows(data.referrals)} emptyMessage="Referral activity will appear here." onOpen={() => onNavigate('referrals')} action="View referral progress" />
         </> : <>
           <OverviewPanel title="Medicine Requests" subtitle="BHC supply coordination" icon={ClipboardList} rows={requestRows(pendingRequests)} emptyMessage="No medicine requests awaiting approval." onOpen={() => onNavigate('medicineRequests')} action="Review medicine requests" />
-          <OverviewPanel title="Low Stock Medicines" subtitle="Inventory monitoring · 10 units or fewer" icon={AlertTriangle} rows={lowStock.map((item) => ({ id: item.backendId, title: item.name, description: `${item.type} · ${item.dosage}`, status: 'pending', statusLabel: `${item.stocks} units`, date: item.expiry }))} emptyMessage="No low stock medicines." onOpen={() => onNavigate('inventory')} action="View inventory" />
+          <OverviewPanel title="Low Stock Medicines" subtitle="Inventory monitoring · 10 units or fewer" icon={AlertTriangle} rows={lowStock.map((item) => ({ id: item.backendId, title: item.name, description: `${item.type} · ${item.dosage}`, status: 'Low stock', statusLabel: `${item.stocks} units`, date: item.expiry }))} emptyMessage="No low stock medicines." onOpen={() => onNavigate('inventory')} action="View inventory" />
           <OverviewPanel title="Dispatched Supplies" subtitle="Awaiting BHC confirmation" icon={Truck} rows={requestRows(awaitingReceipt)} emptyMessage="No dispatched supplies awaiting receipt." onOpen={() => onNavigate('medicineRequests')} action="View request records" />
         </>}
         <article className="cho-panel"><div className="cho-panel-heading"><div><span>Health coordination</span><h2>{opd ? 'Referral Workflow' : 'Medicine Supply Workflow'}</h2></div><FileCheck2 size={20} /></div><ol className="role-workflow-list">{(opd ? ['BHC submits patient referral', 'OPD reviews and assigns a doctor', 'Doctor accepts and records consultation', 'Patient follows referral progress'] : ['BHC submits supply request', 'Pharmacist approves and dispatches', 'BHC confirms medicine receipt', 'BHC releases medicine to patients']).map((step) => <li key={step}>{step}</li>)}</ol><button type="button" className="role-panel-action" onClick={() => onNavigate('reports')}>{opd ? 'Generate referral reports' : 'Generate pharmacy reports'} <span aria-hidden="true">→</span></button></article>

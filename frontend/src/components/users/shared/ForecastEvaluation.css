@@ -1,0 +1,17 @@
+.forecast-evaluation { margin: 17px 0 0; padding-top: 15px; border-top: 1px solid #e5edf5; }
+.forecast-evaluation .forecast-evaluation-heading { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 7px; margin-bottom: 12px; }
+.forecast-evaluation .forecast-evaluation-heading h3 { margin: 0; color: #34536e; font-size: 14px; font-weight: 600; }
+.forecast-evaluation .forecast-evaluation-heading > span { color: #6a8196; font-size: 11px; }
+.forecast-evaluation .forecast-evaluation-metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 0; }
+.forecast-evaluation .forecast-evaluation-metrics > div { min-width: 0; }
+.forecast-evaluation .forecast-evaluation-metrics dt { color: #647c92; font-size: 11px; }
+.forecast-evaluation .forecast-evaluation-metrics dd { margin: 5px 0 0; color: #285a83; font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.forecast-evaluation .forecast-evaluation-metrics .forecast-evaluation-worse { color: #a3511d; }
+.forecast-evaluation .forecast-evaluation-note { margin: 12px 0 0; color: #647c92; font-size: 12px; line-height: 1.6; }
+.forecast-evaluation details { margin-top: 10px; font-size: 12px; color: #526f88; }
+.forecast-evaluation summary { width: fit-content; cursor: pointer; color: #176baf; }
+.forecast-evaluation summary:focus-visible { outline: 2px solid #83b5dd; outline-offset: 3px; }
+.forecast-evaluation details p { margin: 8px 0 0; line-height: 1.6; overflow-wrap: anywhere; }
+@media (max-width: 800px) {
+  .forecast-evaluation .forecast-evaluation-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+}

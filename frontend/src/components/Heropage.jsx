@@ -8,9 +8,9 @@ function Heropage({ onGetStarted }) {
       style={{ backgroundImage: `url(${heroBackground})` }}
     >
       <div className="hero-content">
-        <h1>WELCOME TO MEDIFLOW</h1>
+        <h1>Welcome to MediCENA</h1>
         <p>
-          It is an progressive web application for integrated referral and health management
+          Connected referrals, medicine requests, and health services across Lucena City.
         </p>
         <button className="hero-button" type="button" onClick={onGetStarted}>
           Get Started

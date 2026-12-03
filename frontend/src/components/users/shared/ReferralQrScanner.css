@@ -1,0 +1,52 @@
+.referral-qr-dialog {
+  width: min(470px, calc(100% - 24px));
+  max-height: calc(100dvh - 24px);
+  padding: 0;
+  border: 1px solid #c5d9e9;
+  border-radius: 12px;
+  background: #fff;
+  color: #183a5b;
+  box-shadow: 0 18px 50px #132e4d45;
+}
+.referral-qr-dialog::backdrop { background: #112a4699; }
+.referral-qr-dialog > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 13px 16px;
+  border-bottom: 1px solid #d9e6f0;
+  background: #f3f8fc;
+}
+.referral-qr-dialog h2 { margin: 0; font-size: 18px; }
+.referral-qr-body { display: grid; gap: 12px; padding: 16px; }
+.referral-qr-body p { margin: 0; font-size: 14px; line-height: 1.45; }
+.referral-qr-preview { overflow: hidden; border-radius: 8px; background: #12283f; }
+.referral-qr-preview video { display: block; width: 100%; max-height: 42dvh; object-fit: contain; }
+.referral-qr-message { padding: 9px 11px; border-radius: 6px; background: #fff2ee; color: #953e28; }
+.referral-qr-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.referral-qr-dialog button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 36px;
+  padding: 6px 10px;
+  border: 1px solid #bad6eb;
+  border-radius: 6px;
+  background: #edf6fd;
+  color: #176baf;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.referral-qr-dialog button:hover:not(:disabled) { background: #dfedf8; }
+.referral-qr-dialog button:disabled { opacity: .55; cursor: wait; }
+
+body .mc-modal.referral-qr-dialog .referral-qr-body { grid-template-columns: minmax(0, 1fr); }
+body .mc-modal.referral-qr-dialog .referral-qr-preview { position: relative; max-height: none; }
+body .mc-modal.referral-qr-dialog .referral-qr-preview video { width: 100%; height: clamp(240px, 42dvh, 380px); max-height: none; object-fit: contain; }
+.referral-qr-guide { pointer-events: none; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: min(62%, 230px); aspect-ratio: 1; border: 2px solid #fff; border-radius: 10px; box-shadow: 0 0 0 1px #176baf; }
+.referral-qr-camera-controls { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.referral-qr-camera-controls label { display: grid; flex: 1 1 180px; gap: 7px; font-size: 14px; }
+body .mc-modal.referral-qr-dialog .referral-qr-camera-controls input[type='range'] { min-height: 30px; padding: 0; }

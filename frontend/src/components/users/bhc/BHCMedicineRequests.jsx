@@ -1,58 +1,81 @@
+import { useSuccessToast } from '../shared/appToast'
+import StatusBadge from '../shared/StatusBadge'
 import BHCFilterToolbar from './BHCFilterToolbar'
-import { useMemo, useState } from 'react'
-import { AlertTriangle, CalendarDays, Check, Clock, Eye, FileText, Filter, PackageCheck, PackageX, Truck } from 'lucide-react'
+import BHCListHeader from './BHCListHeader'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { AlertTriangle, CalendarDays, Eye, Filter, PackageCheck, PackageX, Pill } from 'lucide-react'
 import { updateMedicineRequest } from '../../../services/medicines'
+import { getApiErrorMessage } from '../../../services/apiErrors'
+import MedicineRequestProgress from '../shared/MedicineRequestProgress'
+import SupplyReceiptHistory from '../shared/SupplyReceiptHistory'
+import BHCMedicineReceiptDialog from './BHCMedicineReceiptDialog'
+import BHCRequestDetailsDialog from './BHCRequestDetailsDialog'
 import './BHCMedicineRequests.css'
 
-const requestSteps = ['Pending', 'Approve', 'Dispatch', 'Delivered']
-const requestStatuses = [['all', 'All Requests'], ['requested', 'Pending Approval'], ['approved', 'Approved'], ['dispatched', 'Dispatched'], ['released', 'Delivered'], ['declined', 'Declined / Cancelled']]
-const statusIcons = { all: FileText, requested: Clock, approved: Check, dispatched: Truck, released: PackageCheck, declined: PackageX }
-const getRequestStatus = (request) => request.rawStatus || ({ 'Pending Approval': 'requested', Pending: 'requested', Approved: 'approved', Dispatched: 'dispatched', Delivered: 'released', Declined: 'declined' }[request.status]) || 'requested'
-
-const getCompletedStepIndex = (status) => {
-  const normalizedStatus = status?.toLowerCase()
-
-  if (normalizedStatus === 'delivered' || normalizedStatus === 'received') return 3
-  if (normalizedStatus === 'dispatch' || normalizedStatus === 'dispatched') return 2
-  if (normalizedStatus === 'approve' || normalizedStatus === 'approved') return 1
-
-  return 0
-}
+const requestTabs = [
+  ['pending', 'Pending', ['requested', 'approved']],
+  ['receipt', 'For Receipt', ['dispatched']],
+  ['history', 'History', ['released', 'declined']],
+]
+const emptyFilters = { search: '', date: '', historyStatus: '' }
+const formatDate = (date) => date ? new Date(date).toLocaleDateString('en-PH') : null
+const formatDateTime = (date) => date ? new Date(date).toLocaleString('en-PH', { timeZone: 'Asia/Manila' }) : 'Not recorded'
 
 function BHCMedicineRequests({ requests, onRequestUpdated }) {
-  const [filters, setFilters] = useState({ search: '', date: '' })
-  const [statusFilter, setStatusFilter] = useState('all')
-  const [selectedRequest, setSelectedRequest] = useState(null)
+  const showSuccessToast = useSuccessToast()
+  const [filters, setFilters] = useState(emptyFilters)
+  const [selectedTab, setSelectedTab] = useState(null)
+  const [selectedRequestId, setSelectedRequestId] = useState(null)
+  const [receiptRequestId, setReceiptRequestId] = useState(null)
   const [errorMessage, setErrorMessage] = useState('')
+  const [updatingRequestId, setUpdatingRequestId] = useState(null)
+  const selectedRequest = requests.find((request) => request.id === selectedRequestId)
+  const receiptRequest = requests.find((request) => request.id === receiptRequestId)
+  const displayedByTab = useMemo(() => Object.fromEntries(requestTabs.map(([tab, , statuses]) => [
+    tab, requests.filter((request) => statuses.includes(request.rawStatus)),
+  ])), [requests])
+  const activeTab = selectedTab || (displayedByTab.receipt.length ? 'receipt' : 'pending')
+  const historyStatus = activeTab === 'history' ? filters.historyStatus : ''
+  const hasFilters = Boolean(filters.date || historyStatus)
+  const requestCards = useRef(null)
 
-  const matchingRequests = useMemo(() => {
-    return requests.filter((request) => {
-      const searchText = filters.search.toLowerCase()
-      const matchesSearch =
-        request.medicineName.toLowerCase().includes(searchText) ||
-        request.id.toLowerCase().includes(searchText) ||
-        request.requestedFrom.toLowerCase().includes(searchText) ||
-        request.pickUpBy.toLowerCase().includes(searchText)
+  useEffect(() => {
+    if (requestCards.current) requestCards.current.scrollTop = 0
+  }, [activeTab, filters])
 
-      const matchesDate = !filters.date || request.dateRequested === filters.date
-
-      return matchesSearch && matchesDate
-    })
-  }, [filters, requests])
-  const filteredRequests = matchingRequests.filter((request) => statusFilter === 'all' || getRequestStatus(request) === statusFilter)
+  const filteredRequests = useMemo(() => {
+    const searchText = filters.search.trim().toLowerCase()
+    return displayedByTab[activeTab].filter((request) =>
+      (!historyStatus || request.rawStatus === historyStatus) &&
+      (!filters.date || request.dateRequested === filters.date) &&
+      [request.medicineName, request.id, request.requestedFrom, request.pickUpBy]
+        .some((value) => String(value || '').toLowerCase().includes(searchText)),
+    )
+  }, [activeTab, displayedByTab, filters, historyStatus])
 
   const updateFilter = (field, value) => {
     setFilters((currentFilters) => ({ ...currentFilters, [field]: value }))
   }
 
   const handleStatusUpdate = async (request, status) => {
+    if (updatingRequestId !== null) return
+    setUpdatingRequestId(request.id)
     try {
       const updatedRequest = await updateMedicineRequest(request.backendId, { status })
       onRequestUpdated(updatedRequest.bhc)
       setErrorMessage('')
-    } catch {
-      setErrorMessage('Unable to update medicine request status.')
+    } catch (error) {
+      setErrorMessage(getApiErrorMessage(error, 'Unable to update supply request status.'))
+    } finally {
+      setUpdatingRequestId(null)
     }
+  }
+
+  const handleReceiptSaved = (updatedRequest, isReport) => {
+    onRequestUpdated(updatedRequest)
+    setReceiptRequestId(null)
+    setErrorMessage('')
+    showSuccessToast(isReport ? `${updatedRequest.id} was sent to Pharmacy for review.` : `Receipt confirmed for ${updatedRequest.id}. The stock was added to BHC inventory.`)
   }
 
   return (
@@ -61,152 +84,129 @@ function BHCMedicineRequests({ requests, onRequestUpdated }) {
         <div>
           <span>Medicine</span>
           <h1>Medicine Requests</h1>
-          <p>Track requested medicine approval, dispatch, and delivery.</p>
+          <p>Track stock replenishment requests from approval through receipt at the BHC.</p>
         </div>
       </div>
-
-      <section className="bhc-referral-page bhc-medicine-request-page bhc-requests-organized">
-        <div className="bhc-request-status-filters" role="group" aria-label="Filter requests by status">
-          {requestStatuses.map(([value, label]) => {
-            const Icon = statusIcons[value]
-            return <button key={value} type="button" data-status={value} aria-pressed={statusFilter === value} onClick={() => setStatusFilter(value)}>
-              <span className="bhc-request-stat-icon"><Icon size={20} /></span>
-              <span className="bhc-request-stat-label">{label}</span>
-              <strong>{value === 'all' ? requests.length : requests.filter((request) => getRequestStatus(request) === value).length}</strong>
+      <section className="bhc-referral-page bhc-medicine-request-page">
+        <div className="bhc-list-tabs bhc-request-category-tabs" role="group" aria-label="Supply request categories">
+          {requestTabs.map(([tab, label]) => (
+            <button key={tab} type="button" aria-pressed={activeTab === tab} aria-controls="bhc-supply-requests" onClick={() => setSelectedTab(tab)}>
+              {label} <span>{displayedByTab[tab].length}</span>
             </button>
-          })}
+          ))}
         </div>
-        <BHCFilterToolbar placeholder="Search request..." value={filters.search} onSearch={(value) => updateFilter('search', value)}
-          active={filters.date || statusFilter !== 'all'}>
+        <BHCFilterToolbar placeholder="Search supply requests..." value={filters.search} onSearch={(value) => updateFilter('search', value)}
+          active={hasFilters}>
           <label>
             <span>Date Requested</span>
             <div>
-              <CalendarDays size={15} />
-              <input
-                type="date"
-                value={filters.date}
-                onChange={(event) => updateFilter('date', event.target.value)}
-              />
+              <CalendarDays size={15} aria-hidden="true" />
+              <input type="date" value={filters.date} onChange={(event) => updateFilter('date', event.target.value)} />
             </div>
           </label>
-          <button className="filter-button" type="button" onClick={() => { setFilters({ search: '', date: '' }); setStatusFilter('all') }}>
-            <Filter size={15} />
+          {activeTab === 'history' && (
+            <label>
+              <span>Status</span>
+              <select value={historyStatus} onChange={(event) => updateFilter('historyStatus', event.target.value)}>
+                <option value="">All statuses</option>
+                <option value="released">Delivered</option>
+                <option value="declined">Declined / Cancelled</option>
+              </select>
+            </label>
+          )}
+          <button className="filter-button" type="button" onClick={() => setFilters(emptyFilters)}>
+            <Filter size={15} aria-hidden="true" />
             Reset Filters
           </button>
         </BHCFilterToolbar>
-
-        <div className="bhc-referred-list bhc-medicine-request-list">
-          <p className="bhc-request-result-count" role="status">{filteredRequests.length} request{filteredRequests.length === 1 ? '' : 's'} · {requestStatuses.find(([value]) => value === statusFilter)?.[1]}</p>
+        <div id="bhc-supply-requests" ref={requestCards} className="bhc-scroll-cards" role="region" aria-label="BHC supply request results" tabIndex={0}>
           {errorMessage && (
-            <article className="bhc-referral-empty">
-              <AlertTriangle size={18} />
-              <div>
-                <h2>Update failed</h2>
-                <p>{errorMessage}</p>
-              </div>
+            <article className="bhc-referral-empty" role="alert">
+              <AlertTriangle size={18} aria-hidden="true" />
+              <div><h2>Update failed</h2><p>{errorMessage}</p></div>
             </article>
           )}
           {filteredRequests.length > 0 ? (
-            filteredRequests.map((request) => {
-              const completedStepIndex = getCompletedStepIndex(request.status)
-              const canReceive = request.rawStatus === 'dispatched'
-              const canCancel = request.rawStatus === 'requested'
-
-              return (
-                <article className="bhc-referral-card medicine-request-card" data-status={getRequestStatus(request)} key={request.id}>
-                  <header>
-                    <div>
+            <div className="bhc-card-table bhc-medicine-request-results" role="table" aria-label="BHC supply requests">
+              <BHCListHeader columns={['Medicine', 'Request Code', 'Status', 'Actions']} />
+              {filteredRequests.map((request) => (
+                <article className="track-chart-summary medicine-request-card" data-status={request.openDiscrepancy ? 'needs-review' : request.rawStatus} key={request.id} role="row">
+                  <div className="bhc-list-identity" role="cell">
+                    <div className="track-chart-avatar" aria-hidden="true"><Pill size={22} /></div>
+                    <div className="track-chart-identity">
                       <h2>{request.medicineName}</h2>
-                      <p>{request.quantity} unit/s requested from {request.requestedFrom}</p>
-                      <span>Request Code: {request.id}</span>
-                    </div>
-                    <strong>{request.status || 'Pending'}</strong>
-                  </header>
-
-                  <div className="referral-destination">
-                    <Truck size={15} />
-                    {request.medicineName} request filed for {request.address}
-                  </div>
-
-                  {getRequestStatus(request) === 'declined' ? <p className="bhc-request-closed">This request was declined or cancelled.</p> : <div className="referral-steps medicine-request-steps" aria-label="Medicine request tracking">
-                    {requestSteps.map((step, stepIndex) => (
-                      <div className={stepIndex <= completedStepIndex ? 'complete' : ''} key={step}>
-                        <span>{stepIndex + 1}</span>
-                        <small>{step}</small>
+                      <div className="track-chart-demographics">
+                        <span><PackageCheck aria-hidden="true" />{request.quantity} {request.quantity === 1 ? 'unit' : 'units'} from {request.requestedFrom}</span>
+                        {request.dateRequested && <span><CalendarDays aria-hidden="true" /><time dateTime={request.dateRequested}>{formatDate(request.dateRequested)}</time></span>}
                       </div>
-                    ))}
-                  </div>}
-
-                  <div className="referral-log">
-                    <time>{new Date(request.dateRequested).toLocaleDateString()}</time>
-                    <p>
-                      <strong>{request.quantity}</strong> unit/s requested by {request.pickUpBy}.
-                    </p>
-                    <p>Requested Address: {request.address}</p>
+                    </div>
                   </div>
-
-                  <div className="referral-card-actions">
-                    <button className="view-patient-button" type="button" onClick={() => setSelectedRequest(request)}>
-                      <Eye size={14} />
-                      View
-                    </button>
-                    {canReceive && (
-                      <button
-                        className="success-action-button"
-                        type="button"
-                        onClick={() => handleStatusUpdate(request, 'released')}
-                      >
-                        <PackageCheck size={14} />
-                        Received
+                  <div className="bhc-list-reference" role="cell">{request.id}</div>
+                  <div className="bhc-list-status" role="cell">
+                    <StatusBadge status={request.rawStatus}>{request.status || 'Pending'}</StatusBadge>
+                    {request.declineReason && <small className="bhc-request-decline-reason">{request.declineReason}</small>}
+                  </div>
+                  <div className="bhc-list-actions" role="cell">
+                    {request.rawStatus === 'dispatched' && !request.openDiscrepancy ? (
+                      <button className="chart-action bhc-request-receive" type="button" aria-haspopup="dialog" onClick={() => {
+                        setSelectedTab(activeTab)
+                        setReceiptRequestId(request.id)
+                      }}>
+                        <PackageCheck size={14} aria-hidden="true" />Confirm Receipt
+                      </button>
+                    ) : (
+                      <button className="chart-action" type="button" aria-haspopup="dialog" onClick={() => setSelectedRequestId(request.id)}>
+                        <Eye size={14} aria-hidden="true" />View Details
                       </button>
                     )}
-                    {canCancel && (
-                      <button
-                        className="secondary-action-button"
-                        type="button"
-                        onClick={() => handleStatusUpdate(request, 'declined')}
-                      >
-                        <PackageX size={14} />
-                        Cancel
+                    {request.rawStatus === 'requested' && (
+                      <button className="chart-action secondary-action-button" type="button" disabled={updatingRequestId !== null} onClick={() => handleStatusUpdate(request, 'declined')}>
+                        <PackageX size={14} aria-hidden="true" />Cancel
                       </button>
                     )}
                   </div>
                 </article>
-              )
-            })
+              ))}
+            </div>
           ) : (
             <article className="bhc-referral-empty">
-              <AlertTriangle size={18} />
-              <div>
-                <h2>No medicine requests found</h2>
-                <p>Request medicine from the inventory list or adjust your filters.</p>
-              </div>
+              <AlertTriangle size={18} aria-hidden="true" />
+              <div><h2>{filters.search || hasFilters ? 'No matching supply requests' : ({ pending: 'No pending requests', receipt: 'No deliveries for receipt', history: 'No request history' })[activeTab]}</h2></div>
             </article>
           )}
         </div>
       </section>
 
+      {receiptRequest && <BHCMedicineReceiptDialog key={receiptRequest.id} request={receiptRequest} onSaved={handleReceiptSaved} onClose={() => setReceiptRequestId(null)} />}
       {selectedRequest && (
-        <div className="patient-modal-backdrop" role="presentation">
-          <section className="patient-modal medicine-request-modal bhc-request-view-sheet" aria-label="Medicine request details">
-            <header>
-              <div>
-                <span className="bhc-request-sheet-eyebrow">Barangay Health Center · Medicine Supply</span><h2>Medicine Request Details</h2>
-                <p>Request Code: {selectedRequest.id}</p>
-              </div>
-              <button type="button" aria-label="Close request details" onClick={() => setSelectedRequest(null)}>
-                x
-              </button>
-            </header>
-            <div className="bhc-request-sheet-body">
-              <div className="bhc-request-sheet-summary"><div><span>Request Reference</span><strong>{selectedRequest.id}</strong></div><div><span>Status</span><strong>{selectedRequest.status}</strong></div></div>
-              <section><h3>Request Information</h3><dl>{[['Requested From', selectedRequest.requestedFrom], ['Requested By', selectedRequest.pickUpBy], ['Address / Barangay', selectedRequest.address], ['Request Date', selectedRequest.dateRequested ? new Date(selectedRequest.dateRequested).toLocaleDateString('en-PH') : null]].map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value || 'Not recorded'}</dd></div>)}</dl></section>
-              <section><h3>Requested Medicine</h3><dl><div><dt>Medicine Name</dt><dd>{selectedRequest.medicineName}</dd></div><div><dt>Requested Quantity</dt><dd>{selectedRequest.quantity} unit(s)</dd></div></dl></section>
-              <section><h3>Dispatch & Receipt</h3><dl><div><dt>Dispatch Date</dt><dd>{selectedRequest.dispatchedAt ? new Date(selectedRequest.dispatchedAt).toLocaleString('en-PH') : 'Not recorded'}</dd></div><div><dt>Receipt Date</dt><dd>{selectedRequest.receivedAt ? new Date(selectedRequest.receivedAt).toLocaleString('en-PH') : 'Not recorded'}</dd></div></dl></section>
-            </div>
-            <div className="patient-form-actions"><button type="button" onClick={() => setSelectedRequest(null)}>Close</button></div>
-          </section>
-        </div>
+        <BHCRequestDetailsDialog title="Supply Request Details" context="Medicine Supply" requestCode={selectedRequest.id}
+          label="Supply request details" onClose={() => setSelectedRequestId(null)}>
+          <div className="bhc-request-sheet-summary">
+            <div><span>Request Reference</span><strong>{selectedRequest.id}</strong></div>
+            <div><span>Status</span><StatusBadge status={selectedRequest.status} /></div>
+          </div>
+          <section><h3>Request Progress</h3><MedicineRequestProgress request={selectedRequest} /></section>
+          <section><h3>Request Information</h3><dl>
+            {[
+              ['Requested From', selectedRequest.requestedFrom], ['Requested By', selectedRequest.pickUpBy],
+              ['Address / Barangay', selectedRequest.address], ['Request Date', formatDate(selectedRequest.dateRequested)],
+            ].map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value || 'Not recorded'}</dd></div>)}
+          </dl></section>
+          <section><h3>Requested Medicine</h3><dl>
+            <div><dt>Medicine Name</dt><dd>{selectedRequest.medicineName}</dd></div>
+            <div><dt>Requested Quantity</dt><dd>{selectedRequest.quantity} unit(s)</dd></div>
+            {selectedRequest.dispatchedAt && <>
+              <div><dt>Batch</dt><dd>{selectedRequest.dispatchedMedicine?.batch || 'Not recorded'}</dd></div>
+              <div><dt>Expiry</dt><dd>{selectedRequest.dispatchedMedicine?.expiry || 'Not recorded'}</dd></div>
+            </>}
+          </dl></section>
+          <section><h3>Dispatch &amp; Receipt</h3><dl>
+            <div><dt>Dispatch Date</dt><dd>{formatDateTime(selectedRequest.dispatchedAt)}</dd></div>
+            <div><dt>Receipt Date</dt><dd>{formatDateTime(selectedRequest.receivedAt)}</dd></div>
+            {selectedRequest.receivedBy && <div><dt>Received By</dt><dd>{selectedRequest.receivedBy}</dd></div>}
+          </dl></section>
+          <SupplyReceiptHistory requestId={selectedRequest.backendId} records={selectedRequest.receipts} />
+        </BHCRequestDetailsDialog>
       )}
     </>
   )

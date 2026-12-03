@@ -37,12 +37,6 @@
 .medical-workspace :is(.bhc-header,.doc-header,.cho-header,.patient-header) { position:fixed; inset:0 0 auto; width:100%; height:68px; z-index:40; background:#fff; border-bottom:1px solid #e5edf4; box-shadow:0 1px 8px #18203906; }
 .medical-workspace :is(.bhc-topnav,.doc-topnav,.cho-topnav,.patient-topnav) { width:100%; min-height:68px; margin:0; padding:0 24px; display:grid; grid-template-columns:auto 1fr auto auto; align-items:center; gap:20px; }
 .medical-workspace :is(.bhc-brand,.doc-brand,.cho-brand,.patient-brand) img { width:108px; height:38px; object-fit:contain; }
-.medical-workspace :is(.bhc-profile,.doc-profile,.cho-profile,.patient-profile) { grid-column:4; padding-left:16px; border-left:1px solid #e5edf4; color:#697287; }
-.medical-workspace :is(.bhc-profile,.doc-profile,.cho-profile,.patient-profile) strong { color:#374c60; font-size:12px; }
-.medical-workspace :is(.bhc-profile,.doc-profile,.cho-profile,.patient-profile) span { color:#798393; font-size:10px; }
-.medical-workspace :is(.bhc-avatar,.doc-avatar,.cho-avatar,.patient-avatar) { width:30px; height:30px; }
-.medical-workspace :is(.bhc-notification-wrap,.doc-notification-wrap,.cho-notification-wrap,.patient-notification-wrap) { grid-column:3; }
-.medical-workspace :is(.bhc-notification,.doc-notification,.cho-notification,.patient-notification) { background:transparent; border:0; color:#737d90; }
 .medical-workspace :is(.bhc-main,.doc-main,.cho-main,.patient-main) { width:auto; max-width:none; min-height:calc(100dvh - 68px); margin:0 0 0 64px; padding:24px; background:#f3f8fc; font-size:13px; }
 .medical-workspace :is(.bhc-navbar,.doc-navbar,.cho-navbar) { position:fixed; top:68px; bottom:0; left:0; width:64px; padding:18px 8px; overflow-y:auto; background:#fff; border:0; border-right:1px solid #e5edf4; transition:width 160ms ease; }
 .medical-workspace :is(.bhc-nav-list,.doc-nav-list,.cho-nav-list) { width:100%; min-height:100%; display:flex; flex-direction:column; align-items:stretch; gap:6px; margin:0; padding:0; }
@@ -56,7 +50,7 @@
 .medical-workspace :is(.bhc-navbar,.doc-navbar,.cho-navbar) .mobile-sidebar-header, .medical-workspace :is(.bhc-menu-button,.doc-menu-button,.cho-menu-button) { display:none; }
 .medical-workspace :is(.bhc-nav-list,.doc-nav-list,.cho-nav-list) > .medical-sidebar-logout { margin-top:auto; padding-top:16px; border:0; }
 .medical-workspace .medical-sidebar-logout button:hover { color:#b44452; background:#fff4f5; }
-@media(min-width:761px) {
+@media(min-width:769px) {
   .medical-workspace :is(.bhc-navbar,.doc-navbar,.cho-navbar) { width:238px; padding:18px 10px; }
   .medical-workspace:has(:is(.bhc-navbar,.doc-navbar,.cho-navbar)) > :is(.bhc-main,.doc-main,.cho-main) { margin-left:238px; }
   .medical-workspace :is(.bhc-navbar,.doc-navbar,.cho-navbar) .medical-nav-label { display:inline; }
@@ -86,10 +80,9 @@
 .medical-workspace :is(.patient-form-actions,.medicine-form-actions) button { border-radius:6px; font-size:12px; min-height:36px; }
 .medical-workspace :is(.patient-form-actions,.medicine-form-actions) button[type="submit"] { background:#176baf; border-color:#176baf; color:#fff; }
 .medical-workspace :is(.patient-settings-form,.doc-settings-form,.bhc-settings-form) button { background:#176baf; color:#fff; border:1px solid #176baf; border-radius:6px; }
-@media(max-width:760px) {
+@media(max-width:768px) {
   .medical-workspace :is(.bhc-main,.doc-main,.cho-main,.patient-main) { margin:0; padding:76px 14px 20px; }
   .medical-workspace :is(.bhc-topnav,.doc-topnav,.cho-topnav,.patient-topnav) { padding:0 14px; gap:10px; }
-  .medical-workspace :is(.bhc-profile,.doc-profile,.cho-profile,.patient-profile) > div:nth-child(2) { display:none; }
   .medical-workspace :is(.bhc-navbar,.doc-navbar,.cho-navbar) { width:100%; top:68px; bottom:auto; padding:8px 14px; overflow:visible; border-bottom:1px solid #e5edf4; }
   .medical-workspace :is(.bhc-menu-button,.doc-menu-button,.cho-menu-button) { display:flex; }
   .medical-workspace :is(.bhc-nav-list,.doc-nav-list,.cho-nav-list) { display:none; }

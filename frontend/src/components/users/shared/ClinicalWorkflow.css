@@ -1,0 +1,23 @@
+.clinical-vital-history { display: grid; gap: 14px; margin: 12px 0; }
+.clinical-vital-record { border: 1px solid #d8e5ee; border-left: 4px solid #1e789b; border-radius: 10px; padding: 16px; background: #f8fbfd; }
+.clinical-vital-record.opd { border-left-color: #238864; background: #f7fcf9; }
+.clinical-vital-record header { background: transparent; padding: 0; }
+.clinical-vital-record p, .clinical-vital-record small { font-size: 12px; color: #4d6475; line-height: 1.7; }
+.clinical-vital-record dl, .clinical-vital-inputs { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px; margin: 14px 0 0; }
+.clinical-vital-record dt { color: #536778; font-size: 11px; }
+.clinical-vital-record dd { margin: 4px 0 0; font-size: 13px; font-weight: 600; }
+.clinical-vital-inputs label, .clinical-new-vitals > label { display: grid; gap: 6px; font-size: 12px; }
+.clinical-new-vitals { display: grid; gap: 14px; margin: 16px 0; padding: 16px; border: 1px solid #c8dfd5; border-radius: 10px; }
+.clinical-new-vitals input, .clinical-vital-inputs input { min-width: 0; width: 100%; padding: 9px; border: 1px solid #cad9e3; border-radius: 6px; box-sizing: border-box; }
+.clinical-new-vitals button, .clinical-document-actions button, .clinical-rx-actions button { padding: 9px 14px; border-radius: 6px; border: 1px solid #c8d8e4; background: #fff; cursor: pointer; }
+.complaint-checklist { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 9px; max-height: 230px; overflow-y: auto; padding: 12px; border: 1px solid #d8e5ee; border-radius: 8px; }
+.complaint-checklist label { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+.complaint-checklist input { width: auto; }
+.clinical-rx-card { padding: 18px; border: 1px solid #d8e5ee; border-radius: 10px; margin: 14px 0; background: #fff; }
+.clinical-rx-card h3 { margin: 0 0 8px; }
+.clinical-rx-card p { line-height: 1.7; }
+.clinical-rx-actions, .clinical-document-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+.clinical-rx-actions select { flex: 1; min-width: 160px; padding: 8px; }
+.clinical-rx-card small { display: block; color: #526979; }
+.clinical-prescription-editor { border: 1px solid #d8e5ee; border-radius: 8px; margin-bottom: 14px; padding: 14px; }
+.clinical-prescription-editor > button { margin-top: 10px; }

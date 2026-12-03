@@ -1,3 +1,4 @@
+import StatusBadge from '../shared/StatusBadge'
 import '../shared/MedicalWorkspace.css'
 import {
   CalendarCheck,
@@ -11,15 +12,28 @@ import {
 import { useEffect, useState } from 'react'
 import DocConsultationPage from './DocConsultationPage'
 import DocNavbar from './DocNavbar'
+import CompactDashboardHero from '../shared/CompactDashboardHero'
 import DocPatientList from './DocPatientList'
 import DocReferralPage from './DocReferralPage'
-import { createConsultation, fetchConsultations, updateConsultation } from '../../../services/consultations'
+import {
+  createConsultation, fetchConsultations, prepareConsultationCertificate, saveConsultationPrescriptions, updateConsultation,
+} from '../../../services/consultations'
 import { fetchNotifications, markNotificationRead, markNotificationsRead } from '../../../services/notifications'
 import { fetchReferrals, updateReferral } from '../../../services/referrals'
 import { fetchCurrentUser } from '../../../services/users'
 import DocSettings from './DocSettings'
+import ProfilePage from '../shared/ProfilePage'
 import NotificationsPage from '../shared/NotificationsPage'
+import { usePageNavigation } from '../shared/pageNavigation'
 import './DocStyle.css'
+
+const attachConsultationHistory = (referral, records) => {
+  const history = [...records].sort((a, b) => (Date.parse(b.consultedAt) || 0) - (Date.parse(a.consultedAt) || 0) || b.id - a.id)
+  return { ...referral, consultationRecord: history[0] || null, consultationHistory: history }
+}
+const mergeConsultationRecord = (referral, record) => attachConsultationHistory(referral, [
+  record, ...(referral.consultationHistory || [referral.consultationRecord].filter(Boolean)).filter((item) => item.id !== record.id),
+])
 
 const formatNumber = (value) => Number(value || 0).toLocaleString()
 
@@ -45,7 +59,8 @@ const getSeenDoctorReferralIds = () => {
 
 function DocDashboard({ onLogout }) {
   const [acceptedReferral, setAcceptedReferral] = useState(null)
-  const [page, setPage] = useState('dashboard')
+  const [certificateNotification, setCertificateNotification] = useState(null)
+  const [page, navigatePage] = usePageNavigation('dashboard', { role: 'doctor' })
   const [consultations, setConsultations] = useState([])
   const [assignedReferrals, setAssignedReferrals] = useState([])
   const [currentUser, setCurrentUser] = useState(null)
@@ -54,6 +69,10 @@ function DocDashboard({ onLogout }) {
   const [referralError, setReferralError] = useState('')
   const [referralNewCount, setReferralNewCount] = useState(0)
 
+  const setPage = (nextPage, options) => {
+    if (nextPage !== 'consultation') setCertificateNotification(null)
+    navigatePage(nextPage, options)
+  }
 
   useEffect(() => {
     let isMounted = true
@@ -71,15 +90,12 @@ function DocDashboard({ onLogout }) {
         setReferralError('')
         const consultationReferrals = backendReferrals
           .filter((referral) => referral.status === 'accepted' || referral.status === 'completed')
-          .map((referral) => ({
-            ...referral,
-            consultationRecord: backendConsultations.find((consultation) => consultation.referralId === referral.id) || null,
-          }))
+          .map((referral) => attachConsultationHistory(referral, backendConsultations.filter((consultation) => consultation.referralId === referral.id)))
         setConsultations(consultationReferrals)
         setReferralNewCount(() => {
           const seenIds = getSeenDoctorReferralIds()
           return backendReferrals
-            .filter((referral) => referral.status === 'pending' && !seenIds.has(referral.id))
+            .filter((referral) => ['pending', 'seen'].includes(referral.status) && !seenIds.has(referral.id))
             .length
         })
       } catch {
@@ -125,7 +141,7 @@ function DocDashboard({ onLogout }) {
   const openReferrals = () => {
     localStorage.setItem(
       'doctor_seen_referrals',
-      JSON.stringify(assignedReferrals.filter((referral) => referral.status === 'pending').map((referral) => referral.id)),
+      JSON.stringify(assignedReferrals.filter((referral) => ['pending', 'seen'].includes(referral.status)).map((referral) => referral.id)),
     )
     setReferralNewCount(0)
     setPage('referrals')
@@ -136,7 +152,14 @@ function DocDashboard({ onLogout }) {
     setNotifications((currentNotifications) =>
       currentNotifications.map((item) => (item.id === notification.id ? { ...item, read: true } : item)),
     )
-    await markNotificationRead(notification.id).catch(() => null)
+    const markRead = markNotificationRead(notification.id).catch(() => null)
+    if (notification.objectType === 'certificate_request' && notification.targetPage === 'consultation' && notification.objectId) {
+      setAcceptedReferral(null)
+      setCertificateNotification({ referralId: notification.objectId })
+      setPage('consultation', { loading: false })
+      return
+    }
+    await markRead
     if (notification.targetPage === 'consultation') {
       setPage('consultation')
       return
@@ -148,10 +171,10 @@ function DocDashboard({ onLogout }) {
     setPage(notification.targetPage || 'referrals')
   }
 
-  const handleMarkAllNotificationsRead = () => {
-    markNotificationsRead(notifications).catch(() => null)
+  const handleMarkAllNotificationsRead = async () => {
+    const readIds = await markNotificationsRead(notifications)
     setNotifications((currentNotifications) =>
-      currentNotifications.map((notification) => ({ ...notification, read: true })),
+      currentNotifications.map((item) => readIds.has(item.id) ? { ...item, read: true } : item),
     )
     setReferralNewCount(0)
   }
@@ -174,42 +197,53 @@ function DocDashboard({ onLogout }) {
   }
 
   const handleCompleteConsultation = async (referral, consultationForm) => {
-    const diagnosis = consultationForm.diagnosis || referral.chiefComplaint || 'For assessment'
-    const treatmentPlan = [
-      consultationForm.subjective ? `Subjective findings: ${consultationForm.subjective}` : '',
-      consultationForm.objective ? `Objective findings: ${consultationForm.objective}` : '',
-      consultationForm.plan,
-      consultationForm.medicine ? `Medicine: ${consultationForm.medicine}` : '',
-      consultationForm.dosage ? `Dosage: ${consultationForm.dosage}` : '',
-      consultationForm.duration ? `Duration: ${consultationForm.duration}` : '',
-      consultationForm.disposition ? `Disposition: ${consultationForm.disposition}` : '',
-    ].filter(Boolean).join('\n')
-
     try {
       const consultationPayload = {
+        ...consultationForm,
         referralId: referral.id,
-        diagnosis,
-        treatmentPlan: treatmentPlan || 'Managed at CHO.',
+        diagnosis: consultationForm.diagnosis.trim(),
+        treatmentPlan: consultationForm.plan || 'Managed at CHO.',
       }
       const savedRecord = referral.consultationRecord?.id ? await updateConsultation(referral.consultationRecord.id, consultationPayload) : await createConsultation(consultationPayload)
-      const updatedReferral = await updateReferral(referral.id, { status: 'completed' })
+      const currentReferral = consultations.find((item) => item.id === referral.id)
+      const updatedReferral = mergeConsultationRecord({ ...currentReferral, ...referral, status: 'completed' }, savedRecord)
       setAssignedReferrals((currentReferrals) =>
         currentReferrals.map((item) => (item.id === updatedReferral.id ? updatedReferral : item)),
       )
       setConsultations((currentConsultations) =>
         currentConsultations.map((consultation) =>
           consultation.id === updatedReferral.id
-            ? { ...updatedReferral, consultationRecord: savedRecord }
+            ? updatedReferral
             : consultation,
         ),
       )
       setReferralError('')
       setPage('consultation')
+      return updatedReferral
     } catch (error) {
       setReferralError('Unable to complete consultation. Please try again.')
       throw error
     }
   }
+  const handleSavePrescription = async (referral, prescriptions) => {
+    if (!referral.consultationRecord?.id) throw new Error('Complete the consultation before adding a prescription.')
+    const savedRecord = await saveConsultationPrescriptions(referral.consultationRecord.id, prescriptions)
+    const updatedReferral = mergeConsultationRecord(referral, savedRecord)
+    setConsultations((current) => current.map((item) => item.id === referral.id ? updatedReferral : item))
+    setAssignedReferrals((current) => current.map((item) => item.id === referral.id ? updatedReferral : item))
+    return { ...updatedReferral, consultationRecord: savedRecord }
+  }
+
+  const handlePrepareCertificate = async (referral, recommendations) => {
+    const record = await prepareConsultationCertificate(referral.consultationRecord.id, recommendations)
+    const updateRecords = (records) => records.map((item) => (
+      item.id === referral.id ? mergeConsultationRecord({ ...referral, ...item }, record) : item
+    ))
+    setConsultations(updateRecords)
+    setAssignedReferrals(updateRecords)
+    return record
+  }
+
   const activeReferrals = assignedReferrals.filter((referral) => !['completed', 'cancelled', 'rejected'].includes(referral.status))
   const doctorPatientReferrals = assignedReferrals.filter((referral) => ['accepted', 'completed'].includes(referral.status))
   const assignedPatientCount = new Set(doctorPatientReferrals.map((referral) => referral.patientId).filter(Boolean)).size
@@ -224,11 +258,13 @@ function DocDashboard({ onLogout }) {
   return (
     <div className="medical-workspace doc-shell">
       <DocNavbar
+        activePage={page}
         onLogout={onLogout}
         onOpenDashboard={() => setPage('dashboard')}
         onOpenPatients={() => setPage('patients')}
         onOpenReferrals={openReferrals}
         onOpenConsultation={() => setPage('consultation')}
+        onOpenProfile={() => setPage('profile')}
         onOpenSettings={() => setPage('settings')}
         referralNewCount={referralNewCount}
         currentUser={currentUser}
@@ -236,21 +272,29 @@ function DocDashboard({ onLogout }) {
         unreadCount={notifications.filter((notification) => !notification.read).length}
         onNotificationOpen={handleNotificationOpen}
         onViewAllNotifications={() => setPage('notifications')}
+        onMarkAllRead={handleMarkAllNotificationsRead}
       />
 
-      <main id="doctor-dashboard" className="doc-main">
+      <main id="doctor-dashboard" className={['patients', 'referrals', 'consultation'].includes(page) ? 'doc-main doc-records-main' : 'doc-main'}>
+        {page === 'dashboard' && <CompactDashboardHero role="doctor" onNavigate={setPage} />}
         {page === 'patients' ? (
           <DocPatientList referrals={doctorPatientReferrals} isLoading={isLoadingReferrals} errorMessage={referralError} />
         ) : page === 'referrals' ? (
           <DocReferralPage
-            referrals={assignedReferrals.filter((referral) => referral.status === 'pending')}
+            referrals={assignedReferrals.map((referral) => consultations.find((item) => item.id === referral.id) || referral)}
             isLoading={isLoadingReferrals}
             errorMessage={referralError}
             onAcceptReferral={handleAcceptReferral}
             onGoToConsultation={(referral) => { setAcceptedReferral(referral); setPage('consultation') }}
           />
         ) : page === 'consultation' ? (
-          <DocConsultationPage initialReferral={acceptedReferral} clearInitialReferral={setAcceptedReferral} consultations={consultations} onCompleteConsultation={handleCompleteConsultation} />
+          <DocConsultationPage initialReferral={acceptedReferral} clearInitialReferral={setAcceptedReferral}
+            certificateNotification={certificateNotification} clearCertificateNotification={setCertificateNotification}
+            consultations={consultations} onCompleteConsultation={handleCompleteConsultation} onSavePrescription={handleSavePrescription}
+            onPrepareCertificate={handlePrepareCertificate}
+            isLoading={isLoadingReferrals} errorMessage={referralError} />
+        ) : page === 'profile' ? (
+          <div className="cho-profile-styled"><ProfilePage roleLabel="Doctor" /></div>
         ) : page === 'settings' ? (
           <DocSettings />
         ) : page === 'notifications' ? (
@@ -304,7 +348,7 @@ function DocDashboard({ onLogout }) {
                     <strong>{referral.patient}</strong>
                     <span>{referral.specialty || referral.chiefComplaint}</span>
                   </div>
-                  <span className="status">{referral.status}</span>
+                  <StatusBadge status={referral.status} />
                   <time>{formatShortTime(referral.date)}</time>
                 </div>
               )) : (
@@ -313,7 +357,7 @@ function DocDashboard({ onLogout }) {
                     <strong>No assigned patients</strong>
                     <span>Accepted referrals will appear here</span>
                   </div>
-                  <span className="status">Clear</span>
+                  <StatusBadge status="Clear" />
                 </div>
               )}
             </div>

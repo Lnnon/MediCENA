@@ -1,0 +1,33 @@
+/* Search fields use a white surface, including filter comboboxes. */
+body :is(.medical-workspace, .cho-workspace, .patient-workspace, .mc-modal) input[type="search"],
+body .medicine-combobox input[role="combobox"],
+body .bhc-toolbar-options input:not([type="checkbox"]):not([type="radio"]) {
+  background: #fff !important;
+  box-shadow: none !important;
+}
+
+body :is(.medical-workspace, .cho-workspace, .patient-workspace, .mc-modal) :is(label, form, div):has(> input[type="search"]) {
+  background: #fff !important;
+}
+
+/* Keep a single border around search fields with an icon. */
+body :is(.medical-workspace, .cho-workspace, .patient-workspace, .mc-modal) :is(label, form, div):has(> svg) > input[type="search"] {
+  border: 0 !important;
+  outline: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+}
+
+body :is(.medical-workspace, .cho-workspace, .patient-workspace, .mc-modal) :is(label, form, div):has(> svg):has(> input[type="search"]):focus-within {
+  outline: 2px solid #176baf;
+  outline-offset: 1px;
+}
+
+body .doc-consultation-filters label > .medicine-combobox {
+  background: #fff;
+}
+
+body .doc-consultation-filters label > .medicine-combobox > input[role="combobox"] {
+  border: 0 !important;
+  outline: 0 !important;
+}

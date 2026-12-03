@@ -1,0 +1,23 @@
+body .mc-modal .medicine-form label.inventory-formulation-verification {
+  grid-column: 1 / -1;
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: flex-start !important;
+  gap: 9px;
+}
+
+body .mc-modal .medicine-form label.inventory-formulation-verification > input[type="checkbox"] {
+  flex: 0 0 17px;
+  width: 17px !important;
+  min-width: 17px !important;
+  height: 17px !important;
+  min-height: 17px !important;
+  margin: 2px 0 0 !important;
+  padding: 0 !important;
+}
+
+body .mc-modal .medicine-form label.inventory-formulation-verification > span {
+  flex: 1;
+  min-width: 0;
+  line-height: 21px;
+}

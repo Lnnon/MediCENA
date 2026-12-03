@@ -1,0 +1,58 @@
+.grouped-inventory-register { min-width: 0; container: medicine-stock-list / inline-size; }
+.grouped-inventory-table { display: grid; gap: 8px; min-width: 0; padding-bottom: 4px; }
+.grouped-inventory-columns {
+  display: grid;
+  grid-template-columns: minmax(155px, 2fr) minmax(110px, 1.15fr) minmax(115px, 1fr) 64px minmax(165px, 1.35fr);
+  align-items: center;
+  gap: 10px;
+  padding: 9px 14px;
+}
+.grouped-inventory-heading { background: #e4eef7; border-radius: 7px; color: #34536e; font-size: 12px; font-weight: 700; text-transform: uppercase; }
+.grouped-inventory-group { min-width: 0; border: 1px solid #d0e1ef; border-radius: 9px; background: #fff; color: #244661; }
+.grouped-inventory-row > div, .grouped-inventory-lot > div { min-width: 0; overflow-wrap: anywhere; }
+.grouped-inventory-identity { display: flex; align-items: flex-start; gap: 10px; }
+.grouped-inventory-identity > :is(input, svg) { flex: none; margin-top: 3px; color: #176baf; accent-color: #176baf; }
+.grouped-inventory-identity strong { color: #183953; }
+.grouped-inventory-identity small, .grouped-inventory-expiry small, .grouped-inventory-lot small { display: block; margin-top: 2px; color: #526b81; font-size: 12px; }
+.grouped-inventory-stock, .grouped-inventory-expiry { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 7px; }
+.grouped-inventory-expiry small { display: none; }
+.grouped-inventory-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.grouped-inventory-button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+  min-height: 33px; padding: 5px 8px; border: 1px solid #bfd7e9; border-radius: 6px;
+  background: #edf6fd; color: #165b94; font: inherit; font-size: 12px; font-weight: 650; cursor: pointer;
+}
+.grouped-inventory-button:hover { background: #ddeffc; }
+.grouped-inventory-button[aria-expanded='true'] > svg { transform: rotate(180deg); }
+.grouped-inventory-expanded { padding: 0 14px 10px; }
+.grouped-inventory-lots { border: 1px solid #d9e6f0; border-radius: 6px; background: #f8fbfd; }
+.grouped-inventory-lot-heading, .grouped-inventory-lot {
+  display: grid; grid-template-columns: minmax(106px, 1fr) minmax(104px, 1.2fr) minmax(83px, .8fr) minmax(83px, .8fr) minmax(145px, 1.4fr);
+  align-items: center; gap: 9px; padding: 8px 11px;
+}
+.grouped-inventory-lot-heading { font-size: 11px; font-weight: 700; color: #4d677f; }
+.grouped-inventory-lot { border-top: 1px solid #d9e6f0; font-size: 13px; }
+.grouped-inventory-lot[data-highlighted='true'] { background: #fff3da; }
+body .mc-modal.mc-modal-workflow.inventory-lot-check-dialog {
+  width: min(720px, calc(100vw - 2 * var(--modal-workflow-viewport-inset))) !important;
+  min-height: 0;
+}
+.inventory-lot-check-body { display: grid; gap: 14px; }
+.inventory-lot-check-summary { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 0; padding: 12px; border: 1px solid var(--modal-line); border-radius: 7px; }
+.inventory-lot-check-summary dt { font-size: 12px; color: var(--modal-muted); }
+.inventory-lot-check-summary dd { margin: 3px 0 0; overflow-wrap: anywhere; }
+.inventory-lot-check-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.inventory-lot-check-form, .inventory-lot-check-form > label { display: grid; gap: 7px; }
+.inventory-lot-check-form :is(p, .patient-alert) { margin: 0; }
+.inventory-lot-check-form :is(input, textarea) { width: 100%; min-width: 0; }
+.inventory-lot-check-history h3 { margin: 0 0 6px; font-size: 14px; }
+.inventory-lot-check-history p { margin: 0; }
+.inventory-lot-check-history ul { list-style: none; margin: 0; padding: 0; }
+.inventory-lot-check-history li { display: grid; gap: 2px; padding: 8px 0; border-top: 1px solid var(--modal-line); overflow-wrap: anywhere; }
+.inventory-lot-check-history small { color: var(--modal-muted); }
+@container medicine-stock-list (max-width: 720px) {
+  .grouped-inventory-heading, .grouped-inventory-lot-heading { display: none; }
+  .grouped-inventory-row, .grouped-inventory-lot { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .grouped-inventory-row .grouped-inventory-identity, .grouped-inventory-actions { grid-column: 1 / -1; }
+  .grouped-inventory-expiry small { display: block; width: 100%; }
+}

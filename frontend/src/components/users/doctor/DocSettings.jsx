@@ -1,13 +1,15 @@
+import { useSuccessToast } from '../shared/appToast'
+import StatusBadge from '../shared/StatusBadge'
 import { AlertTriangle, Check, Loader2, LockKeyhole, ShieldCheck } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { changePassword, fetchCurrentUser, updateAccountStatus } from '../../../services/users'
 
 function DocSettings() {
+  const showSuccessToast = useSuccessToast()
   const [loginStatus, setLoginStatus] = useState('Active')
   const [isLoading, setIsLoading] = useState(true)
   const [isSavingPassword, setIsSavingPassword] = useState(false)
   const [isSavingStatus, setIsSavingStatus] = useState(false)
-  const [message, setMessage] = useState('')
   const [errorMessage, setErrorMessage] = useState('')
   const [passwordForm, setPasswordForm] = useState({
     currentPassword: '',
@@ -44,7 +46,6 @@ function DocSettings() {
 
   const handlePasswordSubmit = async (event) => {
     event.preventDefault()
-    setMessage('')
     setErrorMessage('')
 
     if (passwordForm.newPassword !== passwordForm.confirmPassword) {
@@ -55,7 +56,7 @@ function DocSettings() {
     setIsSavingPassword(true)
     try {
       const response = await changePassword(passwordForm)
-      setMessage(response.detail || 'Password updated successfully.')
+      showSuccessToast(response.detail || 'Password updated.')
       setPasswordForm({ currentPassword: '', newPassword: '', confirmPassword: '' })
     } catch (error) {
       setErrorMessage(error.response?.data?.detail || 'Unable to update password.')
@@ -65,14 +66,13 @@ function DocSettings() {
   }
 
   const handleStatusChange = async (nextStatus) => {
-    setMessage('')
     setErrorMessage('')
     setIsSavingStatus(true)
 
     try {
       const user = await updateAccountStatus(nextStatus === 'Active')
       setLoginStatus(user.is_active ? 'Active' : 'Inactive')
-      setMessage(`Account status changed to ${user.is_active ? 'Active' : 'Inactive'}.`)
+      showSuccessToast(`Account status changed to ${user.is_active ? 'Active' : 'Inactive'}.`)
     } catch (error) {
       setErrorMessage(error.response?.data?.detail || 'Unable to update account status.')
     } finally {
@@ -90,12 +90,6 @@ function DocSettings() {
         </div>
       </div>
 
-      {message && (
-        <div className="doc-settings-message">
-          <Check size={16} />
-          {message}
-        </div>
-      )}
       {errorMessage && (
         <div className="doc-settings-message doc-settings-error">
           <AlertTriangle size={16} />
@@ -148,7 +142,7 @@ function DocSettings() {
 
           <div className="doc-status-card">
             <span>Current Status</span>
-            <strong className={loginStatus === 'Active' ? 'on-duty' : 'off-duty'}>{isLoading ? 'Loading...' : loginStatus}</strong>
+            <StatusBadge status={isLoading ? 'Loading…' : loginStatus} />
           </div>
 
           <div className="doc-status-toggle" aria-label="Change active status">

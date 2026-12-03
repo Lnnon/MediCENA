@@ -1,4 +1,3 @@
-.opd-shell .cho-main .patient-modal.opd-medical-sheet-modal { width:min(900px,100%); }
 .opd-medical-sheet { padding:24px; background:#fff; color:#34495e; }
 .opd-sheet-identification { display:grid; grid-template-columns:1fr 1.5fr 1fr; gap:14px; padding:14px; background:#edf6fd; border:1px solid #cfe2f2; border-radius:5px; margin-bottom:20px; }
 .opd-sheet-identification span { display:block; font-size:10px; color:#718396; margin-bottom:6px; }
@@ -14,39 +13,25 @@
 .opd-sheet-note { font-size:11px; color:#8190a0; line-height:1.6; margin:18px 0 0; }
 @media(max-width:600px) { .opd-medical-sheet { padding:16px; } .opd-sheet-identification { grid-template-columns:1fr; } .opd-sheet-vitals { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 
-.opd-shell .cho-main.opd-content-page .patient-modal.opd-medical-sheet-modal {
-  width: 100%;
-  max-width: calc(100vw - 24px);
-  max-height: calc(100dvh - 20px);
-}
-.opd-shell .opd-medical-sheet-modal .opd-medical-sheet {
-  display: grid;
-  gap: 18px;
-  padding: clamp(16px, 2vw, 32px);
-}
-.opd-shell .opd-medical-sheet-modal :is(.opd-sheet-identification,.opd-sheet-section,.opd-sheet-note) { margin: 0; }
-.opd-shell .opd-medical-sheet-modal :is(dt,.opd-sheet-identification span,.opd-sheet-note) { font-size: 14px; color: #42596e; }
-.opd-shell .opd-medical-sheet-modal :is(dd,.opd-sheet-identification strong,.opd-sheet-section > h3) { font-size: 16px; line-height: 1.5; }
-.opd-recorded-vitals form .opd-sheet-vitals { padding: 16px; gap: 20px clamp(16px, 2vw, 32px); }
-.opd-recorded-vitals label { display: grid; gap: 8px; min-width: 0; color: #364f65; font-size: 15px; }
-.opd-recorded-vitals input { min-width: 0; width: 100%; min-height: 42px; padding: 9px 12px; border: 1px solid #b6cddd; border-radius: 6px; font: inherit; box-sizing: border-box; }
-.opd-recorded-vitals p[role=status] { padding: 0 16px; }
-@media (min-width: 900px) {
-  .opd-shell .opd-medical-sheet-modal .opd-medical-sheet { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .opd-shell .opd-medical-sheet-modal :is(.opd-sheet-identification,.opd-recorded-vitals,.opd-sheet-note) { grid-column: 1 / -1; }
-  .opd-recorded-vitals .opd-sheet-vitals { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-}
-@media (max-width: 480px) {
-  .opd-shell .opd-medical-sheet-modal :is(.opd-sheet-vitals,.opd-sheet-fields) { grid-template-columns: 1fr; }
-}
+.opd-medical-sheet-modal :is(.opd-sheet-identification, .opd-sheet-section, .opd-sheet-note) { margin: 0; }
+.opd-medical-sheet-modal :is(dt, .opd-sheet-identification span, .opd-sheet-note) { font-size: 12px; color: var(--modal-muted); }
+.opd-medical-sheet-modal :is(dd, .opd-sheet-identification strong) { font-size: 14px; line-height: 1.5; }
+.opd-medical-sheet-modal .opd-sheet-section > h3 { font-size: 15px; letter-spacing: normal; text-transform: none; }
+.opd-sheet-support { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: var(--modal-workflow-gap); align-items: start; }
 
-.opd-shell .cho-main.opd-content-page .patient-modal.opd-medical-sheet-modal > header > button {
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  padding: 0;
-}
-.opd-shell .cho-main .opd-medical-sheet-modal .opd-recorded-vitals form .patient-form-actions {
-  padding: 16px;
+.opd-medical-sheet-modal .clinical-vital-history { margin: 0; }
+.opd-sheet-vital-actions { display: flex; justify-content: flex-end; align-items: center; flex-wrap: wrap; gap: 8px; }
+.opd-sheet-vital-actions p { flex: 1 1 180px; margin: 0; color: var(--modal-muted); }
+.opd-sheet-vital-actions p[role='alert'] { color: var(--modal-danger); }
+.opd-assign-source { margin: 0; color: var(--modal-muted); }
+body .mc-modal.mc-modal-workflow.opd-assign-doctor-dialog .opd-assign-doctor-form { grid-template-columns: minmax(0, 1fr); }
+.opd-assignment-patient-summary { display:grid; gap:4px; padding:12px; border:1px solid var(--modal-line); border-radius:7px; background:var(--modal-soft); color:var(--modal-ink); }
+.opd-assignment-patient-summary strong { font-size:15px; }
+.opd-assignment-patient-summary span { color:var(--modal-muted); font-size:12px; overflow-wrap:anywhere; }
+.opd-doctor-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 10px; margin: 0; padding: 0; border: 0; }
+.opd-doctor-options label { padding: 10px 12px; border: 1px solid var(--modal-line); border-radius: 6px; background: var(--modal-soft); cursor: pointer; }
+.opd-doctor-options label:has(:checked) { border-color: var(--modal-primary); }
+
+@media (max-width: 480px) {
+  .opd-medical-sheet-modal .opd-sheet-fields { grid-template-columns: minmax(0, 1fr); }
 }

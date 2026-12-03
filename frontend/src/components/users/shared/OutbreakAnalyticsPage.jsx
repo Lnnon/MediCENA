@@ -2,6 +2,8 @@ import { useEffect, useMemo, useState } from 'react'
 import { AlertTriangle, ArrowLeft, Database, Loader2, MapPin, PackageCheck, ShieldAlert, TrendingUp } from 'lucide-react'
 import { fetchOutbreakAnalytics } from '../../../services/gis'
 import ForecastPanel from './ForecastPanel'
+import AnalyticsOverview from './AnalyticsOverview'
+import DiseaseReportHistory from './DiseaseReportHistory'
 
 const formatNumber = (value) => value === null || value === undefined ? 'Unavailable' : Number(value).toLocaleString()
 
@@ -230,7 +232,7 @@ const getDetailInsight = (detailType, model) => {
   }
 }
 
-function OutbreakAnalyticsPage({ role = 'cho', onOpenDetail, onOpenMap, onOpenSection }) {
+function BarangayOutbreakAnalytics({ role = 'cho', onOpenDetail, onOpenMap, onOpenSection, onInventory, onSupplyRequests }) {
   const [analytics, setAnalytics] = useState(null)
   const [isLoading, setIsLoading] = useState(true)
   const [errorMessage, setErrorMessage] = useState('')
@@ -314,7 +316,7 @@ function OutbreakAnalyticsPage({ role = 'cho', onOpenDetail, onOpenMap, onOpenSe
         </div>
       </div>
 
-      {role !== 'cho' && <ForecastPanel role={role} onOpenMap={onOpenMap} />}
+      {role !== 'cho' && <ForecastPanel role={role} onOpenMap={onOpenMap} onInventory={onInventory} onSupplyRequests={onSupplyRequests} />}
       {errorMessage ? (
         <article className="cho-referral-empty">
           <AlertTriangle size={28} />
@@ -432,7 +434,7 @@ function OutbreakAnalyticsPage({ role = 'cho', onOpenDetail, onOpenMap, onOpenSe
   )
 }
 
-export function OutbreakAnalyticsDetailPage({ detailType = 'gis-cases', role = 'cho', onBack }) {
+function LegacyOutbreakAnalyticsDetailPage({ detailType = 'gis-cases', role = 'cho', onBack }) {
   const [analytics, setAnalytics] = useState(null)
   const [isLoading, setIsLoading] = useState(true)
   const [errorMessage, setErrorMessage] = useState('')
@@ -571,4 +573,13 @@ export function OutbreakAnalyticsDetailPage({ detailType = 'gis-cases', role = '
   )
 }
 
-export default OutbreakAnalyticsPage
+export function OutbreakAnalyticsDetailPage({ detailType = 'gis-cases', role = 'cho', ...props }) {
+  if (role === 'cho' || ['trend', 'gis-cases'].includes(detailType)) {
+    return <DiseaseReportHistory {...props} role={role} initialView={detailType === 'mix' ? 'diseases' : 'monthly'} />
+  }
+  return <LegacyOutbreakAnalyticsDetailPage {...props} detailType={detailType} role={role} />
+}
+
+export default function OutbreakAnalyticsPage(props) {
+  return <AnalyticsOverview {...props} />
+}

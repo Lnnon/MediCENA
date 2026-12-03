@@ -1,83 +1,23 @@
+import BHCPatientDetailsDialog from './BHCPatientDetailsDialog'
 import BHCFilterToolbar from './BHCFilterToolbar'
+import BHCListHeader from './BHCListHeader'
 import PatientIdScanner from './PatientIdScanner'
+import PatientListCard from '../shared/PatientListCard'
+import PatientAccountCreatedDialog from '../shared/PatientAccountCreatedDialog'
 import SearchableReferralSelect from '../shared/SearchableReferralSelect'
+import { RecordedDateTimeInput } from '../shared/VitalSignHistory'
 import PatientMembershipFields, { PatientMembershipProvider, DependentInformationFields } from '../shared/PatientMembershipFields'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { AlertTriangle, ArrowLeft, Check, Edit, FileText, Pill, Send, UserPlus, X } from 'lucide-react'
+import { AlertTriangle, ArrowLeft, Check, Edit, Pill, Send, UserPlus, X } from 'lucide-react'
+import { getApiErrorMessage } from '../../../services/apiErrors'
 import { fetchDiseases, fetchPuroks } from '../../../services/gis'
 import { createPatientMedicineRequest } from '../../../services/medicines'
-import { createPatient, fetchPatients, updatePatient } from '../../../services/patients'
+import { createPatient, fetchPatients, getBirthDateFromForm, getPatientAccountCode, getPatientAge, updatePatient } from '../../../services/patients'
 import { createReferral, fetchReferrals } from '../../../services/referrals'
+import { getChiefComplaintGroups, referralSpecialties } from '../../../services/referralSpecialties'
+import { fetchCurrentStaffProfile } from '../../../services/users'
 import './BHCPatientListLayout.css'
 import './BHCReferralForm.css'
-
-const referralSpecialties = ['Pedia', 'GP', 'Gastro', 'Surgery', 'ENT', 'Psych', 'OB/Gyne', 'Other']
-const chiefComplaintsBySpecialty = {
-  Pedia: [
-    'Fever',
-    'Cough and colds',
-    'Diarrhea or vomiting',
-    'Poor feeding',
-    'Difficulty breathing',
-    'Rashes',
-    'Seizure episode',
-  ],
-  GP: [
-    'Chest pain',
-    'Hypertension',
-    'Diabetes concern',
-    'Dizziness or weakness',
-    'Body malaise',
-    'Wound care',
-    'Follow-up consultation',
-  ],
-  Gastro: [
-    'Abdominal pain',
-    'Persistent vomiting',
-    'Persistent diarrhea',
-    'Blood in stool',
-    'Jaundice',
-    'Constipation',
-    'Acid reflux',
-  ],
-  Surgery: [
-    'Open wound',
-    'Suspected fracture',
-    'Abscess',
-    'Laceration',
-    'Acute abdominal pain',
-    'Burn injury',
-    'Mass for evaluation',
-  ],
-  ENT: [
-    'Ear pain',
-    'Hearing concern',
-    'Sore throat',
-    'Nasal bleeding',
-    'Difficulty swallowing',
-    'Dizziness or vertigo',
-    'Facial or neck swelling',
-  ],
-  Psych: [
-    'Anxiety symptoms',
-    'Depressive symptoms',
-    'Behavioral changes',
-    'Sleep disturbance',
-    'Self-harm risk',
-    'Substance use concern',
-    'Psychiatric follow-up',
-  ],
-  'OB/Gyne': [
-    'Prenatal check-up',
-    'Vaginal bleeding',
-    'Abdominal pain in pregnancy',
-    'Hypertension in pregnancy',
-    'Postpartum concern',
-    'Menstrual problem',
-    'Family planning concern',
-  ],
-  Other: ['Other complaint not listed'],
-}
 
 const birthMonthOptions = [
   ['01', 'January'],
@@ -96,22 +36,11 @@ const birthMonthOptions = [
 
 const getBirthDatePart = (dateValue, partIndex) => dateValue?.split('-')?.[partIndex] || ''
 
-const getUniqueOptions = (options) => {
-  const seen = new Set()
-  return options.filter((option) => {
-    const key = option.trim().toLowerCase()
-    if (!key || seen.has(key)) return false
-    seen.add(key)
-    return true
-  })
-}
-
 function BHCPatientList({
   onReferralSubmit,
   onPatientSaved,
   onPatientUpdated,
   onMedicineRequestCreated,
-  onOpenMedicineDistribution,
   currentUserName = 'BHC Staff',
 }) {
   const [referrals, setReferrals] = useState([])
@@ -119,33 +48,79 @@ function BHCPatientList({
   const [referralsLoaded, setReferralsLoaded] = useState(false)
   const [patientTab, setPatientTab] = useState('all')
   const [selectedPatientId, setSelectedPatientId] = useState(null)
-  const patientDetailsDialog = useRef(null)
-  const [pageIndex, setPageIndex] = useState(0)
+  const patientCards = useRef(null)
   const [showAddPatient, setShowAddPatient] = useState(false)
   const [registrationStep, setRegistrationStep] = useState(1)
+  const [registrationAge, setRegistrationAge] = useState(null)
+  const [registrationAddress, setRegistrationAddress] = useState(null)
+  const [addressAttempt, setAddressAttempt] = useState(0)
+  const [registrationSaving, setRegistrationSaving] = useState(false)
+  const [registrationSaveError, setRegistrationSaveError] = useState('')
   const registrationForm = useRef(null)
+  const updateRegistrationAge = (form) => {
+    const birthDate = getBirthDateFromForm(new FormData(form))
+    const age = getPatientAge(birthDate)
+    form.elements.birthDay.setCustomValidity(birthDate && age === null ? 'Enter a valid birth date on or before today.' : '')
+    setRegistrationAge(age)
+  }
   const nextRegistrationStep = (form) => {
+    if (!registrationAddress?.barangay) return
+    updateRegistrationAge(form)
     const fields = [...form.querySelectorAll('[data-registration-step="1"] input, [data-registration-step="1"] select')]
     if (fields.every((field) => field.reportValidity())) setRegistrationStep(2)
   }
   const [patientForReferral, setPatientForReferral] = useState(null)
   const [referralStep, setReferralStep] = useState(1)
+  const [hasOtherComplaint, setHasOtherComplaint] = useState(false)
+  const [selectedChiefComplaints, setSelectedChiefComplaints] = useState([])
+  const referralForm = useRef(null)
+  useEffect(() => {
+    const form = referralForm.current
+    if (!form) return
+    form.scrollTop = 0
+    form.querySelector('.bhc-referral-step:not([hidden]) h3')?.focus({ preventScroll: true })
+  }, [patientForReferral, referralStep])
+  const [referralSubmitError, setReferralSubmitError] = useState('')
+  const [submittingReferral, setSubmittingReferral] = useState(false)
   const [patientForEdit, setPatientForEdit] = useState(null)
   const [patients, setPatients] = useState([])
   const [patientAccount, setPatientAccount] = useState(null)
-  const [walkInPatientName, setWalkInPatientName] = useState('')
-  const walkInDialog = useRef(null)
-  useEffect(() => {
-    if (walkInPatientName && !walkInDialog.current?.open) walkInDialog.current?.showModal()
-  }, [walkInPatientName])
+  const [startingDistributionFor, setStartingDistributionFor] = useState(null)
+  const [distributionError, setDistributionError] = useState('')
   const [filters, setFilters] = useState({ gender: '', barangay: '' })
   const [searchKeyword, setSearchKeyword] = useState('')
   const [isLoadingPatients, setIsLoadingPatients] = useState(true)
   const [patientError, setPatientError] = useState('')
   const [selectedSpecialty, setSelectedSpecialty] = useState('Pedia')
+  const pediaAvailable = !(getPatientAge(patientForReferral?.dateOfBirth) > 18)
   const [diseases, setDiseases] = useState([])
-  const [puroks, setPuroks] = useState([])
-  const [isLoadingPuroks, setIsLoadingPuroks] = useState(false)
+
+  useEffect(() => {
+    if (!showAddPatient) return undefined
+    let active = true
+    const loadRegistrationAddress = async () => {
+      let barangay = ''
+      try {
+        const profile = await fetchCurrentStaffProfile()
+        if (!active) return
+        barangay = profile.barangay_designation?.trim() ||
+          profile.facility_detail?.name?.replace(/\s+(?:Barangay Health Center|BHC)$/i, '').trim() || ''
+        if (!barangay) {
+          setRegistrationAddress({ barangay, puroks: [], error: 'This BHC account needs an assigned barangay.' })
+          return
+        }
+        setRegistrationAddress({ barangay, puroks: null, error: '' })
+        const items = await fetchPuroks(barangay)
+        if (active) setRegistrationAddress({ barangay, puroks: items, error: '' })
+      } catch {
+        if (active) setRegistrationAddress({
+          barangay, puroks: [], error: barangay ? 'Unable to load puroks.' : 'Unable to load the assigned barangay.',
+        })
+      }
+    }
+    void loadRegistrationAddress()
+    return () => { active = false }
+  }, [showAddPatient, addressAttempt])
 
   useEffect(() => {
     let isMounted = true
@@ -174,45 +149,6 @@ function BHCPatientList({
       isMounted = false
     }
   }, [])
-
-  useEffect(() => {
-    let isMounted = true
-    const barangay = patientForReferral?.barangay
-
-    if (!barangay || barangay === 'No barangay') {
-      queueMicrotask(() => {
-        if (isMounted) {
-          setPuroks([])
-          setIsLoadingPuroks(false)
-        }
-      })
-      return undefined
-    }
-
-    const loadPuroks = async () => {
-      setIsLoadingPuroks(true)
-      try {
-        const backendPuroks = await fetchPuroks(barangay)
-        if (isMounted) {
-          setPuroks(backendPuroks)
-        }
-      } catch {
-        if (isMounted) {
-          setPuroks([])
-        }
-      } finally {
-        if (isMounted) {
-          setIsLoadingPuroks(false)
-        }
-      }
-    }
-
-    loadPuroks()
-
-    return () => {
-      isMounted = false
-    }
-  }, [patientForReferral])
 
   useEffect(() => {
     let isMounted = true
@@ -250,7 +186,7 @@ function BHCPatientList({
     return patients.filter((patient) =>
       (patientTab === 'all' || !referralsLoaded || (patientTab === 'current' ? latestReferrals.has(patient.id) : !latestReferrals.has(patient.id))) &&
       (!filters.gender || patient.gender === filters.gender) && (!filters.barangay || patient.barangay === filters.barangay) &&
-      [patient.name, patient.contactNumber, patient.barangay, patient.municipality]
+      [patient.name, patient.contactNumber, patient.barangay, patient.municipality, getPatientAccountCode(patient)]
         .some((value) => value.toLowerCase().includes(keyword)),
     )
   }, [patients, searchKeyword, filters, patientTab, latestReferrals, referralsLoaded])
@@ -265,32 +201,30 @@ function BHCPatientList({
     const timer = window.setInterval(load, 15000)
     return () => { active = false; window.clearInterval(timer) }
   }, [])
-  const pageCount = Math.max(1, Math.ceil(filteredPatients.length / 10))
-  const currentPage = Math.min(pageIndex, pageCount - 1)
-  const visiblePatients = filteredPatients.slice(currentPage * 10, currentPage * 10 + 10)
   const selectedPatient = filteredPatients.find((patient) => patient.id === selectedPatientId)
-  useEffect(() => {
-    const dialog = patientDetailsDialog.current
-    if (!selectedPatient || !dialog) return
-    const previouslyFocused = document.activeElement
-    dialog.showModal()
-    return () => {
-      dialog.close()
-      previouslyFocused?.focus()
-    }
-  }, [selectedPatient])
 
-  const chiefComplaintOptions = useMemo(() => {
-    const specialtyComplaints = chiefComplaintsBySpecialty[selectedSpecialty] || []
-    const diseaseOptions = diseases.map((disease) => disease.disease_name)
-    return getUniqueOptions([...specialtyComplaints, ...diseaseOptions])
-  }, [diseases, selectedSpecialty])
+  useEffect(() => {
+    if (patientCards.current) patientCards.current.scrollTop = 0
+  }, [patientTab, searchKeyword, filters])
+
+  const chiefComplaintGroups = useMemo(() => getChiefComplaintGroups(selectedSpecialty, diseases, selectedChiefComplaints),
+    [diseases, selectedSpecialty, selectedChiefComplaints])
+  const selectedComplaintKeys = new Set(selectedChiefComplaints.map((complaint) => complaint.trim().toLowerCase()))
+  const toggleChiefComplaint = (complaint, checked) => {
+    setSelectedChiefComplaints((current) => {
+      const remaining = current.filter((value) => value.trim().toLowerCase() !== complaint.trim().toLowerCase())
+      return checked ? [...remaining, complaint] : remaining
+    })
+    setReferralSubmitError('')
+  }
 
   const handleAddPatient = async (event) => {
     event.preventDefault()
+    if (registrationSaving) return
 
     const formData = new FormData(event.currentTarget)
-
+    setRegistrationSaving(true)
+    setRegistrationSaveError('')
     try {
       const createdPatient = await createPatient(formData)
       setPatients((currentPatients) => {
@@ -301,47 +235,64 @@ function BHCPatientList({
       onPatientSaved?.(createdPatient)
       setShowAddPatient(false)
       setPatientError('')
-    } catch {
-      setPatientError('Unable to save patient to the backend.')
+    } catch (error) {
+      setRegistrationSaveError(getApiErrorMessage(error, 'Unable to save the patient. Please try again.'))
+    } finally {
+      setRegistrationSaving(false)
     }
   }
 
   const handleSubmitReferral = async (event) => {
     event.preventDefault()
+    if (submittingReferral) return
+    const form = event.currentTarget
     if (referralStep === 1) {
+      const fields = form.querySelectorAll('.bhc-referral-step:not([hidden]) :is(input, textarea, select)')
+      if (![...fields].every((field) => field.reportValidity())) return
+    }
+    const formData = new FormData(form)
+    const otherComplaint = hasOtherComplaint ? formData.get('otherComplaint')?.trim() : ''
+    if (hasOtherComplaint && !otherComplaint) {
+      setReferralSubmitError('Enter the other complaint before continuing.')
+      return
+    }
+    const chiefComplaints = [...formData.getAll('chiefComplaint'), otherComplaint].filter(Boolean)
+    if (!chiefComplaints.length) { setReferralSubmitError('Select at least one chief complaint or enter another complaint.'); return }
+    if (referralStep === 1) {
+      setReferralSubmitError('')
       setReferralStep(2)
       return
     }
 
-    const formData = new FormData(event.currentTarget)
-    const chiefComplaint = formData.get('chiefComplaint') || 'For assessment'
-    const purokFid = formData.get('purokFid') || ''
-    const selectedPurok = puroks.find((purok) => String(purok.fid) === String(purokFid))
+    const chiefComplaint = chiefComplaints.join('; ')
     const referral = {
       patient: patientForReferral,
       destination: formData.get('destination') || 'Lucena City Health Office',
-      specialty: formData.get('specialty') || 'Pedia',
+      specialty: formData.get('specialty') || (pediaAvailable ? 'Pedia' : 'GP'),
       chiefComplaint,
+      chiefComplaints,
+      medicalHistory: formData.get('medicalHistory') || '',
+      bhcRecordedAt: new Date().toISOString(),
       referredBy: currentUserName,
       notes: formData.get('reasonForReferral') || chiefComplaint || 'No additional notes',
-      bp: formData.get('bp') || 'Not set',
-      temperature: formData.get('temperature') || 'Not set',
-      o2sat: formData.get('o2sat') || 'Not set',
-      weight: formData.get('weight') || 'Not set',
-      height: formData.get('height') || 'Not set',
-      respirationRate: formData.get('respirationRate') || 'Not set',
-      cardiacRate: formData.get('cardiacRate') || 'Not set',
+      bp: formData.get('bp'),
+      temperature: formData.get('temperature'),
+      o2sat: formData.get('o2sat'),
+      weight: formData.get('weight'),
+      height: formData.get('height'),
+      respirationRate: formData.get('respirationRate'),
+      cardiacRate: formData.get('cardiacRate'),
       ekonsultEncounter: formData.get('ekonsultEncounter') || 'No',
       visitNumber: formData.get('visitNumber') || 'Not indicated',
       profiledAtBhs: formData.get('profiledAtBhs') || 'No',
-      otherDiagnosis: chiefComplaint,
-      purokFid,
-      purokName: selectedPurok?.purok_name || '',
+      otherDiagnosis: '',
       callTakenBy: formData.get('callTakenBy') || '',
       date: new Date().toISOString(),
       status: 'Referred',
     }
 
+    setSubmittingReferral(true)
+    setReferralSubmitError('')
     try {
       const createdReferral = await createReferral(referral)
       onReferralSubmit({
@@ -353,8 +304,10 @@ function BHCPatientList({
       })
       setPatientForReferral(null)
       setPatientError('')
-    } catch {
-      setPatientError('Unable to submit referral to the backend.')
+    } catch (error) {
+      setReferralSubmitError(getApiErrorMessage(error, 'Unable to submit this referral. Please try again.'))
+    } finally {
+      setSubmittingReferral(false)
     }
   }
 
@@ -377,16 +330,19 @@ function BHCPatientList({
   }
 
   const handleWalkInDistribution = async (patient) => {
+    if (startingDistributionFor !== null) return
+    setStartingDistributionFor(patient.id)
+    setDistributionError('')
     try {
       const createdRequest = await createPatientMedicineRequest({
         patientId: patient.id,
         notes: `Walk-in medicine request encoded by ${currentUserName}.`,
       })
       onMedicineRequestCreated?.(createdRequest)
-      setPatientError('')
-      setWalkInPatientName(patient.name)
-    } catch {
-      setPatientError('Unable to create walk-in medicine request.')
+    } catch (error) {
+      setDistributionError(getApiErrorMessage(error, 'Unable to create walk-in medicine request.'))
+    } finally {
+      setStartingDistributionFor(null)
     }
   }
 
@@ -394,21 +350,53 @@ function BHCPatientList({
 
   return (
     <div className="bhc-patient-list-styled">
-      <dialog ref={walkInDialog} className="bhc-walk-in-dialog" aria-labelledby="bhc-walk-in-title" onClose={() => setWalkInPatientName('')}>
-        <header><h2 id="bhc-walk-in-title"><Check size={20} />Walk-in Request Added</h2><button type="button" aria-label="Close notification" onClick={() => walkInDialog.current.close()}><X size={18} /></button></header>
-        <p><strong>{walkInPatientName}</strong> was added to the medicine request list as Walk In.</p>
-        <footer><button type="button" onClick={() => walkInDialog.current.close()}>Close</button><button type="button" className="bhc-walk-in-go" onClick={() => { walkInDialog.current.close(); onOpenMedicineDistribution?.() }}><Pill size={15} />Go to Distribution Page</button></footer>
-      </dialog>
       <section className="bhc-patient-page bhc-patient-split">
         <article className="bhc-patient-list-panel">
-          <div className="bhc-list-topbar"><h1>Patient List</h1><button className="add-patient-button" type="button" onClick={() => { setRegistrationStep(1); setShowAddPatient(true) }}><UserPlus size={14} />Add Patient</button></div>
-          <div className="bhc-list-tabs" aria-label="BHC patient categories">{[['all', 'All Patients'], ['current', 'Current'], ['new', 'New']].map(([key, label]) => <button type="button" key={key} aria-pressed={patientTab === key} disabled={key !== 'all' && !referralsLoaded} onClick={() => { setPatientTab(key); setPageIndex(0) }}>{label}<span>{key === 'all' ? patients.length : !referralsLoaded ? '—' : patients.filter((patient) => key === 'current' ? latestReferrals.has(patient.id) : !latestReferrals.has(patient.id)).length}</span></button>)}</div>
+          <header className="bhc-page-heading track-chart-heading bhc-list-topbar">
+            <div>
+              <span>Patients</span>
+              <h1>Patient List</h1>
+              <p>View patient records and manage referrals.</p>
+            </div>
+            <button className="add-patient-button" type="button" onClick={() => {
+              setRegistrationStep(1)
+              setRegistrationAge(null)
+              setRegistrationAddress(null)
+              setRegistrationSaveError('')
+              setShowAddPatient(true)
+            }}>
+              <UserPlus size={14} />Add Patient
+            </button>
+          </header>
+          <div className="bhc-list-tabs" aria-label="BHC patient categories">
+            {[['all', 'All Patients'], ['current', 'Current'], ['new', 'New']].map(([key, label]) => (
+              <button type="button" key={key} aria-pressed={patientTab === key} disabled={key !== 'all' && !referralsLoaded} onClick={() => setPatientTab(key)}>
+                {label}
+                <span>{key === 'all' ? patients.length : !referralsLoaded ? '—' : patients.filter((patient) => key === 'current' ? latestReferrals.has(patient.id) : !latestReferrals.has(patient.id)).length}</span>
+              </button>
+            ))}
+          </div>
           {patientTab !== 'all' && <p className="bhc-list-tab-note">{patientTab === 'current' ? 'Patients with recorded referral history.' : 'Registered patients with no referral history.'}</p>}
-          <BHCFilterToolbar placeholder="Search patients..." value={searchKeyword} active={Object.values(filters).some(Boolean)}
-            onSearch={(value) => { setSearchKeyword(value); setPageIndex(0) }}>
-            <label>Sex<select value={filters.gender} onChange={(event) => { setFilters((current) => ({ ...current, gender: event.target.value })); setPageIndex(0) }}><option value="">All</option><option>Male</option><option>Female</option></select></label><label>Barangay<select value={filters.barangay} onChange={(event) => { setFilters((current) => ({ ...current, barangay: event.target.value })); setPageIndex(0) }}><option value="">All barangays</option>{[...new Set(patients.map((patient) => patient.barangay).filter(Boolean))].sort().map((barangay) => <option key={barangay}>{barangay}</option>)}</select></label><button className="bhc-list-filter-button" type="button" onClick={() => { setFilters({ gender: '', barangay: '' }); setPageIndex(0) }}>Clear Filters</button>
+          <BHCFilterToolbar placeholder="Search name, contact, barangay, or account code..." value={searchKeyword} active={Object.values(filters).some(Boolean)} onSearch={setSearchKeyword}>
+            <label>
+              Sex
+              <select value={filters.gender} onChange={(event) => setFilters({ ...filters, gender: event.target.value })}>
+                <option value="">All</option>
+                <option>Male</option>
+                <option>Female</option>
+              </select>
+            </label>
+            <label>
+              Barangay
+              <select value={filters.barangay} onChange={(event) => setFilters({ ...filters, barangay: event.target.value })}>
+                <option value="">All barangays</option>
+                {[...new Set(patients.map((patient) => patient.barangay).filter(Boolean))].sort().map((barangay) => <option key={barangay}>{barangay}</option>)}
+              </select>
+            </label>
+            <button className="bhc-list-filter-button" type="button" onClick={() => setFilters({ gender: '', barangay: '' })}>Clear Filters</button>
           </BHCFilterToolbar>
           {referralError && <p className="patient-alert" role="alert">{referralError}</p>}
+          {distributionError && <p className="patient-alert" role="alert">{distributionError}</p>}
           {isLoadingPatients ? (
             <div className="patient-alert">
               <AlertTriangle size={16} />
@@ -420,60 +408,50 @@ function BHCPatientList({
               {patientError}
             </div>
           ) : filteredPatients.length > 0 ? (
-            <div className="bhc-patient-table-wrap">
-              <table className="bhc-patient-table">
-                <thead>
-                  <tr>
-                    <th>Patient Name</th>
-                    <th>Contact Info</th>
-                    <th>Reason</th>
-                    <th>Recorded Time &amp; Date</th>
-                    <th>Action</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {visiblePatients.map((patient) => (
-                    <tr key={patient.id} className={selectedPatientId === patient.id ? 'is-selected' : ''} onClick={() => setSelectedPatientId(patient.id)}>
-                      <td>
-                        <button className="bhc-patient-identity" type="button" aria-label={`View details for ${patient.name}`} onClick={() => setSelectedPatientId(patient.id)}><span className="bhc-patient-initials" aria-hidden="true">{patient.name.split(' ').map((part) => part[0]).slice(0, 2).join('')}</span><strong>{patient.name}</strong></button>
-                        <span>{patient.age} · {patient.gender}</span>
-                      </td>
-                      <td><strong>{patient.contactNumber}</strong><span>{patient.barangay}</span></td>
-                      <td>{latestReferrals.get(patient.id)?.chiefComplaint || (referralError ? 'Unavailable' : 'No referral recorded')}</td>
-                      <td>{latestReferrals.get(patient.id)?.date ? <><strong>{new Date(latestReferrals.get(patient.id).date).toLocaleDateString('en-PH', { month: 'short', day: 'numeric', year: 'numeric' })}</strong><span>{new Date(latestReferrals.get(patient.id).date).toLocaleTimeString('en-PH', { hour: 'numeric', minute: '2-digit' })}</span></> : '—'}</td>
-                      <td>
-                        <div className="patient-row-actions" onClick={(event) => event.stopPropagation()}>
-
-                          <button
-                            className="refer-patient-button"
-                            type="button"
-                            onClick={() => {
-                              setSelectedSpecialty('Pedia')
-                              setReferralStep(1)
-                              setPatientForReferral(patient)
-                            }}
-                          >
-                            <Send size={13} />
-                            Refer
-                          </button>
-                          <button
-                            className="distribute-patient-button"
-                            type="button"
-                            onClick={() => handleWalkInDistribution(patient)}
-                          >
-                            <Pill size={13} />
-                            Distribute
-                          </button>
-                          <button className="edit-patient-button" type="button" onClick={() => setPatientForEdit(patient)}>
-                            <Edit size={13} />
-                            Edit
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+            <div ref={patientCards} className="bhc-scroll-cards" role="region" aria-label="Patient cards" tabIndex={0}>
+              <div className="bhc-card-table" role="table" aria-label="Patient list">
+                <BHCListHeader columns={['Patient', 'Date & Time', 'Actions']} />
+                {filteredPatients.map((patient) => (
+                  <PatientListCard
+                    key={patient.id}
+                    patient={patient}
+                    referral={latestReferrals.get(patient.id)}
+                    withColumnHeaders
+                    selected={selectedPatientId === patient.id}
+                    onSelect={() => setSelectedPatientId(patient.id)}
+                  >
+                    <button
+                      className="refer-patient-button"
+                      type="button"
+                      onClick={() => {
+                        setSelectedSpecialty(getPatientAge(patient.dateOfBirth) > 18 ? 'GP' : 'Pedia')
+                        setReferralStep(1)
+                        setReferralSubmitError('')
+                        setHasOtherComplaint(false)
+                        setSelectedChiefComplaints([])
+                        setPatientForReferral(patient)
+                      }}
+                    >
+                      <Send size={13} />
+                      Refer
+                    </button>
+                    <button
+                      className="distribute-patient-button"
+                      type="button"
+                      aria-haspopup="dialog"
+                      disabled={startingDistributionFor !== null}
+                      onClick={() => handleWalkInDistribution(patient)}
+                    >
+                      <Pill size={13} />
+                      {startingDistributionFor === patient.id ? 'Opening…' : 'Distribute'}
+                    </button>
+                    <button className="edit-patient-button" type="button" onClick={() => setPatientForEdit(patient)}>
+                      <Edit size={13} />
+                      Edit
+                    </button>
+                  </PatientListCard>
+                ))}
+              </div>
             </div>
           ) : (
             <div className="patient-alert">
@@ -481,28 +459,30 @@ function BHCPatientList({
               A patient not found!
             </div>
           )}
-          <footer className="bhc-list-pagination"><button type="button" disabled={!currentPage} onClick={() => setPageIndex(currentPage - 1)}>← Previous</button><nav aria-label="BHC patient pages">{Array.from({ length: pageCount }, (_, index) => index).filter((index) => index === 0 || index === pageCount - 1 || Math.abs(index - currentPage) <= 1).map((index, position, pages) => <span key={index}>{position > 0 && index - pages[position - 1] > 1 && <span aria-hidden="true">…</span>}<button type="button" aria-label={`Page ${index + 1}`} aria-current={index === currentPage ? 'page' : undefined} onClick={() => setPageIndex(index)}>{index + 1}</button></span>)}</nav><button type="button" disabled={currentPage >= pageCount - 1} onClick={() => setPageIndex(currentPage + 1)}>Next →</button></footer>
         </article>
-        {selectedPatient && <dialog ref={patientDetailsDialog} className="bhc-list-details bhc-patient-details-dialog" aria-labelledby="patient-details-title" onCancel={() => setSelectedPatientId(null)}><header><h2 id="patient-details-title">Patient Details</h2><button type="button" autoFocus aria-label="Close patient details" onClick={() => setSelectedPatientId(null)}><X size={18} /></button></header>
-          <div className="bhc-list-detail-identity"><span className="bhc-patient-initials" aria-hidden="true">{selectedPatient.name.split(' ').map((part) => part[0]).slice(0, 2).join('')}</span><div><h3>{selectedPatient.name}</h3><p>{selectedPatient.age} · {selectedPatient.gender}</p></div></div>
-          <h3>Latest Referral</h3><dl>{[['Reason', selectedReferral?.chiefComplaint], ['Assigned Doctor', selectedReferral?.assignedDoctor], ['Status', selectedReferral?.status], ['Recorded Date', selectedReferral?.date ? new Date(selectedReferral.date).toLocaleString('en-PH') : null]].map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value || (referralError ? 'Unavailable' : 'No referral recorded')}</dd></div>)}</dl>
-          <h3>Patient Information</h3><dl>{[['Contact Number', selectedPatient.contactNumber], ['Username', selectedPatient.username], ['Birth Date', selectedPatient.birthDate], ['Civil Status', selectedPatient.civilStatus], ['Barangay', selectedPatient.barangay], ['Municipality', selectedPatient.municipality], ['PhilHealth Status', selectedPatient.philHealthStatus], ['PhilHealth ID', selectedPatient.philHealthId]].map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value || 'Not provided'}</dd></div>)}</dl>
-          <h3>Medicines Received</h3>{selectedPatient.medicineDistributions?.length ? selectedPatient.medicineDistributions.map((item) => <article key={item.id}><strong>{item.medicineName}</strong><p>{item.quantity} issued · {item.distributedAt}</p><p>{item.instructions}</p></article>) : <p>No medicine distribution recorded.</p>}
-        </dialog>}
+        {selectedPatient && <BHCPatientDetailsDialog
+          key={selectedPatient.id}
+          patient={selectedPatient}
+          referral={selectedReferral}
+          referralsLoaded={referralsLoaded}
+          referralError={referralError}
+          onClose={() => setSelectedPatientId(null)}
+          onEdit={() => { setSelectedPatientId(null); setPatientForEdit(selectedPatient) }}
+        />}
       </section>
 
       {showAddPatient && (
         <div className="patient-modal-backdrop" role="presentation">
-          <section className="patient-modal bhc-add-patient-modal" role="dialog" aria-modal="true" aria-label="Add new patient form">
-            <header>
+          <section className="mc-modal patient-modal bhc-add-patient-modal" role="dialog" aria-modal="true" aria-label="Add new patient form">
+            <header className="mc-modal-header">
               <div><span className="bhc-form-eyebrow">Patient Registration</span><h2>Add New Patient</h2><p>Enter the patient’s details. Fields marked * are required.</p></div>
-              <button type="button" aria-label="Close add patient form" onClick={() => setShowAddPatient(false)}>
+              <button className="mc-modal-close" type="button" aria-label="Close add patient form" disabled={registrationSaving} onClick={() => setShowAddPatient(false)}>
                 <X size={18} />
               </button>
             </header>
 
             <PatientMembershipProvider>
-            <form ref={registrationForm} className="patient-form" noValidate onKeyDown={(event) => {
+            <form ref={registrationForm} className="mc-modal-form mc-modal-fields patient-form" noValidate onKeyDown={(event) => {
               if (event.key === 'Enter' && event.target.tagName !== 'BUTTON') event.preventDefault()
             }} onSubmit={(event) => {
               event.preventDefault()
@@ -511,7 +491,8 @@ function BHCPatientList({
               if (event.currentTarget.reportValidity()) handleAddPatient(event)
             }}>
               <ol className="bhc-registration-progress" aria-label="Registration steps"><li aria-current={registrationStep === 1 ? 'step' : undefined}><span>1</span>Personal Information</li><li aria-current={registrationStep === 2 ? 'step' : undefined}><span>2</span>PhilHealth Information</li></ol>
-              <section className="bhc-registration-step" data-registration-step="1" hidden={registrationStep !== 1}>
+              <section className="mc-modal-fields bhc-registration-step bhc-registration-intake" data-registration-step="1" hidden={registrationStep !== 1}>
+              <section className="bhc-registration-panel bhc-registration-personal">
               <div className="patient-registration-heading"><h3 className="bhc-form-section-title">Personal Information</h3><PatientIdScanner formRef={registrationForm} /></div>
               <label>
                 <span>First Name *</span>
@@ -531,7 +512,7 @@ function BHCPatientList({
               </label>
               <label>
                 <span>Birth Date *</span>
-                <div className="birth-date-fields">
+                <div className="birth-date-fields" onInput={(event) => updateRegistrationAge(event.target.form)}>
                   <select name="birthMonth" defaultValue="" aria-label="Birth month" required>
                     <option value="" disabled>Month</option>
                     {birthMonthOptions.map(([value, label]) => (
@@ -542,7 +523,11 @@ function BHCPatientList({
                   <input name="birthYear" type="number" min="1900" max="2100" placeholder="Year" aria-label="Birth year" required />
                 </div>
               </label>
-              <fieldset>
+              <label>
+                <span>Age</span>
+                <input type="text" readOnly value={registrationAge === null ? '' : `${registrationAge} ${registrationAge === 1 ? 'year' : 'years'} old`} placeholder="Based on birth date" />
+              </label>
+              <fieldset className="bhc-registration-sex">
                 <legend>Sex *</legend>
                 <label><input name="sex" type="radio" value="Male" required /> Male</label>
                 <label><input name="sex" type="radio" value="Female" /> Female</label>
@@ -556,14 +541,39 @@ function BHCPatientList({
                 </select>
               </label>
               </section>
-              <section className="bhc-registration-step" data-registration-step="2" hidden={registrationStep !== 2}>
+              <section className="bhc-registration-panel bhc-registration-address">
+                <h3 className="bhc-form-section-title">Address</h3>
+                <label><span>Province</span><input name="province" value="Quezon" readOnly /></label>
+                <label><span>City</span><input name="municipality" value="Lucena City" readOnly /></label>
+                <label className="bhc-registration-field-wide">
+                  <span>Barangay</span>
+                  <input name="barangay" value={registrationAddress?.barangay || ''} placeholder="Assigned barangay" readOnly />
+                </label>
+                <div className="bhc-registration-field-wide bhc-registration-purok">
+                  <span>Purok <small>(optional)</small></span>
+                  <SearchableReferralSelect name="purokFid" label="Purok"
+                    placeholder={!registrationAddress?.puroks ? 'Loading puroks…' : 'Search purok…'}
+                    disabled={!registrationAddress?.puroks?.length}
+                    items={(registrationAddress?.puroks || []).map((purok) => ({ value: String(purok.fid), label: purok.purok_name }))} />
+                </div>
+                {registrationAddress?.error ? <div className="bhc-registration-field-wide bhc-registration-address-status">
+                  <p role="alert">{registrationAddress.error}</p>
+                  <button className="mc-modal-button mc-modal-secondary" type="button" onClick={() => {
+                    setRegistrationAddress(null)
+                    setAddressAttempt((attempt) => attempt + 1)
+                  }}>Retry</button>
+                </div> : registrationAddress?.puroks?.length === 0 && <p className="bhc-registration-field-wide">No puroks are listed for this barangay.</p>}
+              </section>
+              </section>
+              <section className="mc-modal-fields bhc-registration-step" data-registration-step="2" hidden={registrationStep !== 2}>
                 <h3 className="bhc-form-section-title">PhilHealth Information</h3>
                 <PatientMembershipFields />
                 <DependentInformationFields />
               </section>
-              <div className="patient-form-actions">
-                {registrationStep === 2 && <button type="button" onClick={() => setRegistrationStep(1)}><ArrowLeft size={15} />Back</button>}
-                {registrationStep === 1 ? <button key="registration-next" className="bhc-registration-next" type="button" onClick={(event) => { event.preventDefault(); nextRegistrationStep(event.currentTarget.form) }}>Next</button> : <button key="registration-save" name="savePatient" type="submit"><Check size={15} />Save Patient</button>}
+              <div className="mc-modal-actions patient-form-actions">
+                {registrationSaveError && <p className="bhc-registration-save-error" role="alert">{registrationSaveError}</p>}
+                {registrationStep === 2 && <button className="mc-modal-button mc-modal-secondary" type="button" disabled={registrationSaving} onClick={() => setRegistrationStep(1)}><ArrowLeft size={15} />Back</button>}
+                {registrationStep === 1 ? <button key="registration-next" className="mc-modal-button mc-modal-primary bhc-registration-next" type="button" disabled={!registrationAddress?.barangay} onClick={(event) => nextRegistrationStep(event.currentTarget.form)}>Next</button> : <button className="mc-modal-button mc-modal-primary" key="registration-save" name="savePatient" type="submit" disabled={registrationSaving}><Check size={15} />{registrationSaving ? 'Saving…' : 'Save Patient'}</button>}
               </div>
             </form>
             </PatientMembershipProvider>
@@ -571,52 +581,14 @@ function BHCPatientList({
         </div>
       )}
 
-      {patientAccount && (
-        <div className="patient-modal-backdrop" role="presentation">
-          <section className="patient-modal" aria-label="Patient account details">
-            <header>
-              <h2>{patientAccount.wasExistingRecord ? 'Existing Patient Record' : 'Patient Account Created'}</h2>
-              <button type="button" aria-label="Close patient account details" onClick={() => setPatientAccount(null)}>
-                <X size={18} />
-              </button>
-            </header>
-
-            <div className="patient-account-details">
-              <div>
-                <span>Patient</span>
-                <strong>{patientAccount.name}</strong>
-              </div>
-              <div>
-                <span>Username</span>
-                <strong>{patientAccount.username}</strong>
-              </div>
-              <div>
-                <span>Password</span>
-                <strong>{patientAccount.generatedPassword || 'Existing account password was not changed'}</strong>
-              </div>
-              <div>
-                <span>Barangay</span>
-                <strong>{patientAccount.barangay}</strong>
-              </div>
-              <div className="full">
-                <span>Record Status</span>
-                <p>
-                  {patientAccount.wasExistingRecord
-                    ? 'A matching patient already exists, so the existing record was reused.'
-                    : 'A unique patient login was generated. Keep this password secure; it is shown only after creation.'}
-                </p>
-              </div>
-            </div>
-          </section>
-        </div>
-      )}
+      {patientAccount && <PatientAccountCreatedDialog patientAccount={patientAccount} onClose={() => setPatientAccount(null)} />}
 
       {patientForEdit && (
         <div className="patient-modal-backdrop" role="presentation">
-          <section className="patient-modal bhc-edit-patient-modal" role="dialog" aria-modal="true" aria-label="Edit patient form">
-            <header>
+          <section className="mc-modal patient-modal bhc-edit-patient-modal" role="dialog" aria-modal="true" aria-label="Edit patient form">
+            <header className="mc-modal-header">
               <h2>Edit Patient</h2>
-              <button type="button" aria-label="Close edit patient form" onClick={() => setPatientForEdit(null)}>
+              <button className="mc-modal-close" type="button" aria-label="Close edit patient form" onClick={() => setPatientForEdit(null)}>
                 <X size={18} />
               </button>
             </header>
@@ -641,7 +613,7 @@ function BHCPatientList({
             </div>
 
             <PatientMembershipProvider key={patientForEdit.id} patient={patientForEdit}>
-            <form className="patient-form patient-edit-form" onSubmit={handleUpdatePatient}>
+            <form className="mc-modal-form mc-modal-fields patient-form patient-edit-form" onSubmit={handleUpdatePatient}>
               <PatientMembershipFields />
               <label>
                 <span>Contact Number</span>
@@ -708,12 +680,12 @@ function BHCPatientList({
                 </select>
               </label>
               <DependentInformationFields />
-              <div className="patient-form-actions">
-                <button type="button" onClick={() => setPatientForEdit(null)}>
+              <div className="mc-modal-actions patient-form-actions">
+                <button className="mc-modal-button mc-modal-secondary" type="button" onClick={() => setPatientForEdit(null)}>
                   <ArrowLeft size={15} />
                   Back
                 </button>
-                <button type="submit">
+                <button className="mc-modal-button mc-modal-primary" type="submit">
                   <Check size={15} />
                   Save Changes
                 </button>
@@ -726,124 +698,196 @@ function BHCPatientList({
 
       {patientForReferral && (
         <div className="patient-modal-backdrop" role="presentation">
-          <section className="patient-modal referral-modal bhc-medical-referral" aria-label="Referral form">
-            <header>
+          <section className="mc-modal mc-modal-workflow patient-modal bhc-medical-referral" role="dialog" aria-modal="true" aria-labelledby="bhc-referral-title">
+            <header className="mc-modal-header">
               <div>
-                <span className="bhc-referral-eyebrow">Barangay Health Center · Lucena City</span>
-                <h2>Medical Referral Form</h2>
-                <p>Patient endorsement to the City Health Office</p>
+                <h2 id="bhc-referral-title">Medical Referral Form</h2>
+                <p>{patientForReferral.name} · Endorsement to the City Health Office</p>
               </div>
-              <button type="button" aria-label="Close referral form" onClick={() => setPatientForReferral(null)}>
-                <X size={18} />
+              <button className="mc-modal-close" type="button" aria-label="Close referral form" disabled={submittingReferral} onClick={() => setPatientForReferral(null)}>
+                <X size={18} aria-hidden="true" />
               </button>
             </header>
 
-            <form className="patient-form referral-form clinical-referral-form" onSubmit={handleSubmitReferral}>
-              <ol className="referral-steps" aria-label="Referral progress">
-                {['Patient & Referral Details', 'Vital Signs & Endorsement'].map((label, index) => (
-                  <li key={label} aria-current={referralStep === index + 1 ? 'step' : undefined}>
-                    <span>{index + 1}</span>{label}
-                  </li>
-                ))}
-              </ol>
-              <div className="referral-step-panel" hidden={referralStep !== 1}>
-              <div className="referral-form-summary">
-                <FileText size={18} />
-                <div>
-                  <strong>{patientForReferral.name}</strong>
-                  <span>{patientForReferral.gender} | {patientForReferral.age} | {patientForReferral.barangay}</span>
-                </div>
-              </div>
-              <section className="bhc-referral-patient-info" aria-label="Patient particulars"><h3>Patient Particulars</h3><dl>{[['Patient Name', patientForReferral.name], ['Age / Sex', `${patientForReferral.age} / ${patientForReferral.gender}`], ['Birth Date', patientForReferral.birthDate], ['Contact Number', patientForReferral.contactNumber], ['Address', [patientForReferral.barangay, patientForReferral.municipality].filter(Boolean).join(', ')], ['PhilHealth ID', patientForReferral.philHealthId || 'Not provided']].map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value || 'Not provided'}</dd></div>)}</dl></section>
+            <ol className="bhc-referral-steps" aria-label="Referral progress">
+              {['Patient & Referral Details', 'Vital Signs & Endorsement'].map((label, index) => (
+                <li key={label} aria-current={referralStep === index + 1 ? 'step' : undefined}>
+                  <span aria-hidden="true">{index + 1}</span>{label}
+                </li>
+              ))}
+            </ol>
 
-              <section className="clinical-form-section referral-purpose-section">
-                <h3>Referral for</h3>
-                <fieldset className="specialty-choice-group">
-                  <legend>Specialty</legend>
-                  {referralSpecialties.map((specialty) => (
-                    <label key={specialty}>
-                      <input
-                        name="specialty"
-                        type="radio"
-                        value={specialty}
-                        checked={selectedSpecialty === specialty}
-                        onChange={(event) => setSelectedSpecialty(event.target.value)}
-                      />
-                      {specialty === 'Other' ? 'Other (Pls. Indicate)' : specialty}
+            <form id="bhc-medical-referral-form" ref={referralForm} className="mc-modal-form mc-modal-scroll" onSubmit={handleSubmitReferral}>
+              <div className="mc-modal-workflow-grid bhc-referral-step" hidden={referralStep !== 1}>
+                <div className="mc-modal-workflow-column">
+                  <section className="mc-modal-panel bhc-referral-section" aria-labelledby="bhc-referral-patient-heading">
+                    <h3 className="mc-modal-panel-heading" id="bhc-referral-patient-heading" tabIndex={-1}>Patient Details</h3>
+                    <dl className="bhc-referral-patient-details">
+                      {[
+                        ['Age / Sex', `${patientForReferral.age} / ${patientForReferral.gender}`],
+                        ['Birth Date', patientForReferral.birthDate],
+                        ['Contact Number', patientForReferral.contactNumber],
+                        ['PhilHealth ID', patientForReferral.philHealthId],
+                      ].map(([label, value]) => (
+                        <div key={label}>
+                          <dt>{label}</dt>
+                          <dd>{value || 'Not provided'}</dd>
+                        </div>
+                      ))}
+                      <div className="bhc-referral-address">
+                        <dt>Address</dt>
+                        <dd>{[patientForReferral.purokName, patientForReferral.barangay, patientForReferral.municipality, patientForReferral.province].filter(Boolean).join(', ') || 'Not provided'}</dd>
+                      </div>
+                    </dl>
+                  </section>
+
+                  <section className="mc-modal-panel bhc-referral-section">
+                    <h3 className="mc-modal-panel-heading" id="bhc-referral-specialty-heading">Referral Specialty</h3>
+                    <fieldset className="bhc-referral-specialties" aria-labelledby="bhc-referral-specialty-heading">
+                      {referralSpecialties.filter((specialty) => specialty !== 'Pedia' || pediaAvailable).map((specialty) => (
+                        <label key={specialty}>
+                          <input
+                            name="specialty"
+                            type="radio"
+                            value={specialty}
+                            checked={selectedSpecialty === specialty}
+                            onChange={(event) => setSelectedSpecialty(event.target.value)}
+                          />
+                          {specialty === 'Other' ? 'Other (Pls. Indicate)' : specialty}
+                        </label>
+                      ))}
+                    </fieldset>
+                    {selectedSpecialty === 'Other' && (
+                      <label>
+                        <span>Other Specialty</span>
+                        <input name="otherSpecialty" type="text" placeholder="Indicate specialty" />
+                      </label>
+                    )}
+                  </section>
+
+                  <section className="mc-modal-panel bhc-referral-section">
+                    <label>
+                      <span>Medical History (BHC)</span>
+                      <textarea name="medicalHistory" rows="3" placeholder="Previous illnesses, allergies, operations, current medicines, and relevant history" />
                     </label>
-                  ))}
-                </fieldset>
-                {selectedSpecialty === 'Other' && (
-                  <label className="clinical-inline-field">
-                    <span>Other Specialty</span>
-                    <input name="otherSpecialty" type="text" placeholder="Indicate specialty" />
-                  </label>
-                )}
-              </section>
-
-              <section className="clinical-form-section referral-location-section">
-                <h3>Complaint & GIS Location</h3>
-                <label className="chief-complaint-select">
-                  <span>Chief Complaint/s</span>
-                  <SearchableReferralSelect key={`complaints-${patientForReferral.id}-${selectedSpecialty}`} name="chiefComplaint" label="Chief Complaints" placeholder="Search chief complaints..." required defaultValue={chiefComplaintOptions[0] || ''} items={chiefComplaintOptions.map((complaint) => ({ value: complaint, label: complaint }))} />
-                </label>
-                <label className="clinical-inline-field">
-                  <span>Purok for GIS</span>
-                  <SearchableReferralSelect key={`purok-${patientForReferral.id}`} name="purokFid" label="Purok for GIS" placeholder={isLoadingPuroks ? 'Loading puroks...' : 'Search purok...'} disabled={isLoadingPuroks} items={puroks.map((purok) => ({ value: String(purok.fid), label: purok.purok_name }))} />
-                </label>
-              </section>
-
-              </div>
-              <div className="referral-step-panel" hidden={referralStep !== 2}>
-              <section className="clinical-form-section referral-vitals-section">
-                <h3>Vital Signs</h3>
-                <div className="vital-signs-grid"><label><span>BP (mmHg)</span><input name="bp" type="text" placeholder="120/80" pattern="[0-9]{2,3}/[0-9]{2,3}" title="Use systolic/diastolic, for example 120/80" /></label><label><span>RR (breaths/min)</span><input name="respirationRate" type="number" placeholder="16" min="0" step="any" /></label><label><span>CR (bpm)</span><input name="cardiacRate" type="number" placeholder="72" min="0" step="any" /></label><label><span>Oxygen (%)</span><input name="o2sat" type="number" placeholder="98" min="0" step="any" max="100" /></label><label><span>Temp (&deg;C)</span><input name="temperature" type="number" placeholder="37" min="0" step="any" /></label><label><span>Weight (kg)</span><input name="weight" type="number" placeholder="60" min="0" step="any" /></label><label><span>Height (cm)</span><input name="height" type="number" placeholder="160" min="0" step="any" /></label></div>
-              </section>
-
-              <section className="clinical-form-section referral-profile-section">
-                <h3>eKonsult / BHS Profile</h3>
-                <div className="clinical-radio-row">
-                  <fieldset>
-                    <legend>First encounter to eKonsult?</legend>
-                    <label><input name="ekonsultEncounter" type="radio" value="Yes" /> Yes</label>
-                    <label><input name="ekonsultEncounter" type="radio" value="No" defaultChecked /> No</label>
-                  </fieldset>
-                  <label>
-                    <span>Number of Visit</span>
-                    <input name="visitNumber" type="number" min="1" placeholder="if no" />
-                  </label>
-                  <fieldset>
-                    <legend>Profiled at BHS?</legend>
-                    <label><input name="profiledAtBhs" type="radio" value="Yes" /> Yes</label>
-                    <label><input name="profiledAtBhs" type="radio" value="No" defaultChecked /> No</label>
-                  </fieldset>
+                  </section>
                 </div>
-              </section>
 
-              <section className="clinical-form-section referred-by-section">
-                <label className="clinical-line-field">
-                  <span>Referred by</span>
-                  <input name="referredBy" type="text" value={currentUserName} readOnly required />
-                </label>
-              </section>
+                <section className="mc-modal-panel bhc-referral-section">
+                  <h3 className="mc-modal-panel-heading">Complaint</h3>
+                  <fieldset className="bhc-referral-complaints" aria-describedby="bhc-referral-complaint-help">
+                    <legend>Chief Complaint/s</legend>
+                    <p id="bhc-referral-complaint-help">Select all that apply. Checked complaints are kept when changing specialty.</p>
+                    {[
+                      ['related', `Associated with ${selectedSpecialty}`, chiefComplaintGroups.related],
+                      ['other', 'Other complaints', chiefComplaintGroups.other],
+                    ].map(([group, title, complaints]) => (
+                      <div key={group} className={`bhc-referral-complaint-group ${group}`} role="group" aria-labelledby={`bhc-complaints-${group}`}>
+                        <div className="bhc-referral-complaint-group-heading">
+                          <h4 id={`bhc-complaints-${group}`} aria-live={group === 'related' ? 'polite' : undefined}>{title}</h4>
+                          <span>{complaints.length}</span>
+                        </div>
+                        {group === 'related' && !complaints.length && <p className="bhc-referral-complaint-empty">No preset complaints for this specialty. Choose below or specify another complaint.</p>}
+                        <div className="bhc-referral-complaint-options">
+                          {complaints.map((complaint) => (
+                            <label key={complaint}>
+                              <input type="checkbox" name="chiefComplaint" value={complaint}
+                                checked={selectedComplaintKeys.has(complaint.trim().toLowerCase())}
+                                onChange={(event) => toggleChiefComplaint(complaint, event.target.checked)} />
+                              <span>{complaint}</span>
+                            </label>
+                          ))}
+                          {group === 'other' && <label>
+                            <input type="checkbox" checked={hasOtherComplaint} onChange={(event) => {
+                              setHasOtherComplaint(event.target.checked)
+                              setReferralSubmitError('')
+                            }} />
+                            <span>Other Complaint</span>
+                          </label>}
+                        </div>
+                      </div>
+                    ))}
+                  </fieldset>
 
-              <div className="patient-form-actions">
-                <button type="button" onClick={() => setReferralStep(1)}>
-                  <ArrowLeft size={15} />
+                  {hasOtherComplaint && <label>
+                    <span>Specify Other Complaint *</span>
+                    <input name="otherComplaint" maxLength={150} required onInput={(event) => {
+                      if (event.currentTarget.value.trim()) setReferralSubmitError('')
+                    }} />
+                  </label>}
+                </section>
+              </div>
+
+              <div className="mc-modal-workflow-column bhc-referral-step" hidden={referralStep !== 2}>
+                <section className="mc-modal-panel bhc-referral-section">
+                  <h3 className="mc-modal-panel-heading" tabIndex={-1}>Vital Signs</h3>
+                  <div className="bhc-referral-recorded-fields">
+                    <label>
+                      <span>BHC recorded date &amp; time *</span>
+                      <RecordedDateTimeInput name="bhcRecordedAt" automatic />
+                    </label>
+                    <label>
+                      <span>Recorded / prepared by</span>
+                      <input value={currentUserName} readOnly />
+                    </label>
+                  </div>
+                  <div className="bhc-referral-vitals-grid">
+                    <label><span>BP (mmHg) *</span><input name="bp" type="text" placeholder="120/80" pattern="[0-9]{2,3}/[0-9]{2,3}" title="Use systolic/diastolic, for example 120/80" required /></label>
+                    <label><span>RR (breaths/min) *</span><input name="respirationRate" type="number" placeholder="16" min="0" step="any" required /></label>
+                    <label><span>CR (bpm) *</span><input name="cardiacRate" type="number" placeholder="72" min="0" step="any" required /></label>
+                    <label><span>Oxygen (%) *</span><input name="o2sat" type="number" placeholder="98" min="0" step="any" max="100" required /></label>
+                    <label><span>Temp (&deg;C) *</span><input name="temperature" type="number" placeholder="37" min="0" step="any" required /></label>
+                    <label><span>Weight (kg) *</span><input name="weight" type="number" placeholder="60" min="0" step="any" required /></label>
+                    <label><span>Height (cm) *</span><input name="height" type="number" placeholder="160" min="0" step="any" required /></label>
+                  </div>
+                </section>
+
+                <section className="mc-modal-panel bhc-referral-section">
+                  <h3 className="mc-modal-panel-heading">eKonsult / BHS Profile</h3>
+                  <div className="bhc-referral-profile-fields">
+                    <fieldset className="bhc-referral-radio-options">
+                      <legend>First encounter to eKonsult?</legend>
+                      <label><input name="ekonsultEncounter" type="radio" value="Yes" /> Yes</label>
+                      <label><input name="ekonsultEncounter" type="radio" value="No" defaultChecked /> No</label>
+                    </fieldset>
+                    <label>
+                      <span>Number of Visit</span>
+                      <input name="visitNumber" type="number" min="1" placeholder="if no" />
+                    </label>
+                    <fieldset className="bhc-referral-radio-options">
+                      <legend>Profiled at BHS?</legend>
+                      <label><input name="profiledAtBhs" type="radio" value="Yes" /> Yes</label>
+                      <label><input name="profiledAtBhs" type="radio" value="No" defaultChecked /> No</label>
+                    </fieldset>
+                  </div>
+                  <label>
+                    <span>Referred by</span>
+                    <input name="referredBy" type="text" value={currentUserName} readOnly required />
+                  </label>
+                </section>
+              </div>
+            </form>
+
+            <footer className="mc-modal-actions">
+              {referralSubmitError && <p role="alert">{referralSubmitError}</p>}
+              {referralStep === 2 && (
+                <button className="mc-modal-button mc-modal-secondary" type="button" disabled={submittingReferral} onClick={() => {
+                  setReferralSubmitError('')
+                  setReferralStep(1)
+                }}>
+                  <ArrowLeft size={15} aria-hidden="true" />
                   Back
                 </button>
-                <button type="submit">
-                  <Send size={15} />
-                  Submit Referral
-                </button>
-              </div>
-              </div>
-              {referralStep === 1 && (
-                <div className="patient-form-actions">
-                  <button type="submit">Next</button>
-                </div>
               )}
-            </form>
+              {referralStep === 2 ? (
+                <button className="mc-modal-button mc-modal-primary" type="submit" form="bhc-medical-referral-form" disabled={submittingReferral}>
+                  <Send size={15} aria-hidden="true" />
+                  {submittingReferral ? 'Submitting…' : 'Submit Referral'}
+                </button>
+              ) : (
+                <button className="mc-modal-button mc-modal-primary" type="submit" form="bhc-medical-referral-form" formNoValidate>Next</button>
+              )}
+            </footer>
           </section>
         </div>
       )}

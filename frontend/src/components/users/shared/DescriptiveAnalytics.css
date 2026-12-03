@@ -1,0 +1,53 @@
+.aw-descriptive .aw-descriptive-filters .aw-scope-fields { grid-template-columns: repeat(4, minmax(0, 1fr)); max-width: none; }
+.aw-descriptive .aw-descriptive-scope { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; color: var(--aw-muted); font-size: 13px; }
+.aw-descriptive .aw-descriptive-scope > span:nth-child(2) { display: inline-flex; gap: 6px; align-items: center; margin-left: auto; }
+.aw-descriptive .aw-metric:hover { border-color: var(--aw-line); box-shadow: none; }
+.aw-descriptive .aw-metric .aw-disease-metric { font-size: 22px; overflow-wrap: anywhere; }
+.aw-descriptive .aw-descriptive-grid { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); grid-template-areas: 'locations locations' 'trend diseases' 'records records'; gap: 18px; min-width: 0; }
+.aw-descriptive .aw-descriptive-locations { grid-area: locations; }
+.aw-descriptive .aw-descriptive-trend { grid-area: trend; }
+.aw-descriptive .aw-descriptive-diseases { grid-area: diseases; }
+.aw-descriptive .aw-descriptive-records { grid-area: records; }
+.aw-descriptive .aw-case-bars { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; max-height: 340px; overflow-y: auto; }
+.aw-descriptive .aw-case-bars button { display: grid; grid-template-columns: minmax(120px, .35fr) minmax(60px, 1fr) minmax(45px, auto); gap: 14px; align-items: center; width: 100%; min-height: 44px; padding: 9px 4px; text-align: left; color: var(--aw-ink); background: transparent; border: 0; border-radius: 5px; font-size: 14px; }
+.aw-descriptive .aw-case-bars button:hover, .aw-descriptive .aw-case-bars button[aria-pressed='true'] { background: #f0f7fd; }
+.aw-descriptive .aw-case-bar-label { overflow-wrap: anywhere; }
+.aw-descriptive .aw-case-bar-track { display: block; height: 21px; }
+.aw-descriptive .aw-case-bar-track > i { display: block; min-width: 0; height: 100%; background: #1975ba; border-radius: 4px; }
+.aw-descriptive .aw-case-bars strong { font-size: 14px; font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; }
+.aw-descriptive .aw-descriptive-diseases .aw-case-bars button { grid-template-columns: minmax(90px, .85fr) minmax(45px, 1fr) auto; gap: 10px; }
+.aw-descriptive .aw-descriptive-trend .analytics-chart-scroll { margin-top: 0; }
+.aw-descriptive .aw-descriptive-records .analytics-table-scroll { max-height: 440px; overflow: auto; }
+.aw-descriptive .aw-descriptive-records .aw-table { min-width: 620px; font-variant-numeric: tabular-nums; }
+.aw-descriptive .aw-descriptive-records .aw-table th { position: sticky; top: 0; z-index: 1; background: #edf5fc; }
+.aw-descriptive .aw-descriptive-records td:nth-child(n+3), .aw-descriptive .aw-descriptive-records th:nth-child(n+3) { text-align: right; }
+.aw-descriptive .aw-descriptive-monthly { margin-top: 20px; padding-top: 18px; border-top: 1px solid var(--aw-line); }
+.aw-descriptive .aw-descriptive-monthly h3 { font-size: 15px; margin: 0 0 12px; }
+.aw-descriptive .aw-descriptive-note { display: flex; align-items: flex-start; gap: 8px; color: var(--aw-muted); font-size: 12px; }
+.aw-descriptive .aw-descriptive-note svg { flex: none; margin-top: 2px; }
+.aw-descriptive .aw-bhc-activity { display: grid; gap: 14px; }
+.aw-descriptive .aw-bhc-activity-heading h2 { margin: 2px 0 4px; color: var(--aw-ink); font-size: 20px; line-height: 1.35; }
+.aw-descriptive .aw-bhc-activity-heading p { margin: 0; color: var(--aw-muted); font-size: 13px; }
+.aw-descriptive .aw-bhc-activity-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 14px; }
+.aw-descriptive .aw-bhc-activity-card .analytics-table-scroll { max-height: 300px; overflow: auto; }
+.aw-descriptive .aw-bhc-activity-card .aw-table td:last-child,
+.aw-descriptive .aw-bhc-activity-card .aw-table th:last-child { text-align: right; font-variant-numeric: tabular-nums; }
+.aw-descriptive .aw-bhc-monthly .analytics-table-scroll { max-height: 440px; overflow: auto; }
+.aw-descriptive .aw-bhc-monthly .aw-table { min-width: 760px; font-variant-numeric: tabular-nums; }
+.aw-descriptive .aw-bhc-monthly .aw-table td:nth-child(n+2),
+.aw-descriptive .aw-bhc-monthly .aw-table th:nth-child(n+2) { text-align: right; }
+.aw-descriptive .analytics-advisory-guidance { grid-column: 1 / -1; margin: 0; color: #536d84; font-size: 12px; }
+@container analytics (max-width: 1100px) {
+  .aw-descriptive .aw-descriptive-filters .aw-scope-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@container analytics (max-width: 750px) {
+  .aw-descriptive .aw-descriptive-grid { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'locations' 'trend' 'diseases' 'records'; }
+  .aw-descriptive .aw-bhc-activity-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@container analytics (max-width: 530px) {
+  .aw-descriptive .aw-descriptive-filters .aw-scope-fields { grid-template-columns: minmax(0, 1fr); }
+  .aw-descriptive .aw-descriptive-scope > span:nth-child(2) { margin-left: 0; }
+  .aw-descriptive .aw-case-bars button { grid-template-columns: minmax(80px, .7fr) minmax(40px, 1fr) auto; gap: 9px; }
+  .aw-descriptive .aw-case-bars, .aw-descriptive .aw-case-bars button { font-size: 13px; }
+  .aw-descriptive .aw-metric .aw-disease-metric { font-size: 19px; }
+}

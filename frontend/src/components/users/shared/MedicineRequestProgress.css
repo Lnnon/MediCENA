@@ -1,0 +1,47 @@
+.medicine-request-steps {
+  --step-size: 28px;
+  display: grid;
+  grid-template-columns: repeat(var(--step-count, 4), minmax(0, 1fr));
+  margin: 0;
+  padding: 16px 10px;
+  list-style: none;
+}
+.medicine-request-steps li {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 7px;
+  min-width: 0;
+  padding-inline: 3px;
+  color: #4b637a;
+  font-size: 11px;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.medicine-request-steps li + li::before {
+  position: absolute;
+  top: calc(var(--step-size) / 2 - 1px);
+  inset-inline: -50% 50%;
+  height: 2px;
+  background: #d8e2ec;
+  content: "";
+}
+.medicine-request-steps li[data-reached="true"]::before { background: #187b47; }
+.medicine-request-step-number {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  width: var(--step-size);
+  height: var(--step-size);
+  place-items: center;
+  border-radius: 50%;
+  background: #e2eaf2;
+  color: #41586e;
+  font-size: 12px;
+  font-weight: 700;
+}
+.medicine-request-steps :is([data-reached="true"], [aria-current="step"]) .medicine-request-step-number { background: #187b47; color: #fff; }
+.medicine-request-steps [aria-current="step"] { color: #185e3c; font-weight: 700; }
+.medicine-request-decline-notes { white-space:pre-wrap; overflow-wrap:anywhere; }
+.medicine-request-closed { margin:14px; padding:12px; background:#fff0f0; color:#a83333; border-radius:6px; font-size:13px; }

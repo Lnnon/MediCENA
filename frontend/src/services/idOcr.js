@@ -1,12 +1,54 @@
+import { loadLocalOcrEngine } from './localOcrEngine.js'
+
+export async function createIdOcrWorker(logger = () => {}) {
+  let createWorker
+  try {
+    ;({ createWorker } = await loadLocalOcrEngine())
+  } catch (error) {
+    throw new Error('The ID reader could not load. Check your connection, then choose Read Again or Read ID to retry. You can also enter the details manually.', { cause: error })
+  }
+  const base = `${import.meta.env?.BASE_URL || '/'}ocr`
+  return createWorker('eng', 1, {
+    workerPath: `${base}/worker.min.js`,
+    corePath: `${base}/core`,
+    langPath: `${base}/lang-lstm`,
+    cachePath: 'medicena-ocr-lstm-v1',
+    workerBlobURL: false,
+    logger,
+    errorHandler: () => {},
+  })
+}
+
+export function splitStaffName(fullName) {
+  const parts = fullName.trim().split(/\s+/).filter(Boolean)
+  const comma = fullName.indexOf(',')
+  let firstNameParts = parts
+  let lastName = ''
+  if (comma > 0) {
+    lastName = fullName.slice(0, comma).trim()
+    firstNameParts = fullName.slice(comma + 1).trim().split(/\s+/).filter(Boolean)
+  } else if (parts.length > 1) {
+    const surnameStart = parts.findIndex((part, index) =>
+      index > 0 && index < parts.length - 1 && /^(de|dela|del|dos|san|santa|van|von)$/i.test(part))
+    lastName = parts.splice(surnameStart === -1 ? parts.length - 1 : surnameStart).join(' ')
+  }
+  const middleInitial = firstNameParts.length > 1 && /^\p{L}\.?$/u.test(firstNameParts.at(-1))
+    ? firstNameParts.pop().charAt(0).toUpperCase() : ''
+  return { first_name: firstNameParts.join(' '), middle_initial: middleInitial, last_name: lastName }
+}
+
 export const ID_TYPES = [
-  ['philid', 'National ID (PhilID)'], ['ephilid', 'ePhilID / Digital National ID'],
-  ['senior', 'Senior Citizen ID (OSCA)'], ['philhealth', 'PhilHealth ID'],
-  ['license', "Driver's License"], ['passport', 'Philippine Passport'],
-  ['umid', 'UMID / SSS ID'], ['pwd', 'PWD ID'], ['postal', 'Postal ID'],
-  ['prc', 'PRC ID'], ['barangay', 'Barangay ID'], ['other', 'Other Government-Issued ID'],
+  ['philid', 'National ID (PhilID)'],
+  ['ephilid', 'ePhilID'],
+  ['voter', "Voter's ID"],
+  ['philhealth', 'PhilHealth ID'],
 ]
 
 const MONTHS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC']
+const printedPhilHealthNumber = /\b\d{2}\s*[-–—]\s*(?:\d\s*){8,9}[-–—]\s*\d\b/
+const printedPhilHealthSex = /\b(FEMALE|MALE|BABAE|LALAKI)\b/i
+const philHealthAddressWords = /\b(?:PHILHEALTH|HEALTH|INSURANCE|BARANGAY|BRGY|SUBDIVISION|PRK|PUROK|STREET|MUNICIPALITY|PROVINCE|CITY|ECONOMY)\b/i
+
 export function parseIdDate(value) {
   const text = String(value || '').toUpperCase().replace(/,/g, ' ').trim()
   let year, month, day
@@ -29,6 +71,37 @@ export function parseIdDate(value) {
   const date = new Date(+year, +month - 1, +day)
   if (!month || date.getFullYear() !== +year || date.getMonth() !== +month - 1 || date.getDate() !== +day || date > new Date()) return ''
   return `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`
+}
+
+function philHealthGivenNames(givenNames, middleName = '') {
+  if (middleName) return { firstName: givenNames, middleName }
+  const words = givenNames.trim().split(/\s+/).filter(Boolean)
+  return words.length > 1
+    ? { firstName: words.slice(0, -1).join(' '), middleName: words.at(-1) }
+    : { firstName: givenNames, middleName: '' }
+}
+
+function readPhilHealthDetails(lines, cleanName) {
+  const birthRows = lines.map((line) => {
+    const birthDate = parseIdDate(line)
+    const sex = line.match(printedPhilHealthSex)?.[1].toUpperCase()
+    return birthDate && sex ? { birthDate, sex: ['FEMALE', 'BABAE'].includes(sex) ? 'Female' : 'Male' } : null
+  })
+  const numberRow = lines.findIndex((line) => printedPhilHealthNumber.test(line))
+  const detectedBirth = birthRows.find(Boolean) || {}
+
+  for (const [index, line] of lines.entries()) {
+    const value = line.replace(printedPhilHealthNumber, '').replace(/^[\s|:;_*«»]+|[\s|:;_*«»]+$/g, '').trim()
+    const nearNumber = numberRow >= 0 && index >= numberRow && index <= numberRow + 2
+    const birth = birthRows[index + 1] || (nearNumber ? birthRows[index - 1] : null)
+    if (!nearNumber && !birth) continue
+    const parts = value.split(',').map((part) => cleanName(part.trim()))
+    if (parts.length < 2 || parts.length > 3 || !parts.every((part) => /\p{L}/u.test(part)) ||
+        philHealthAddressWords.test(value)) continue
+    const [lastName, firstName, middleName = ''] = parts
+    return { lastName, ...philHealthGivenNames(firstName, middleName), ...detectedBirth, ...birth }
+  }
+  return detectedBirth
 }
 
 export function parseGovernmentId(text, type) {
@@ -147,16 +220,116 @@ export function parseGovernmentId(text, type) {
   if (['license', 'senior', 'philhealth', 'pwd', 'barangay'].includes(type) && !result.lastName && !result.firstName) {
     const fullName = find('name\\b|full name\\b')
     const parts = fullName.split(',').map((part) => part.trim())
-    if (parts.length === 2) { result.lastName = cleanName(parts[0]); result.firstName = cleanName(parts[1]) }
+    if (parts.length === 2) {
+      result.lastName = cleanName(parts[0])
+      if (type === 'philhealth') Object.assign(result, philHealthGivenNames(cleanName(parts[1]), result.middleName))
+      else result.firstName = cleanName(parts[1])
+    }
   }
-  // Do not infer names from passport MRZ or unlabeled layout positions.
+  if (type !== 'passport' && !result.firstName && !result.lastName) {
+    const fullName = (type === 'voter' && find("voter(?:['’]?s)?\\s*name\\b"))
+      || find('(?:full|employee|cardholder)?\\s*name\\b')
+    const parts = fullName.split(',').map((part) => part.trim())
+    if (parts.length === 3 && parts.every((part) => cleanName(part))) {
+      [result.lastName, result.firstName, result.middleName] = parts
+    } else if (parts.length === 2 && parts.every((part) => cleanName(part))) {
+      [result.lastName, result.firstName] = parts
+      if (type === 'philhealth') Object.assign(result, philHealthGivenNames(result.firstName, result.middleName))
+    } else if (cleanName(fullName) && fullName.trim().split(/\s+/).length >= 2) {
+      const suggestion = splitStaffName(fullName)
+      result.firstName = suggestion.first_name
+      result.lastName = suggestion.last_name
+      result.middleName = suggestion.middle_initial
+      result.nameNeedsReview = true
+    }
+  }
+  if (type === 'philhealth') {
+    // Green PhilHealth cards print surname, given names and birth details
+    // below the number, usually without field labels.
+    const printed = readPhilHealthDetails(lines, cleanName)
+    for (const [key, value] of Object.entries(printed)) result[key] ||= value
+    const number = String(text || '').match(printedPhilHealthNumber)
+    if (number) result.philHealthId = number[0].replace(/\D/g, '')
+  }
+  // Contact information comes only from explicit contact labels.
   const printedContact = find('contact(?: number| no\\.?)?\\b|mobile(?: number| no\\.?)?\\b|telephone\\b|tel\\b')
-  const digits = printedContact.replace(/[ ()-]/g, '')
+  const rawDigits = printedContact.replace(/[ ()-]/g, '')
+  const digits = /^\+?639\d{9}$/.test(rawDigits) ? '0' + rawDigits.replace(/^\+?63/, '') : rawDigits
   result.contactNumber = /^\d{1,11}$/.test(digits) ? digits : ''
   return result
 }
 
-export const OCR_FIELD_LABELS = { firstName: 'First Name', middleName: 'Middle Name', lastName: 'Last Name', contactNumber: 'Contact Number', birthDate: 'Birth Date' }
+const staffPositionLine = /^(?:(?:administrative|medical|dental|health|nursing|laboratory|sanitation)\s+(?:officer|assistant|aide|technologist)|pharmacist|doctor|physician|dentist|nurse|midwife|opd personnel|barangay health (?:worker|nurse))(?:\s+(?:[IVX]{1,5}|\d{1,2}))?$/i
+const staffOrganizationWords = /\b(?:name|office|department|republic|philippines|philippine|government|city|lucena|identification|employee|staff|position|designation|administrative|officer|pharmacist|doctor|nurse|midwife|signature|validity|expiration)\b/i
+
+function readStaffCardLayout(lines, cleanName) {
+  const officeLine = lines.find((line) => /^c[i1l]ty\s+hea[li1]th\s+[o0]ff[i1l]ce\b/i.test(line)) || ''
+  const office = officeLine && !/^city health office\b/i.test(officeLine)
+    ? officeLine.replace(/^c[i1l]ty\s+hea[li1]th\s+[o0]ff[i1l]ce/i, 'City Health Office') : officeLine
+  const position = lines.find((line) => staffPositionLine.test(line)) || ''
+  // Lucena portrait cards print the name above an LC-prefixed number, often
+  // with no field labels. The prefix and organization/title anchor the row;
+  // headings and arbitrary unlabelled text must never become a person's name.
+  for (const [index, line] of lines.entries()) {
+    const localId = line.match(/\bL[ \t]*C[ \t:.-]*((?:[0-9OIl|][ \t]*){8,20})(?![A-Z0-9])/i)
+    const choId = line.match(/\bCHO[-–—][A-Z0-9][A-Z0-9–—-]{1,78}\b/i)
+    if (!localId && !choId) continue
+    const identifier = localId ? `LC${localId[1].replace(/\s/g, '').toUpperCase().replace(/[O]/g, '0').replace(/[IL|]/g, '1')}` : choId[0].replace(/[–—]/g, '-')
+    const result = { staff_id_number: identifier, office, position }
+    if (!office && !position && !lines.some((row) => /\b(?:city government|city health|employee|staff)\b/i.test(row))) return result
+    const beforeId = line.slice(0, (localId || choId).index).replace(/[|:;_-]+$/g, '').trim()
+    const previous = lines[index - 1] || ''
+    const previousTwo = lines[index - 2] || ''
+    const endsWithInitial = (value) => /(?:^|\s)\p{L}\.?$/u.test(value)
+    const candidates = [
+      ...(beforeId && endsWithInitial(previous) ? [`${previous} ${beforeId}`] : []),
+      ...(previous && endsWithInitial(previousTwo) ? [`${previousTwo} ${previous}`] : []),
+      beforeId, previous,
+    ]
+    for (const value of candidates) {
+      const candidate = value.replace(/^[\s|:;_*«»]+|[\s|:;_*«»]+$/g, '').trim()
+      if (!/^[\p{L} ,.'-]{3,150}$/u.test(candidate) || staffOrganizationWords.test(candidate) || (endsWithInitial(candidate) && !candidate.includes(','))) continue
+      const names = splitStaffName(candidate)
+      if (!cleanName(names.first_name) || !cleanName(names.last_name) || names.last_name.length < 2) continue
+      return { ...result, ...names, nameNeedsReview: true }
+    }
+    return result
+  }
+  return { office, position }
+}
+
+export function parseStaffId(text) {
+  const lines = String(text || '').split(/\r?\n/).map((line) => line.replace(/\s+/g, ' ').trim()).filter(Boolean)
+  const headings = /^(?:(?:full|employee|first|given|middle|last|sur|family)\s*names?|name|(?:staff|employee)?\s*id(?:\s*(?:no\.?|number))?|office|unit|department|position|role|designation)\b/i
+  const read = (labels) => {
+    for (let index = 0; index < lines.length; index++) {
+      const match = lines[index].match(new RegExp(`^(?:${labels})\\b\\s*[:.#-]?\\s*(.*)$`, 'i'))
+      if (!match) continue
+      if (match[1]) return match[1].trim()
+      if (lines[index + 1] && !headings.test(lines[index + 1])) return lines[index + 1]
+    }
+    return ''
+  }
+  const parsed = parseGovernmentId(text, 'other')
+  const fullName = read('full\\s*name|employee\\s*name|cardholder\\s*name|name')
+  const suggested = splitStaffName(fullName)
+  const name = (value) => /^[\p{L} .'-]{1,150}$/u.test(value || '') && !staffOrganizationWords.test(value) ? value : ''
+  const layout = readStaffCardLayout(lines, name)
+  const middle = name(parsed.middleName) || name(read('middle\\s*(?:name|initial)|m\\.?i\\.?'))
+  const identifier = String(text || '').match(/\b(CHO[-–—][A-Z0-9][A-Z0-9–—-]{1,78})\b/i)?.[1]?.replace(/[–—]/g, '-')
+    || read('(?:staff|employee)\\s*(?:id|number|no\\.?)|id\\s*(?:no\\.?|number)?') || layout.staff_id_number || ''
+  return {
+    first_name: name(read('given\\s*names?|first\\s*names?')) || name(suggested.first_name) || name(parsed.firstName) || layout.first_name || '',
+    middle_initial: (middle || suggested.middle_initial || layout.middle_initial || '').replace(/[^\p{L}]/gu, '').slice(0, 1).toUpperCase(),
+    last_name: name(parsed.lastName) || name(suggested.last_name) || layout.last_name || '',
+    staff_id_number: /^[A-Z0-9][A-Z0-9 /._-]{0,79}$/i.test(identifier) ? identifier : '',
+    office: (read('office|unit|department') || layout.office || '').slice(0, 150),
+    position: (read('position|role|designation') || layout.position || '').slice(0, 150),
+    ...(parsed.nameNeedsReview || layout.nameNeedsReview ? { nameNeedsReview: true } : {}),
+  }
+}
+
+export const OCR_FIELD_LABELS = { firstName: 'First Name', middleName: 'Middle Name', lastName: 'Last Name', contactNumber: 'Contact Number', birthDate: 'Birth Date', sex: 'Sex', philHealthId: 'PhilHealth Number' }
 export function registrationValues(fields) {
   const { birthDate, ...values } = fields
   if (birthDate) {
@@ -164,6 +337,14 @@ export function registrationValues(fields) {
     Object.assign(values, { birthYear, birthMonth, birthDay: String(Number(birthDay)) })
   }
   return values
+}
+
+export function hasIdFieldConflicts(form, fields) {
+  const normalize = (value) => value.trim().toUpperCase().replace(/\s+/g, ' ')
+  return Object.entries(registrationValues(fields)).some(([name, value]) => {
+    const current = form.elements.namedItem(name)?.value
+    return current && value && normalize(current) !== normalize(value)
+  })
 }
 
 export function applyIdFields(form, fields, replaceExisting = false) {

@@ -1,11 +1,13 @@
 import api, { getShared } from '../api'
+import { getStoredUser } from './authUser'
+import { filterNotificationsForRole } from './notificationCategories'
 
-export const mapNotification = (notification) => ({
+const mapNotification = (notification) => ({
   id: notification.id,
   type: notification.notification_type,
   title: notification.title,
   message: notification.message,
-  targetPage: notification.target_page || 'dashboard',
+  targetPage: notification.target_page || 'notifications',
   objectType: notification.object_type || '',
   objectId: notification.object_id || null,
   read: Boolean(notification.is_read),
@@ -15,8 +17,9 @@ export const mapNotification = (notification) => ({
 })
 
 export const fetchNotifications = async () => {
+  const role = getStoredUser()?.role
   const response = await getShared('notifications/')
-  return response.data.map(mapNotification)
+  return filterNotificationsForRole(response.data.map(mapNotification), role)
 }
 
 export const markNotificationRead = async (notificationId) => {
@@ -26,11 +29,10 @@ export const markNotificationRead = async (notificationId) => {
 }
 
 export const markNotificationsRead = async (notifications) => {
-  await Promise.all(
-    notifications
-      .filter((notification) => !notification.read && Number.isInteger(Number(notification.id)))
-      .map((notification) => markNotificationRead(notification.id)),
-  )
+  const unreadIds = new Set(notifications.filter((item) => !item.read).map((item) => item.id))
+  const savedIds = [...unreadIds].map(Number).filter((id) => Number.isSafeInteger(id) && id > 0)
+  if (savedIds.length) await api.patch('notifications/mark-read/', { ids: savedIds })
+  return unreadIds
 }
 
 export const fetchNotificationPreferences = async () => (await api.get('notifications/preferences/')).data

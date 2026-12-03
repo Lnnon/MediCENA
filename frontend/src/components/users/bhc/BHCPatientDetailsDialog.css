@@ -1,0 +1,60 @@
+body .mc-modal.bhc-patient-details-dialog.bhc-patient-tabbed-dialog {
+  width: min(960px, calc(100vw - 48px)) !important;
+  height: min(690px, calc(100dvh - 48px));
+  min-height: 0;
+  max-height: calc(100dvh - 48px) !important;
+  overflow: hidden !important;
+}
+
+body .mc-modal.bhc-patient-tabbed-dialog > .mc-modal-header { position: static; margin: 0; }
+.bhc-patient-tabbed-dialog .bhc-patient-detail-identity { display: flex; align-items: center; gap: 14px; padding: 16px 24px; }
+.bhc-patient-tabbed-dialog .bhc-patient-detail-identity > div { min-width: 0; }
+.bhc-patient-tabbed-dialog .bhc-patient-detail-avatar { display: grid; place-items: center; flex: 0 0 48px; width: 48px; height: 48px; border-radius: 50%; background: #e8f3fd; color: #176baf; font-size: 16px; font-weight: 600; }
+.bhc-patient-tabbed-dialog .bhc-patient-detail-identity h3 { margin: 0 0 3px; color: #183953; font-size: 19px; font-weight: 650; overflow-wrap: anywhere; text-transform: uppercase; }
+.bhc-patient-tabbed-dialog .bhc-patient-detail-identity p { margin: 0; color: #60758b; font-size: 13px; }
+.bhc-patient-tabbed-dialog .bhc-patient-detail-location { display: flex; align-items: baseline; gap: 5px; margin-top: 4px !important; }
+.bhc-patient-tabbed-dialog .bhc-patient-detail-location svg { align-self: center; flex-shrink: 0; color: #176baf; }
+.bhc-patient-tabbed-dialog .bhc-patient-detail-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 24px; border-bottom: 1px solid #d3e2ee; }
+.bhc-patient-tabbed-dialog .bhc-patient-detail-tabs button { min-width: 0; min-height: 44px; padding: 10px 13px; border: 0; border-bottom: 2px solid transparent; background: transparent; color: #60758b; font: inherit; font-size: 14px; font-weight: 500; cursor: pointer; }
+.bhc-patient-tabbed-dialog .bhc-patient-detail-tabs button[aria-selected='true'] { border-bottom-color: #176baf; color: #176baf; background: #f0f7fd; }
+.bhc-patient-tabbed-dialog .bhc-patient-detail-tabs button:hover { color: #176baf; background: #f5faff; }
+body .mc-modal.bhc-patient-tabbed-dialog > .bhc-patient-detail-content { flex: 1 1 auto; min-height: 0; padding: 16px 24px 18px; overflow: auto; overscroll-behavior: contain; }
+.bhc-patient-tabbed-dialog .bhc-patient-detail-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 16px; }
+.bhc-patient-tabbed-dialog .bhc-patient-detail-stack { display: grid; gap: 16px; }
+.bhc-patient-tabbed-dialog .bhc-patient-detail-section { min-width: 0; border: 1px solid #d3e2ee; border-radius: 10px; background: #fff; }
+.bhc-patient-tabbed-dialog .bhc-patient-detail-wide { grid-column: 1 / -1; }
+.bhc-patient-tabbed-dialog .bhc-patient-detail-section > h3 { display: flex; align-items: center; gap: 8px; margin: 0; padding: 10px 15px; border-bottom: 1px solid #d3e2ee; border-radius: 10px 10px 0 0; background: #f5f9fd; color: #183953; font-size: 14px; font-weight: 600; }
+.bhc-patient-tabbed-dialog .bhc-patient-detail-section > h3 svg { flex-shrink: 0; color: #176baf; }
+.bhc-patient-tabbed-dialog .bhc-patient-detail-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin: 0; padding: 16px; }
+.bhc-patient-tabbed-dialog .bhc-patient-detail-fields > div { min-width: 0; }
+.bhc-patient-tabbed-dialog .bhc-patient-detail-fields dt { margin: 0 0 5px; color: #60758b; font-size: 13px; }
+.bhc-patient-tabbed-dialog .bhc-patient-detail-fields dd { margin: 0; color: #183953; font-size: 14px; font-weight: 500; overflow-wrap: anywhere; }
+.bhc-patient-tabbed-dialog .bhc-patient-detail-empty { display: flex; align-items: center; gap: 12px; min-height: 100px; padding: 20px 16px; }
+.bhc-patient-tabbed-dialog .bhc-patient-detail-empty > svg { flex-shrink: 0; color: #176baf; }
+.bhc-patient-tabbed-dialog .bhc-patient-detail-empty strong { color: #183953; font-size: 14px; font-weight: 500; }
+.bhc-patient-tabbed-dialog .bhc-patient-detail-empty p { margin: 4px 0 0; color: #60758b; font-size: 13px; }
+.bhc-patient-tabbed-dialog .bhc-patient-detail-history, .bhc-patient-tabbed-dialog .bhc-patient-detail-loading { margin: 0; padding: 16px; color: #405b72; font-size: 14px; white-space: pre-wrap; }
+.bhc-patient-tabbed-dialog .bhc-patient-detail-error { margin: 0; padding: 12px 16px; border: 1px solid #edc5ce; border-radius: 8px; background: #fff4f6; color: #973246; }
+.bhc-patient-tabbed-dialog .bhc-patient-detail-medicines { display: grid; gap: 12px; padding: 16px; }
+.bhc-patient-tabbed-dialog .bhc-patient-detail-medicine { padding: 16px; border: 1px solid #d3e2ee; border-radius: 8px; }
+.bhc-patient-tabbed-dialog .bhc-patient-detail-medicine h4 { margin: 0; color: #183953; font-size: 15px; font-weight: 600; text-transform: uppercase; overflow-wrap: anywhere; }
+.bhc-patient-tabbed-dialog .bhc-patient-detail-medicine p { margin: 4px 0 0; color: #60758b; font-size: 13px; }
+.bhc-patient-tabbed-dialog .bhc-patient-detail-medicine .bhc-patient-detail-fields { padding: 14px 0 0; }
+.bhc-patient-tabbed-dialog .clinical-vital-history { margin: 0; }
+body .mc-modal.bhc-patient-tabbed-dialog > .mc-modal-actions { position: static; }
+
+@media (max-width: 767px) {
+  body .mc-modal.bhc-patient-details-dialog.bhc-patient-tabbed-dialog { width: calc(100vw - 24px) !important; height: min(740px, calc(100dvh - 24px)); min-height: 0; max-height: calc(100dvh - 24px) !important; }
+  .bhc-patient-tabbed-dialog .bhc-patient-detail-identity { padding: 16px; }
+  .bhc-patient-tabbed-dialog .bhc-patient-detail-tabs { margin: 0 16px; }
+  .bhc-patient-tabbed-dialog .bhc-patient-detail-tabs button { flex: 1 1 120px; padding: 10px 7px; font-size: 13px; }
+  body .mc-modal.bhc-patient-tabbed-dialog > .bhc-patient-detail-content { padding: 16px; }
+}
+
+@media (max-width: 640px) {
+  .bhc-patient-tabbed-dialog .bhc-patient-detail-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 380px) {
+  .bhc-patient-tabbed-dialog .bhc-patient-detail-fields { grid-template-columns: minmax(0, 1fr); }
+}

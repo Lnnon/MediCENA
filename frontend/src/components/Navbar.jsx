@@ -1,5 +1,5 @@
 import { Menu, X } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import logo from '../assets/logo.png'
 
 const MailIcon = () => (
@@ -51,8 +51,34 @@ const navItems = [
   'Links',
 ]
 
-function Navbar() {
+function Navbar({ onSignIn }) {
   const [isMenuOpen, setIsMenuOpen] = useState(false)
+  const [activeSection, setActiveSection] = useState(() => window.location.hash.slice(1) || 'home')
+  const menu = useRef(null)
+  const sectionId = (item) => item.toLowerCase().replaceAll(' ', '-')
+  const selectSection = (item) => {
+    setActiveSection(sectionId(item))
+    menu.current?.close()
+  }
+
+  useEffect(() => {
+    const updateSection = () => setActiveSection(window.location.hash.slice(1) || 'home')
+    const compact = window.matchMedia('(max-width: 1024px), (max-width: 1366px) and (pointer: coarse)')
+    const closeOnDesktop = () => { if (!compact.matches) menu.current?.close() }
+    window.addEventListener('hashchange', updateSection)
+    compact.addEventListener('change', closeOnDesktop)
+    return () => {
+      window.removeEventListener('hashchange', updateSection)
+      compact.removeEventListener('change', closeOnDesktop)
+    }
+  }, [])
+
+  useEffect(() => {
+    if (!isMenuOpen) return undefined
+    const previous = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => { document.body.style.overflow = previous }
+  }, [isMenuOpen])
 
   return (
     <>
@@ -90,48 +116,44 @@ function Navbar() {
 
       <nav className="navbar" aria-label="Primary navigation">
         <div className="navbar-inner">
-          <a className="brand" href="#home" aria-label="MediFLOW home">
+          <a className="brand" href="#home" aria-label="MediCENA home" onClick={() => selectSection('Home')}>
             <img src={logo} alt="" />
           </a>
 
-          <button
-            className="landing-menu-button"
-            type="button"
-            aria-expanded={isMenuOpen}
-            aria-controls="landing-navigation"
-            onClick={() => setIsMenuOpen((current) => !current)}
-          >
-            <Menu size={18} />
-            Menu
-          </button>
-          <button
-            className={`mobile-nav-backdrop ${isMenuOpen ? 'is-open' : ''}`}
-            type="button"
-            aria-label="Close navigation menu"
-            onClick={() => setIsMenuOpen(false)}
-          />
-
-          <ul className={`nav-menu ${isMenuOpen ? 'is-open' : ''}`} id="landing-navigation">
-            <li className="mobile-sidebar-header">
-              <span>Menu</span>
-              <button type="button" aria-label="Close menu" onClick={() => setIsMenuOpen(false)}>
-                <X size={18} />
-              </button>
-            </li>
+          <ul className="nav-menu landing-desktop-menu" id="landing-navigation">
             {navItems.map((item) => (
               <li key={item}>
                 <a
-                  className={item === 'Home' ? 'active' : ''}
-                  href={`#${item.toLowerCase().replaceAll(' ', '-')}`}
-                  onClick={() => setIsMenuOpen(false)}
+                  className={sectionId(item) === activeSection ? 'active' : ''}
+                  aria-current={sectionId(item) === activeSection ? 'location' : undefined}
+                  href={`#${sectionId(item)}`}
+                  onClick={() => selectSection(item)}
                 >
                   {item}
                 </a>
               </li>
             ))}
           </ul>
+          <div className="landing-nav-actions">
+            <button className="landing-signin" type="button" onClick={onSignIn}>Sign In</button>
+            <button className="landing-menu-toggle" type="button" aria-label="Open navigation menu"
+              aria-expanded={isMenuOpen} aria-haspopup="dialog" aria-controls="landing-mobile-menu"
+              onClick={() => { menu.current.showModal(); setIsMenuOpen(true) }}>
+              <Menu size={21} aria-hidden="true" />
+            </button>
+          </div>
         </div>
       </nav>
+      <dialog ref={menu} className="landing-menu-dialog" id="landing-mobile-menu" aria-labelledby="landing-menu-title"
+        onClose={() => setIsMenuOpen(false)} onClick={(event) => { if (event.target === event.currentTarget) menu.current.close() }}>
+        <div className="landing-menu-content">
+          <header><h2 id="landing-menu-title">Explore MediCENA</h2><button type="button" aria-label="Close navigation menu" onClick={() => menu.current.close()}><X size={22} /></button></header>
+          <nav aria-label="Mobile page sections">
+            {navItems.map((item) => <a key={item} href={`#${sectionId(item)}`} aria-current={sectionId(item) === activeSection ? 'location' : undefined} onClick={() => selectSection(item)}>{item}</a>)}
+          </nav>
+          <button className="landing-signin" type="button" onClick={() => { menu.current.close(); onSignIn() }}>Sign In</button>
+        </div>
+      </dialog>
     </>
   )
 }

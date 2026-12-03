@@ -1,3 +1,4 @@
+import StatusBadge from '../shared/StatusBadge'
 import DashboardMapPreview from '../shared/DashboardMapPreview'
 import DashboardAnalyticsPreview from '../shared/DashboardAnalyticsPreview'
 import '../shared/MedicalWorkspace.css'
@@ -19,18 +20,23 @@ import { fetchMedicineInventory, fetchMedicineRequestsForBhc } from '../../../se
 import { fetchNotifications, markNotificationRead, markNotificationsRead } from '../../../services/notifications'
 import { fetchPatients } from '../../../services/patients'
 import { fetchReferrals } from '../../../services/referrals'
-import { fetchOutbreakAnalytics, fetchPurokDiseaseMap } from '../../../services/gis'
+import { fetchMonitoringPreview, fetchPurokDiseaseMap } from '../../../services/gis'
 import BHCNavbar from './BHCNavbar'
+import CompactDashboardHero from '../shared/CompactDashboardHero'
 import BHCMedicineInventory from './BHCMedicineInventory'
 import BHCMedicineDistribution from './BHCMedicineDistribution'
 import BHCMedicineRequests from './BHCMedicineRequests'
 import BHCPatientList from './BHCPatientList'
+import { BHCMedicalReferralStub } from './BHCReferralStub'
 import BHCReferredPatients from './BHCReferredPatients'
 import BHCSettings from './BHCSettings'
-import BHCTrackPatients from './BHCTrackPatients'
+import TrackPatients from '../shared/TrackPatients'
 import CHOHealthMap from '../cho/CHOHealthMap'
+import ForecastPanel from '../shared/ForecastPanel'
+import DiseaseAlertDialog from '../shared/DiseaseAlertDialog'
 import OutbreakAnalyticsPage, { OutbreakAnalyticsDetailPage } from '../shared/OutbreakAnalyticsPage'
 import NotificationsPage from '../shared/NotificationsPage'
+import { usePageNavigation } from '../shared/pageNavigation'
 import ProfilePage from '../shared/ProfilePage'
 import ReportsPage from '../shared/ReportsPage'
 import pollWhileVisible from '../shared/pollWhileVisible'
@@ -92,10 +98,17 @@ const formatShortDate = (value) => {
 }
 
 function BHCDashboard({ onLogout }) {
-  const [page, setPage] = useState('dashboard')
+  const [page, setPage] = usePageNavigation('dashboard', { role: 'bhc' })
   const showOverview = page === 'dashboard'
+  const [distributionLaunch, setDistributionLaunch] = useState({ revision: 0, tab: 'pending', referralId: null, walkInRequest: null })
+  const [inventoryLaunch, setInventoryLaunch] = useState({ revision: 0, lotId: null })
+  const [healthMapScope, setHealthMapScope] = useState({ barangay: '', diseaseId: '' })
+  const [diseaseAlertNotification, setDiseaseAlertNotification] = useState(null)
   const [analyticsDetailType, setAnalyticsDetailType] = useState('gis-cases')
+  const [analyticsDetailFilters, setAnalyticsDetailFilters] = useState({})
+  const [analyticsFilters, setAnalyticsFilters] = useState({})
   const [submittedReferrals, setSubmittedReferrals] = useState([])
+  const [referralStub, setReferralStub] = useState(null)
   const [medicineRequests, setMedicineRequests] = useState([])
   const [patients, setPatients] = useState([])
   const [inventory, setInventory] = useState([])
@@ -106,6 +119,7 @@ function BHCDashboard({ onLogout }) {
   const hasLoadedReferrals = useRef(false)
   const hasReportedReferralSyncError = useRef(false)
   const knownMedicineRequestIds = useRef(new Set())
+  const medicineRequestWriteVersion = useRef(0)
   const hasLoadedMedicineRequests = useRef(false)
   const hasReportedMedicineSyncError = useRef(false)
   const currentUserName = useMemo(() => getUserDisplayName(getStoredUser()), [])
@@ -133,7 +147,7 @@ function BHCDashboard({ onLogout }) {
     const loadMonitoringPreviews = async () => {
       const [backendMapPreview, backendAnalyticsPreview] = await Promise.all([
         fetchPurokDiseaseMap().catch(() => ({ features: [] })),
-        fetchOutbreakAnalytics().catch(() => null),
+        fetchMonitoringPreview().catch(() => null),
       ])
 
       if (!isMounted) return
@@ -236,9 +250,10 @@ function BHCDashboard({ onLogout }) {
     let isMounted = true
 
     const loadMedicineRequests = async () => {
+      const version = medicineRequestWriteVersion.current
       try {
         const backendRequests = await fetchMedicineRequestsForBhc()
-        if (!isMounted) return
+        if (!isMounted || version !== medicineRequestWriteVersion.current) return
 
         setMedicineRequests(backendRequests)
 
@@ -251,7 +266,9 @@ function BHCDashboard({ onLogout }) {
                 type: 'medicine',
                 title: 'Medicine request synced',
                 message: `${request.medicineName} request is now in your request tracker.`,
-                targetPage: 'medicineRequests',
+                targetPage: request.patientRequestId ? 'medicineDistribution' : 'medicineRequests',
+                objectType: 'medicine_request',
+                objectId: request.backendId,
               })
             })
         }
@@ -290,10 +307,12 @@ function BHCDashboard({ onLogout }) {
       message: `${patientName} was referred by ${referral.referredBy || currentUserName}.`,
       targetPage: 'referred',
     })
-    setPage('referred')
+    setReferralStub(referral)
+    setPage('referred', { loading: false })
   }
 
   const handleMedicineRequestSubmit = (request) => {
+    medicineRequestWriteVersion.current += 1
     setMedicineRequests((currentRequests) => [request, ...currentRequests])
     knownMedicineRequestIds.current.add(request.backendId || request.id)
     addNotification({
@@ -315,6 +334,7 @@ function BHCDashboard({ onLogout }) {
   }
 
   const handleMedicineRequestUpdated = (updatedRequest) => {
+    medicineRequestWriteVersion.current += 1
     setMedicineRequests((currentRequests) =>
       currentRequests.map((request) =>
         (request.backendId || request.id) === (updatedRequest.backendId || updatedRequest.id)
@@ -326,8 +346,15 @@ function BHCDashboard({ onLogout }) {
       type: 'medicine',
       title: 'Medicine request updated',
       message: `${updatedRequest.medicineName} is now ${updatedRequest.status}.`,
-      targetPage: 'medicineRequests',
+      targetPage: updatedRequest.patientRequestId ? 'medicineDistribution' : 'medicineRequests',
+      objectType: 'medicine_request',
+      objectId: updatedRequest.backendId,
     })
+  }
+
+  const openMedicineDistribution = ({ tab = 'pending', referralId = null, walkInRequest = null } = {}) => {
+    setDistributionLaunch((current) => ({ revision: current.revision + 1, tab, referralId, walkInRequest }))
+    setPage('medicineDistribution', { loading: !walkInRequest })
   }
 
   const handlePatientMedicineRequestCreated = (request) => {
@@ -337,6 +364,7 @@ function BHCDashboard({ onLogout }) {
       message: `${request.patientName} was added to the medicine request list.`,
       targetPage: 'medicineDistribution',
     })
+    openMedicineDistribution({ walkInRequest: request })
   }
 
   const handlePatientSaved = (patient) => {
@@ -376,29 +404,60 @@ function BHCDashboard({ onLogout }) {
       return nextNotifications
     })
     markNotificationRead(notification.id).catch(() => null)
-    setPage(notification.targetPage || 'dashboard')
+    if (['surveillance_signal', 'demo_surveillance_signal'].includes(notification.objectType)) {
+      setDiseaseAlertNotification(notification)
+      return
+    }
+    const { objectType, objectId, targetPage } = notification
+    const isPatientReferral = targetPage === 'patientMedicineRequests' || (
+      objectType === 'medicine_request' && (targetPage === 'medicineDistribution' || medicineRequests.some(
+        (request) => request.patientRequestId && String(request.backendId) === String(objectId),
+      ))
+    )
+    if (objectType === 'inventory_expiry' && objectId) {
+      setInventoryLaunch((current) => ({ revision: current.revision + 1, lotId: objectId }))
+      setPage('inventory')
+    } else if (isPatientReferral) {
+      openMedicineDistribution({ tab: 'pharmacy', referralId: objectId })
+    } else if (targetPage === 'medicineDistribution') {
+      openMedicineDistribution()
+    } else {
+      setPage(targetPage || 'dashboard')
+    }
   }
 
-  const handleMarkAllNotificationsRead = () => {
-    markNotificationsRead(notifications).catch(() => null)
+  const openHealthMap = ({ barangay = '', diseaseId = '' } = {}) => {
+    setHealthMapScope({ barangay, diseaseId: String(diseaseId || '') })
+    setPage('healthMap')
+  }
+
+  const openAlertOnMap = (alert) => {
+    setDiseaseAlertNotification(null)
+    openHealthMap({ barangay: alert.barangay, diseaseId: alert.disease_id })
+  }
+
+  const handleMarkAllNotificationsRead = async () => {
+    const readIds = await markNotificationsRead(notifications)
     setNotifications((currentNotifications) => {
-      const nextNotifications = currentNotifications.map((notification) => ({ ...notification, read: true }))
+      const nextNotifications = currentNotifications.map((item) => readIds.has(item.id) ? { ...item, read: true } : item)
       saveStoredBhcNotifications(nextNotifications)
       return nextNotifications
     })
   }
 
-  const openAnalyticsDetail = (detailType) => {
+  const openAnalyticsDetail = (detailType, filters) => {
     setAnalyticsDetailType(detailType)
+    setAnalyticsDetailFilters(filters || {})
     setPage('analyticsDetail')
   }
 
   const unreadCount = notifications.filter((notification) => !notification.read).length
   const activeReferrals = submittedReferrals.filter((referral) => !['completed', 'cancelled'].includes(referral.status))
+  const supplyRequests = medicineRequests.filter((request) => !request.patientRequestId)
   const dashboardStats = [
     { label: 'Registered Patients', value: patients.length, icon: Users, tone: 'blue' },
     { label: 'Active Referrals', value: activeReferrals.length, icon: Ambulance, tone: 'teal' },
-    { label: 'Medicine Requests', value: medicineRequests.length, icon: PackagePlus, tone: 'aqua' },
+    { label: 'Medicine Requests', value: supplyRequests.length, icon: PackagePlus, tone: 'aqua' },
     { label: 'Inventory Items', value: inventory.length, icon: Pill, tone: 'navy' },
     { label: 'Completed Referrals', value: submittedReferrals.filter((referral) => referral.status === 'completed').length, icon: FileCheck2, tone: 'green' },
   ]
@@ -412,10 +471,12 @@ function BHCDashboard({ onLogout }) {
   const analyticsScopeLabel = analyticsPreview?.scope?.is_barangay_scoped && analyticsPreview?.scope?.barangay
     ? analyticsPreview.scope.barangay
     : 'Lucena City'
+  const hasScrollableCards = ['patients', 'referred', 'trackPatients', 'inventory', 'medicineDistribution', 'medicineRequests'].includes(page)
 
   return (
     <div className="medical-workspace bhc-shell">
       <BHCNavbar
+        activePage={['analyticsDetail', 'stockAnalytics'].includes(page) ? 'analytics' : page}
         currentUserName={currentUserName}
         notifications={notifications}
         unreadCount={unreadCount}
@@ -423,10 +484,13 @@ function BHCDashboard({ onLogout }) {
         onOpenPatients={() => setPage('patients')}
         onOpenTrackPatients={() => setPage('trackPatients')}
         onOpenReferred={() => setPage('referred')}
-        onOpenInventory={() => setPage('inventory')}
-        onOpenMedicineDistribution={() => setPage('medicineDistribution')}
+        onOpenInventory={() => {
+          if (inventoryLaunch.lotId) setInventoryLaunch((current) => ({ revision: current.revision + 1, lotId: null }))
+          setPage('inventory')
+        }}
+        onOpenMedicineDistribution={openMedicineDistribution}
         onOpenMedicineRequests={() => setPage('medicineRequests')}
-        onOpenHealthMap={() => setPage('healthMap')}
+        onOpenHealthMap={() => openHealthMap()}
         onOpenAnalytics={() => setPage('analytics')}
         onOpenReports={() => setPage('reports')}
         onOpenProfile={() => setPage('profile')}
@@ -434,9 +498,12 @@ function BHCDashboard({ onLogout }) {
         onLogout={onLogout}
         onNotificationOpen={handleNotificationOpen}
         onViewAllNotifications={() => setPage('notifications')}
+        onMarkAllRead={handleMarkAllNotificationsRead}
       />
 
-      <main id="bhc-dashboard" className={`bhc-main ${page === 'patients' ? 'bhc-patients-main' : ''}`}>
+      <main id="bhc-dashboard" className={`bhc-main${hasScrollableCards ? ' bhc-scroll-list-main' : ''}${page === 'patients' ? ' bhc-patients-main' : ''}`}>
+        {page === 'dashboard' && <CompactDashboardHero role="bhc"
+          onNavigate={(target) => target === 'medicineDistribution' ? openMedicineDistribution() : setPage(target)} />}
         {page === 'patients' ? (
           <BHCPatientList
             currentUserName={currentUserName}
@@ -445,51 +512,55 @@ function BHCDashboard({ onLogout }) {
             onPatientUpdated={handlePatientUpdated}
             onReferralSubmit={handleReferralSubmit}
             onMedicineRequestCreated={handlePatientMedicineRequestCreated}
-            onOpenMedicineDistribution={() => setPage('medicineDistribution')}
           />
         ) : page === 'referred' ? (
           <BHCReferredPatients
             referrals={submittedReferrals}
             onBack={() => setPage('dashboard')}
             onReferralUpdated={handleReferralUpdated}
+            onViewReferralStub={setReferralStub}
           />
         ) : page === 'trackPatients' ? (
-          <BHCTrackPatients referrals={submittedReferrals} onBack={() => setPage('dashboard')} />
+          <TrackPatients referrals={submittedReferrals} />
         ) : page === 'inventory' ? (
           <BHCMedicineInventory
+            key={inventoryLaunch.revision}
+            initialLotId={inventoryLaunch.lotId}
             currentUserName={currentUserName}
             onBack={() => setPage('dashboard')}
             onRequestSubmit={handleMedicineRequestSubmit}
           />
         ) : page === 'medicineDistribution' ? (
           <BHCMedicineDistribution
+            key={distributionLaunch.revision}
+            initialTab={distributionLaunch.tab}
+            initialPharmacyRequestId={distributionLaunch.referralId}
+            initialWalkInRequest={distributionLaunch.walkInRequest}
             onDistributionSaved={handleMedicineDistributionSaved}
-            onOpenInventory={() => setPage('inventory')}
           />
         ) : page === 'medicineRequests' ? (
-          <BHCMedicineRequests
-            requests={medicineRequests}
-            onBack={() => setPage('dashboard')}
-            onRequestUpdated={handleMedicineRequestUpdated}
-          />
+          <BHCMedicineRequests requests={supplyRequests} onRequestUpdated={handleMedicineRequestUpdated} />
         ) : page === 'settings' ? (
           <BHCSettings onBack={() => setPage('dashboard')} />
         ) : page === 'healthMap' ? (
-          <CHOHealthMap barangayScoped />
+          <CHOHealthMap barangayScoped key={`${healthMapScope.barangay}-${healthMapScope.diseaseId}`} initialBarangay={healthMapScope.barangay} initialDiseaseId={healthMapScope.diseaseId} />
+        ) : page === 'stockAnalytics' ? (
+          <ForecastPanel role="bhc" initialAnalysis="stock" onInventory={() => setPage('inventory')} onSupplyRequests={() => setPage('medicineRequests')} />
         ) : page === 'analytics' ? (
-          <OutbreakAnalyticsPage role="bhc" onOpenDetail={openAnalyticsDetail} />
+          <OutbreakAnalyticsPage role="bhc" initialFilters={analyticsFilters} onFiltersChange={setAnalyticsFilters} onOpenMap={openHealthMap} onOpenDetail={openAnalyticsDetail} onInventory={() => setPage('inventory')} onSupplyRequests={() => setPage('medicineRequests')} />
         ) : page === 'analyticsDetail' ? (
           <OutbreakAnalyticsDetailPage
             detailType={analyticsDetailType}
             role="bhc"
-            onBack={() => setPage('analytics')}
+            initialFilters={analyticsDetailFilters}
+            onBack={(filters) => { setAnalyticsFilters(filters); setPage('analytics') }}
           />
         ) : page === 'reports' ? (
           <ReportsPage role="bhc" />
         ) : page === 'profile' ? (
           <ProfilePage roleLabel="Barangay Health Center Staff" />
         ) : page === 'notifications' ? (
-          <NotificationsPage role="bhc"
+          <NotificationsPage
             notifications={notifications}
             onNotificationOpen={handleNotificationOpen}
             onMarkAllRead={handleMarkAllNotificationsRead}
@@ -550,9 +621,7 @@ function BHCDashboard({ onLogout }) {
                     <strong>{referral.patient}</strong>
                     <span>{referral.specialty || referral.chiefComplaint}</span>
                   </div>
-                  <span className={`status ${referral.status.toLowerCase().replace(' ', '-')}`}>
-                    {referral.status}
-                  </span>
+                  <StatusBadge status={referral.status} />
                   <time>{formatShortDate(referral.date)}</time>
                 </div>
               )) : (
@@ -614,10 +683,10 @@ function BHCDashboard({ onLogout }) {
           </>
         )}
       </main>
+      {referralStub && <BHCMedicalReferralStub referral={referralStub} onClose={() => setReferralStub(null)} />}
+      {diseaseAlertNotification && <DiseaseAlertDialog notification={diseaseAlertNotification} onClose={() => setDiseaseAlertNotification(null)} onViewMap={openAlertOnMap} />}
     </div>
   )
 }
 
 export default BHCDashboard
-
-

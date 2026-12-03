@@ -1,0 +1,135 @@
+.bhc-referral-stub-dialog {
+  box-sizing: border-box;
+  width: min(760px, calc(100% - 24px));
+  max-width: none;
+  max-height: calc(100dvh - 24px);
+  padding: 0;
+  border: 1px solid #bad1e3;
+  border-radius: 20px;
+  background: #f0f6fb;
+  color: #142948;
+  box-shadow: 0 18px 50px #132e4d45;
+}
+
+@media screen {
+  .bhc-referral-stub-dialog {
+    position: fixed;
+    inset: 0;
+    margin: auto;
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+}
+
+.bhc-referral-stub-dialog::backdrop { background: #112a46a6; }
+.bhc-referral-stub { overflow: hidden; border-radius: 19px 19px 15px 15px; background: #075184; }
+.bhc-referral-stub-banner {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 19px clamp(18px, 4vw, 34px);
+  color: #fff;
+}
+.bhc-referral-stub-banner > svg { flex: none; }
+.bhc-referral-stub-banner > div { padding-inline-start: 18px; border-inline-start: 1px solid #9bc4df; }
+.bhc-referral-stub-banner h2 { margin: 0; font-size: clamp(20px, 3.5vw, 30px); }
+.bhc-referral-stub-banner p { margin: 4px 0 0; font-size: 15px; }
+.bhc-referral-stub-body {
+  display: grid;
+  grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr);
+  gap: 24px;
+  align-items: stretch;
+  padding: 24px clamp(16px, 4vw, 32px);
+  border-radius: 25px 25px 15px 15px;
+  background: #fff;
+}
+.bhc-referral-stub-reference { display: grid; align-content: center; justify-items: center; gap: 14px; }
+.bhc-referral-stub-code {
+  display: grid;
+  gap: 4px;
+  justify-items: center;
+  width: 100%;
+  padding: 12px 8px;
+  border-radius: 12px;
+  background: #e2f1fc;
+  color: #075184;
+  font-weight: 700;
+  text-align: center;
+}
+.bhc-referral-stub-code strong { color: #142948; font-size: clamp(24px, 4vw, 37px); overflow-wrap: anywhere; }
+.bhc-referral-stub-qr { padding: 2px; border: 1px solid #b8d1e4; border-radius: 9px; background: #fff; }
+.bhc-referral-stub-qr svg { display: block; width: clamp(120px, 28vw, 160px); height: auto; }
+.bhc-referral-stub-details {
+  display: grid;
+  align-content: center;
+  margin: 0;
+  padding-inline-start: 22px;
+  border-inline-start: 1px solid #c9dfed;
+}
+.bhc-referral-stub-details > div {
+  display: grid;
+  grid-template-columns: minmax(110px, .85fr) minmax(0, 1.15fr);
+  align-items: center;
+  gap: 10px;
+  padding: 11px 0;
+  border-bottom: 1px solid #d7e7f3;
+}
+.bhc-referral-stub-details dt { display: flex; align-items: center; gap: 8px; font-size: 14px; }
+.bhc-referral-stub-details dt svg { flex: none; color: #146cab; }
+.bhc-referral-stub-details dd { margin: 0; font-size: 15px; font-weight: 700; overflow-wrap: anywhere; }
+.bhc-referral-stub-medicines { margin: 0; padding-inline-start: 18px; }
+.bhc-referral-stub-medicines li + li { margin-top: 4px; }
+.bhc-referral-stub-actions {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 12px 18px;
+  border-top: 1px solid #d7e7f3;
+  background: #f0f6fb;
+}
+.bhc-referral-stub-actions button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 38px;
+  padding: 7px 15px;
+  border: 1px solid #b8d1e4;
+  border-radius: 7px;
+  background: #fff;
+  color: #144d7a;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.bhc-referral-stub-actions button:hover { background: #e4eff8; }
+.bhc-referral-stub-actions .bhc-referral-stub-print { background: #075184; border-color: #075184; color: #fff; }
+.bhc-referral-stub-actions .bhc-referral-stub-print:hover { background: #06426c; }
+
+@media screen and (max-width: 620px) {
+  .bhc-referral-stub-body { grid-template-columns: 1fr; gap: 14px; padding-block: 16px; }
+  .bhc-referral-stub-reference { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+  .bhc-referral-stub-details { padding: 0; border: 0; }
+  .bhc-referral-stub-details > div { padding-block: 8px; }
+  .bhc-referral-stub-banner > svg { width: 30px; height: 30px; }
+}
+
+@media print {
+  body:has(> .bhc-referral-stub-dialog[open]) > :not(.bhc-referral-stub-dialog) { display: none !important; }
+  body > .bhc-referral-stub-dialog[open] {
+    position: static;
+    width: 100%;
+    max-height: none;
+    margin: 0;
+    overflow: visible;
+    border-radius: 12px;
+    box-shadow: none;
+    break-inside: avoid;
+    print-color-adjust: exact;
+  }
+  .bhc-referral-stub-dialog::backdrop,
+  .bhc-referral-stub-actions { display: none; }
+  .bhc-referral-stub-qr svg { width: 36mm; }
+}
