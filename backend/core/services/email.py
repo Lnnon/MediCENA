@@ -7,6 +7,7 @@ from urllib.request import Request, urlopen
 from django.core.mail import send_mail
 from django.conf import settings
 from core.exceptions import VerificationDeliveryError
+from core.services import gmail
 
 
 logger = logging.getLogger(__name__)
@@ -15,6 +16,8 @@ logger = logging.getLogger(__name__)
 def configured():
     if settings.EMAIL_BACKEND == "django.core.mail.backends.locmem.EmailBackend":
         return True
+    if settings.EMAIL_PROVIDER == "gmail_api":
+        return gmail.configured()
     if settings.EMAIL_PROVIDER == "resend":
         return bool(settings.RESEND_API_KEY and settings.RESEND_FROM_EMAIL)
     return settings.EMAIL_PROVIDER == "smtp" and bool(
@@ -26,6 +29,8 @@ def configured():
 def send_transactional_email(to_email, subject, text_message, html_message=None):
     if not configured():
         raise VerificationDeliveryError("Email delivery is not configured. Contact CHO support.")
+    if settings.EMAIL_PROVIDER == "gmail_api":
+        return gmail.send(to_email, subject, text_message, html_message)
     if settings.EMAIL_PROVIDER == "resend":
         request = Request("https://api.resend.com/emails", data=json.dumps({
             "from": settings.RESEND_FROM_EMAIL, "to": [to_email], "subject": subject,

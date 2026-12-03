@@ -37,7 +37,39 @@ For a hosted system, set `DJANGO_FRONTEND_URL` to its public HTTPS frontend URL 
 
 ## Render Free email verification
 
-Render Free blocks outbound SMTP ports 25, 465 and 587, including Gmail's usual SMTP connection. A running API can therefore accept credentials and still return HTTP 503 when it cannot deliver the login code. Use the existing HTTPS Resend transport on that host:
+Render Free blocks outbound SMTP ports 25, 465 and 587, including Gmail's usual SMTP connection. A running API can therefore accept credentials and still return HTTP 503 when it cannot deliver the login code. Choose an HTTPS transport on that host. Existing local SMTP settings do not authorize the Gmail API.
+
+### Gmail sender without a custom domain
+
+The backend supports `EMAIL_PROVIDER=gmail_api`. The same Gmail account sends login codes and password-reset messages through Google's HTTPS API. Only the sender authorizes Google access; recipients do not connect their Google accounts. SMTP app passwords cannot be used as OAuth client secrets or refresh tokens.
+
+1. Open [Google Cloud Console](https://console.cloud.google.com/) with the intended sender account. Create/select a project, open **APIs & Services > Library**, and enable **Gmail API**.
+2. Configure the project's Google Auth Platform/OAuth consent settings. For an external app in **Testing**, add the sender Gmail account as a test user. Request only `https://www.googleapis.com/auth/gmail.send` for sending mail.
+3. Create an **OAuth client ID**, selecting **Web application**. Set its authorized redirect URI to `https://developers.google.com/oauthplayground`.
+4. Open the official [Google OAuth Playground](https://developers.google.com/oauthplayground/). In its configuration panel choose Google's endpoints, server-side flow, offline access, consent prompt, and **Use your own OAuth credentials**. Enter this project's client ID and client secret privately.
+5. Enter the scope `https://www.googleapis.com/auth/gmail.send`, authorize using the sender Gmail account, then exchange the authorization code for tokens. Keep the refresh token private. Do not use Playground's default OAuth client, whose refresh tokens are automatically revoked after 24 hours.
+6. In **Render > medicena-api > Environment**, set:
+
+```dotenv
+EMAIL_PROVIDER=gmail_api
+GMAIL_CLIENT_ID=your-google-oauth-client-id
+GMAIL_CLIENT_SECRET=your-google-oauth-client-secret
+GMAIL_REFRESH_TOKEN=your-sender-refresh-token
+GMAIL_SENDER_EMAIL=your-sender@gmail.com
+LOGIN_VERIFICATION_REQUIRED=True
+```
+
+Use actual values and keep secrets in Render's environment settings or the ignored local `.env`; never in frontend variables, Git, screenshots, or chat. Save and redeploy, then complete a normal login and verify receipt at the account's registered contact. The Gmail sender must match the authorized account or an alias that Google permits it to send as. Google sending limits still apply.
+
+For a local configuration check, select `EMAIL_PROVIDER=gmail_api` in the ignored `.env`. `manage.py check_delivery --connect` refreshes the selected sender's Google access token without sending email; it separately checks UniSMS as before. A successful token refresh is not proof of permission to send or receipt of a message.
+
+Google issues seven-day refresh tokens for external apps in **Testing** when Gmail scopes are requested. Reauthorize when needed during development; follow Google's publishing and verification requirements before relying on this for ongoing deployment. Revocation and password/security changes can also require reauthorization.
+
+References: [Gmail send API](https://developers.google.com/workspace/gmail/api/guides/sending), [server-side OAuth](https://developers.google.com/identity/protocols/oauth2/web-server), [OAuth token expiration](https://developers.google.com/identity/protocols/oauth2#expiration), and [OAuth Playground configuration](https://developers.google.com/oauthplayground/).
+
+### Resend with a verified domain
+
+The existing Resend transport can also be used:
 
 ```dotenv
 EMAIL_PROVIDER=resend

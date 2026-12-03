@@ -239,6 +239,10 @@ EMAIL_TIMEOUT = config("DJANGO_EMAIL_TIMEOUT", default=15, cast=int)
 DEFAULT_FROM_EMAIL = config("DJANGO_DEFAULT_FROM_EMAIL", default=EMAIL_HOST_USER or "webmaster@localhost")
 RESEND_API_KEY = config("RESEND_API_KEY", default="")
 RESEND_FROM_EMAIL = config("RESEND_FROM_EMAIL", default="")
+GMAIL_CLIENT_ID = config("GMAIL_CLIENT_ID", default="").strip()
+GMAIL_CLIENT_SECRET = config("GMAIL_CLIENT_SECRET", default="").strip()
+GMAIL_REFRESH_TOKEN = config("GMAIL_REFRESH_TOKEN", default="").strip()
+GMAIL_SENDER_EMAIL = config("GMAIL_SENDER_EMAIL", default="").strip()
 
 # SMS is opt-in and disabled until a supported gateway is configured.
 SMS_PROVIDER = config("SMS_PROVIDER", default="disabled").strip().lower()

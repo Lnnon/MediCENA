@@ -2,7 +2,7 @@ from django.conf import settings
 from django.core.mail import get_connection
 from django.core.management.base import BaseCommand, CommandError
 
-from core.services import email as email_service, sms as sms_service
+from core.services import email as email_service, gmail, sms as sms_service
 from core.views.verification import registered_phone
 from core.exceptions import VerificationDeliveryError
 from core.models.accounts import User
@@ -14,7 +14,7 @@ class Command(BaseCommand):
     def add_arguments(self, parser):
         parser.add_argument("--username")
         parser.add_argument("--send", choices=["email", "sms", "both"])
-        parser.add_argument("--connect", action="store_true", help="Authenticate the Gmail SMTP and UniSMS connections without sending messages.")
+        parser.add_argument("--connect", action="store_true", help="Check the selected Gmail SMTP/API and UniSMS connections without sending messages.")
         parser.add_argument("--sms-reference", help="Check a UniSMS/Twilio message reference without sending another message.")
 
     def handle(self, *args, **options):
@@ -28,17 +28,24 @@ class Command(BaseCommand):
         if options["connect"]:
             failures = []
             try:
-                if settings.EMAIL_PROVIDER != "smtp" or not email_service.configured():
-                    raise ValueError("smtp_not_configured")
-                connection = get_connection()
-                try:
-                    connection.open()
-                finally:
-                    connection.close()
-                self.stdout.write("SMTP connection and sender authentication succeeded. No email sent.")
-            except (OSError, ValueError) as exc:
+                if settings.EMAIL_PROVIDER == "gmail_api":
+                    gmail.access_token()
+                    self.stdout.write("Google OAuth token refresh succeeded. No email sent; send permission and delivery still require a normal login check.")
+                else:
+                    if settings.EMAIL_PROVIDER != "smtp" or not email_service.configured():
+                        raise ValueError("smtp_not_configured")
+                    connection = get_connection()
+                    try:
+                        connection.open()
+                    finally:
+                        connection.close()
+                    self.stdout.write("SMTP connection and sender authentication succeeded. No email sent.")
+            except (OSError, ValueError, VerificationDeliveryError) as exc:
                 failures.append("email")
-                self.stderr.write(f"SMTP authentication/connection failed ({type(exc).__name__}). Check the Gmail address and Google app password.")
+                if settings.EMAIL_PROVIDER == "gmail_api":
+                    self.stderr.write(f"Gmail API authorization failed ({type(exc).__name__}). Check the sender OAuth credentials or authorize the sender again.")
+                else:
+                    self.stderr.write(f"SMTP authentication/connection failed ({type(exc).__name__}). Check the Gmail address and Google app password.")
             try:
                 if settings.SMS_PROVIDER != "unisms":
                     raise ValueError("unisms_not_selected")
