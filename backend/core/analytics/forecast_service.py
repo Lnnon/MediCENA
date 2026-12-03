@@ -89,7 +89,7 @@ def build_disease_series(filters):
             .values("month", "disease_id", "disease__disease_name", "purok__barangay")
             .annotate(cases=Sum("total_cases")).order_by()
         )
-        for row in totals.iterator():
+        for row in totals.iterator(chunk_size=10000):
             key = (row["disease_id"], row["disease__disease_name"], row["purok__barangay"])
             grouped[key][row["month"]] = row["cases"]
     except (ConnectionDoesNotExist, DatabaseError):

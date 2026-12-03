@@ -59,8 +59,25 @@ def fit_time_series(series, seasonal=False):
 
 @lru_cache(maxsize=4096)
 def _fit_time_series(points, seasonal):
-    rows = [features(index, date.fromisoformat(month).month, seasonal) for index, (month, _actual) in enumerate(points)]
-    return tuple(least_squares(rows, [actual for _month, actual in points]))
+    # The predictors are time and optional month indicators. Demeaning within
+    # each month solves the identical least-squares model without repeatedly
+    # eliminating a 13x13 matrix for every area and chronological holdout.
+    groups = {}
+    for index, (month, actual) in enumerate(points):
+        key = date.fromisoformat(month).month if seasonal else 0
+        groups.setdefault(key, []).append((float(index), actual))
+    if not groups or seasonal and len(groups) != 12:
+        raise ValueError("The selected predictors do not have independent variation.")
+    means = {key: (math.fsum(t for t, _ in rows) / len(rows),
+                   math.fsum(y for _, y in rows) / len(rows)) for key, rows in groups.items()}
+    denominator = math.fsum((t - means[key][0]) ** 2 for key, rows in groups.items() for t, _ in rows)
+    if denominator < 1e-10:
+        raise ValueError("The selected predictors do not have independent variation.")
+    slope = math.fsum((t - means[key][0]) * (y - means[key][1])
+                      for key, rows in groups.items() for t, y in rows) / denominator
+    intercepts = {key: mean_y - slope * mean_t for key, (mean_t, mean_y) in means.items()}
+    intercept = intercepts[1 if seasonal else 0]
+    return (intercept, slope, *(intercepts[month] - intercept for month in range(2, 13))) if seasonal else (intercept, slope)
 
 
 def predict(coefficients, row):

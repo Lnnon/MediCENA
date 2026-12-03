@@ -26,7 +26,7 @@ class InternalValidationTests(TestCase):
         for method in ("filter", "exclude", "annotate", "values", "order_by"):
             getattr(records, method).return_value = records
         records.count.return_value = 0
-        records.iterator.side_effect = lambda: iter(self.rows)
+        records.iterator.side_effect = lambda **kwargs: iter(self.rows)
         with patch("core.analytics.forecast_service.DiseaseCase.objects.using", return_value=records):
             return build_disease_series(self.filters)[0][0]
 

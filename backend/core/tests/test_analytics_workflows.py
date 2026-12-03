@@ -313,7 +313,7 @@ class AnalyticsWorkflowTests(TestCase):
         records.values.return_value = records
         records.order_by.return_value = records
         rows = [{"disease_id": 1, "disease__disease_name": "QA disease", "purok__barangay": "North", "month": month, "cases": 5 + index} for index, month in enumerate(months)]
-        records.iterator.side_effect = lambda: iter(rows)
+        records.iterator.side_effect = lambda **kwargs: iter(rows)
         filters = {"start": months[0], "end": today, "horizon": 3, "barangay": "", "disease_id": None}
         with patch("core.analytics.forecast_service.DiseaseCase.objects.using", return_value=records):
             item = build_disease_series(filters)[0][0]
