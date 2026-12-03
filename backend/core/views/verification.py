@@ -138,7 +138,7 @@ def consume_challenge(identifier, code, purpose, new_password=None):
 
 
 def start_login_verification(user, channel=None):
-    if channel is not None and channel not in {"email", "sms"}:
+    if channel is not None and channel not in ("email", "sms"):
         raise serializers.ValidationError({"channel": "Choose email or sms."})
     if channel is None:
         channel = next((value for value in ("email", "sms") if destination_for(user, value) and channel_configured(value)), "email")

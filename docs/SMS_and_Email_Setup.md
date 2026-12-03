@@ -112,6 +112,8 @@ UniSMS exposes `pending`, `retrying`, `sent`, and `failed`; MediCENA maps these 
 
 ## Test the user flow
 
+Existing accounts explicitly selected for an email reset can have `email_verification_deferred=True` while their email is blank. This per-account exception applies only to CHO, pharmacist, OPD and BHC roles, allows password-authenticated login so the user can reach Profile > Edit Profile, and still requires a verification code for an explicit SMS login. Saving a valid email clears the exception, so the next sign-in requires the normal verification code. New accounts default to `False` and do not inherit the exception from their role. Account creation and public registration still require email. The one-time reset is not a data migration and must never be applied automatically to newly created accounts.
+
 1. Sign in with an existing user's ID and password, selecting **Email**. No access/refresh tokens are issued until the correct six-digit code is submitted. Repeat with **SMS**.
 2. Open **Forgot Password**, select **Email**, and use the link sent to that user's saved email. After resetting, the link cannot be reused.
 3. Repeat with **SMS**, using the mobile number saved on that same account. Submit the code and matching new passwords. The code cannot be reused.

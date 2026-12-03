@@ -17,6 +17,7 @@ class User(AbstractUser):
 
     role = models.CharField(max_length=20, choices=Role.choices)
     must_change_password = models.BooleanField(default=False)
+    email_verification_deferred = models.BooleanField(default=False)
 
 
 class StaffActivity(models.Model):

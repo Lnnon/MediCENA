@@ -1,7 +1,7 @@
 import { useSuccessToast } from './appToast'
 import StatusBadge from './StatusBadge'
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
-import { AlertTriangle, Building2, Camera, Check, Edit, Eye, EyeOff, Loader2, MapPin, ShieldCheck, UserRound, X } from 'lucide-react'
+import { AlertTriangle, Building2, Camera, Check, Edit, Eye, EyeOff, Loader2, Mail, MapPin, ShieldCheck, UserRound, X } from 'lucide-react'
 import { getStoredUser, getUserDisplayName } from '../../../services/authUser'
 import { saveProfilePhoto } from '../../../services/profilePhoto'
 import { fetchCurrentPatientProfile, fetchCurrentStaffProfile, updateCurrentPatientProfile, updateCurrentStaffProfile } from '../../../services/users'
@@ -215,6 +215,7 @@ function ProfilePage({ roleLabel = 'MediCENA User', onProfileUpdated }) {
     </header>
     {errorMessage && <p className="account-profile-message" role="alert"><AlertTriangle size={17} aria-hidden="true" />{errorMessage}</p>}
     {photoError && <p className="account-profile-message" role="alert"><AlertTriangle size={17} aria-hidden="true" />{photoError}</p>}
+    {!isLoading && user.email_verification_deferred && ['cho', 'pharmacist', 'opd', 'bhc'].includes(user.role) && !user.email?.trim() && <p className="account-profile-message" role="status"><Mail size={17} aria-hidden="true" /><span>Email is not set. Add your email through Edit Profile to receive login verification codes and password-reset links. Email verification starts on your next sign-in after saving it.</span></p>}
 
     <section className="account-profile-summary" aria-label="Profile summary">
       <div className="account-profile-photo">

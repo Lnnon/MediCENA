@@ -14,6 +14,7 @@ from core.permissions import CHOOnly
 from core.models.patients import PatientProfile
 from core.models.accounts import StaffProfile, User
 from core.serializers.accounts import LoginSerializer, UserSerializer
+from core.services.email_setup import may_defer_email_verification
 
 
 ONLINE_WINDOW_SECONDS = 90
@@ -28,7 +29,8 @@ class LoginThrottle(AnonRateThrottle):
 @authentication_classes([])
 @permission_classes([AllowAny])
 def login_options_view(request):
-    return Response({"login_verification_required": settings.LOGIN_VERIFICATION_REQUIRED})
+    return Response({"login_verification_required": settings.LOGIN_VERIFICATION_REQUIRED},
+                    headers={"X-MediCENA-Staff-Email-Setup": "1"})
 
 
 @api_view(["POST"])
@@ -40,7 +42,7 @@ def login_view(request):
     serializer.is_valid(raise_exception=True)
     user = serializer.validated_data["user"]
 
-    if settings.LOGIN_VERIFICATION_REQUIRED:
+    if settings.LOGIN_VERIFICATION_REQUIRED and not may_defer_email_verification(user, request.data.get("channel")):
         from core.views.verification import start_login_verification
         return start_login_verification(user, request.data.get("channel"))
 

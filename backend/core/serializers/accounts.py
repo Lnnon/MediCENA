@@ -8,6 +8,7 @@ from rest_framework import serializers
 from core.models.facilities import Facility
 from core.models.accounts import StaffProfile, StaffActivity, StaffRegistration, User
 from core.serializers.facilities import FacilitySerializer
+from core.services.email_setup import email_setup_pending
 
 
 class UserSerializer(serializers.ModelSerializer):
@@ -24,6 +25,7 @@ class UserSerializer(serializers.ModelSerializer):
             "last_login",
             "date_joined",
             "must_change_password",
+            "email_verification_deferred",
         )
         read_only_fields = fields
 
@@ -147,7 +149,7 @@ class StaffProfileSerializer(serializers.ModelSerializer):
             except DjangoValidationError as exc:
                 raise serializers.ValidationError({"password": list(exc.messages)}) from exc
 
-        if not email:
+        if not email and not (self.instance and email_setup_pending(self.instance.user)):
             raise serializers.ValidationError({"email": "A valid email address is required for login verification."})
 
         if position == "Barangay Health Worker" and not barangay_designation:
@@ -241,6 +243,9 @@ class StaffProfileSerializer(serializers.ModelSerializer):
         if email is not None:
             instance.user.email = email.strip()
             user_update_fields.append("email")
+            if instance.user.email and instance.user.email_verification_deferred:
+                instance.user.email_verification_deferred = False
+                user_update_fields.append("email_verification_deferred")
         if user_update_fields:
             instance.user.save(update_fields=user_update_fields)
 
