@@ -35,6 +35,23 @@ For local/LAN use with `DJANGO_DEBUG=True`, leave `DJANGO_FRONTEND_URL` unset an
 
 For a hosted system, set `DJANGO_FRONTEND_URL` to its public HTTPS frontend URL and configure the same secret environment variables on the backend host. The explicit URL always takes priority. Restart the backend after changing settings. `EMAIL_PROVIDER=smtp` deliberately ignores any older Resend credentials.
 
+## Render Free email verification
+
+Render Free blocks outbound SMTP ports 25, 465 and 587, including Gmail's usual SMTP connection. A running API can therefore accept credentials and still return HTTP 503 when it cannot deliver the login code. Use the existing HTTPS Resend transport on that host:
+
+```dotenv
+EMAIL_PROVIDER=resend
+RESEND_API_KEY=your-resend-api-key
+RESEND_FROM_EMAIL=MediCENA <accounts@your-verified-domain.example>
+LOGIN_VERIFICATION_REQUIRED=True
+```
+
+Set these in **Render > medicena-api > Environment**, then redeploy. Resend requires a sender on a domain you own and have verified in its dashboard to send to users generally. Keep the API key private and use the user's registered email as the recipient. The local Gmail settings can remain separate in the ignored `backend/.env` file.
+
+See [Render Free SMTP restrictions](https://render.com/docs/free#other-limitations) and [Resend verified domains](https://resend.com/docs/dashboard/domains/introduction). Switching to HTTPS does not confirm delivery by itself: complete a normal login and verify receipt at the registered contact.
+
+Login and resend failures return the application code `verification_delivery_failed` with a user-facing explanation. The frontend displays that explanation while retaining generic messages for unrelated server errors. A provider failure does not issue tokens or activate an unconfirmed code.
+
 ## Verify configuration and delivery
 
 Run from `backend`, using the project's virtual environment:

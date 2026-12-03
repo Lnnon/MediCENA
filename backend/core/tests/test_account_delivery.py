@@ -209,6 +209,8 @@ class AccountCodeWorkflowTests(TestCase):
     def test_email_delivery_failure_never_activates_code_or_issues_tokens(self, send):
         response = self.login()
         self.assertEqual(response.status_code, 503)
+        self.assertEqual(response.data["code"], "verification_delivery_failed")
+        self.assertEqual(response.data["detail"], "Delivery rejected")
         self.assertNotIn("access", response.data)
         self.assertTrue(AccountVerificationChallenge.objects.get().is_used)
 
@@ -216,6 +218,8 @@ class AccountCodeWorkflowTests(TestCase):
     def test_unconfigured_sms_never_claims_success_or_issues_tokens(self):
         response = self.login("sms")
         self.assertEqual(response.status_code, 503)
+        self.assertEqual(response.data["code"], "verification_delivery_failed")
+        self.assertIn("SMS delivery is not configured", response.data["detail"])
         self.assertNotIn("access", response.data)
         self.assertEqual(self.sms_request().status_code, 503)
 

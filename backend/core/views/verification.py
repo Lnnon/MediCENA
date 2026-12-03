@@ -145,7 +145,7 @@ def start_login_verification(user, channel=None):
     try:
         challenge = issue_challenge(user, "login", channel)
     except VerificationDeliveryError as exc:
-        return Response({"detail": str(exc)}, status=503)
+        return Response({"detail": str(exc), "code": exc.default_code}, status=503)
     return Response({**challenge_payload(challenge), "detail": "Enter the verification code sent to your registered contact."})
 
 
