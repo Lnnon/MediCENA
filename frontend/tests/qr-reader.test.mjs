@@ -3,7 +3,8 @@ import assert from 'node:assert/strict'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { QRCodeSVG } from 'qrcode.react'
-import { createQrDetector, decodeQrPixels, qrCameraRegion, qrPhotoRegions, readQrCameraFrame } from '../src/services/qrReader.js'
+import { createQrDetector, decodeQrPixels, qrCameraAttempt, qrCameraRegion, qrPhotoRegions, readQrCameraFrame } from '../src/services/qrReader.js'
+import { createQrDecoder } from '../src/services/qrDecoder.js'
 import { prepareQrCamera } from '../src/services/qrCamera.js'
 
 function stubPhoto({ inverted = false, landscape = false } = {}) {
@@ -89,4 +90,56 @@ test('QR camera requests autofocus only when supported and tolerates rejected co
   assert.equal(controls.torch, true)
   assert.equal((await prepareQrCamera({})).zoom, null)
   assert.equal((await prepareQrCamera({ ...track, applyConstraints: async () => { throw new Error('Device rejected focus') } })).torch, true)
+})
+
+test('live scanning starts with a lighter pass but retains detail, off-center and inverted recovery', () => {
+  const attempts = Array.from({ length: 4 }, (_, frame) => qrCameraAttempt(3840, 2160, frame))
+  assert(attempts[0].limit ** 2 < 1000 ** 2 / 2)
+  assert(attempts.some(({ limit, region }) => limit >= 1000 && region.width === region.height))
+  assert(attempts.some(({ region }) => region.width === 3840 && region.height === 2160))
+  assert(attempts.some(({ inversionAttempts }) => inversionAttempts === 'attemptBoth'))
+  const inverted = stubPhoto({ inverted: true })
+  assert.equal(decodeQrPixels(inverted.data, inverted.width, inverted.height, attempts[3]), 'REF-000153')
+})
+
+test('worker decoding reads the actual stub payload without duplicating the image buffer', async () => {
+  let sent
+  const worker = {
+    postMessage(message, transfer) {
+      sent = { message, transfer }
+      queueMicrotask(() => this.onmessage({ data: {
+        id: message.id, code: decodeQrPixels(message.pixels, message.width, message.height, message.options),
+      } }))
+    }, terminate() {},
+  }
+  const decoder = createQrDecoder({ createWorker: () => worker })
+  const image = stubPhoto()
+  assert.equal(await decoder.decode(image, { inversionAttempts: 'dontInvert' }), 'REF-000153')
+  assert.equal(sent.transfer[0], image.data.buffer)
+  decoder.dispose()
+})
+
+test('an unavailable or crashed worker keeps the next QR scan usable', async () => {
+  const unavailable = createQrDecoder({ createWorker() { throw new Error('Worker blocked') } })
+  const image = stubPhoto()
+  assert.equal(await unavailable.decode(image), 'REF-000153')
+  unavailable.dispose()
+  const worker = { postMessage() { queueMicrotask(() => this.onerror()) }, terminate() {} }
+  const decoder = createQrDecoder({ createWorker: () => worker })
+  assert.equal(await decoder.decode(image), null)
+  assert.equal(await decoder.decode(image), 'REF-000153')
+  decoder.dispose()
+})
+
+test('closing or aborting the scanner cancels an in-flight decode and cannot return a late result', async () => {
+  let terminated = 0
+  const worker = { postMessage() {}, terminate() { terminated++ } }
+  const decoder = createQrDecoder({ createWorker: () => worker })
+  const controller = new AbortController()
+  const request = decoder.decode(stubPhoto(), {}, controller.signal)
+  controller.abort()
+  assert.equal(await request, null)
+  assert.equal(terminated, 1)
+  decoder.dispose()
+  assert.equal(await decoder.decode(stubPhoto()), null)
 })

@@ -4,6 +4,7 @@ import { Camera, Flashlight, ScanLine, Upload, X } from 'lucide-react'
 import { supportsLiveCamera } from '../../../services/cameraCapture'
 import { createQrDetector, readQrCameraFrame, readQrPhoto } from '../../../services/qrReader'
 import { prepareQrCamera } from '../../../services/qrCamera'
+import { createQrDecoder } from '../../../services/qrDecoder'
 import './ReferralQrScanner.css'
 
 function ScannerDialog({ onScan, onClose, title, description }) {
@@ -18,6 +19,7 @@ function ScannerDialog({ onScan, onClose, title, description }) {
   const [camera, setCamera] = useState(false)
   const [cameraReady, setCameraReady] = useState(false)
   const [busy, setBusy] = useState(false)
+  const [detectedCode, setDetectedCode] = useState('')
   const [message, setMessage] = useState('')
   const [useDeviceCamera, setUseDeviceCamera] = useState(false)
   const [cameraControls, setCameraControls] = useState(null)
@@ -35,6 +37,7 @@ function ScannerDialog({ onScan, onClose, title, description }) {
   }, [])
 
   async function lookup(code, signal) {
+    setDetectedCode(code.trim().toUpperCase())
     const error = await onScan(code.trim().toUpperCase(), signal)
     if (signal.aborted) return
     if (error) setMessage(error)
@@ -45,6 +48,7 @@ function ScannerDialog({ onScan, onClose, title, description }) {
     if (scanInProgress.current || !file) return
     setCamera(false)
     setMessage('')
+    setDetectedCode('')
     if (!(file.type.startsWith('image/') || (!file.type && /\.(jpe?g|png|webp|heic|heif|avif)$/i.test(file.name))) || file.size > 15 * 1024 * 1024) {
       setMessage('Choose an image smaller than 15 MB.')
       return
@@ -74,6 +78,7 @@ function ScannerDialog({ onScan, onClose, title, description }) {
     scanInProgress.current = true
     setCamera(false)
     setBusy(true)
+    setDetectedCode(code.trim().toUpperCase())
     const controller = new AbortController()
     lookupController.current = controller
     try {
@@ -94,9 +99,14 @@ function ScannerDialog({ onScan, onClose, title, description }) {
     let frame = 0
     const controller = new AbortController()
     const detector = createQrDetector()
+    const decoder = createQrDecoder()
+    const frameCanvas = document.createElement('canvas')
     const stop = () => {
       window.clearTimeout(timer)
       controller.abort()
+      decoder.dispose()
+      frameCanvas.width = 0
+      frameCanvas.height = 0
       stream?.getTracks().forEach((track) => track.stop())
       if (cameraTrack.current === stream?.getVideoTracks()[0]) cameraTrack.current = null
     }
@@ -134,14 +144,15 @@ function ScannerDialog({ onScan, onClose, title, description }) {
           if (!active || controller.signal.aborted) return
           if (!element.videoWidth || element.readyState < 2) { timer = window.setTimeout(scan, 200); return }
           try {
-            const code = await readQrCameraFrame(element, element.videoWidth, element.videoHeight, { detector, signal: controller.signal, frame: frame++ })
+            const startedAt = performance.now()
+            const code = await readQrCameraFrame(element, element.videoWidth, element.videoHeight, { detector, decoder, canvas: frameCanvas, signal: controller.signal, frame: frame++ })
             if (!active || controller.signal.aborted) return
             if (code) {
               stop()
               void scanCameraCode(code)
               return
             }
-            timer = window.setTimeout(scan, 200)
+            timer = window.setTimeout(scan, Math.max(0, 120 - (performance.now() - startedAt)))
           } catch {
             stop()
             if (active) showCameraError()
@@ -181,11 +192,12 @@ function ScannerDialog({ onScan, onClose, title, description }) {
             catch { setMessage('Unable to switch the camera light.') }
           }}><Flashlight size={16} />{torch ? 'Light Off' : 'Light On'}</button>}
         </div>}
-        {busy && <p role="status">Reading and looking up the QR code…</p>}
+        {busy && <p role="status">{detectedCode ? `QR detected: ${detectedCode}. Loading its record…` : 'Reading the QR photo…'}</p>}
         {message && <p className="referral-qr-message" role="alert">{message}</p>}
         <div className="referral-qr-actions">
           <button className="mc-modal-button mc-modal-secondary" type="button" disabled={busy} onClick={() => {
             setMessage('')
+            setDetectedCode('')
             if (camera) setCamera(false)
             else if (liveCameraAvailable) { setCameraReady(false); setCamera(true) }
             else nativeCamera.current?.click()

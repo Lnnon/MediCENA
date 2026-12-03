@@ -1,8 +1,6 @@
-import jsQR from 'jsqr'
-
-export function decodeQrPixels(data, width, height) {
-  return jsQR(data, width, height, { inversionAttempts: 'attemptBoth' })?.data || null
-}
+import { decodeQrPixels } from './qrPixels.js'
+import { createQrDecoder } from './qrDecoder.js'
+export { decodeQrPixels } from './qrPixels.js'
 
 export function qrPhotoRegions(width, height) {
   const full = { x: 0, y: 0, width, height }
@@ -45,46 +43,40 @@ export function qrCameraRegion(width, height) {
   return { x: (width - side) / 2, y: (height - side) / 2, width: side, height: side }
 }
 
-export async function readQrCameraFrame(source, width, height, { detector, signal, frame = 0 } = {}) {
+export function qrCameraAttempt(width, height, frame = 0) {
+  const center = qrCameraRegion(width, height)
+  // A quick normal QR pass is followed by high-detail, off-center and inverted passes.
+  const attempts = [
+    { region: center, limit: 640, inversionAttempts: 'dontInvert' },
+    { region: center, limit: 1000, inversionAttempts: 'dontInvert' },
+    { region: { x: 0, y: 0, width, height }, limit: 1280, inversionAttempts: 'dontInvert' },
+    { region: center, limit: 800, enhance: true, inversionAttempts: 'attemptBoth' },
+  ]
+  return attempts[frame % attempts.length]
+}
+
+export async function readQrCameraFrame(source, width, height, { detector, decoder, canvas, signal, frame = 0 } = {}) {
   if (!width || !height || signal?.aborted) return null
   const native = await detectNativeQr(source, detector, signal)
   if (native || signal?.aborted) return native
-  const center = qrCameraRegion(width, height)
-  const attempts = [
-    { region: center, limit: 1000, enhance: frame % 3 === 2 },
-    { region: { x: 0, y: 0, width, height }, limit: frame % 2 ? 1440 : 1000 },
-  ]
-  for (const { region, limit, enhance } of attempts) {
-    if (signal?.aborted) return null
-    const code = readQrFrame(source, width, height, limit, region, enhance)
-    if (code) return code
-    await new Promise((resolve) => setTimeout(resolve, 0))
-  }
-  return null
+  // Give a working native scanner most frames; retain software fallback regularly.
+  if (detector && frame % 3 !== 0) return null
+  const { region, limit, enhance, inversionAttempts } = qrCameraAttempt(width, height, frame)
+  const pixels = captureQrFrame(source, region, limit, canvas)
+  const options = { enhance, inversionAttempts }
+  if (signal?.aborted) return null
+  return decoder ? decoder.decode(pixels, options, signal) : decodeQrPixels(pixels.data, pixels.width, pixels.height, options)
 }
 
-function enhanceContrast(data) {
-  const histogram = new Uint32Array(256)
-  for (let i = 0; i < data.length; i += 4) histogram[Math.round(data[i] * .299 + data[i + 1] * .587 + data[i + 2] * .114)]++
-  const tail = data.length / 4 * .02
-  let low = 0, high = 255, sum = 0
-  while (low < 254 && (sum += histogram[low]) < tail) low++
-  sum = 0
-  while (high > low && (sum += histogram[high]) < tail) high--
-  const range = Math.max(30, high - low)
-  for (let i = 0; i < data.length; i += 4) {
-    const value = Math.max(0, Math.min(255, (data[i] * .299 + data[i + 1] * .587 + data[i + 2] * .114 - low) * 255 / range))
-    data[i] = value; data[i + 1] = value; data[i + 2] = value
-  }
-}
-
-export function readQrFrame(source, width, height, limit = 900, region = { x: 0, y: 0, width, height }, enhance = false) {
-  const canvas = document.createElement('canvas')
+function captureQrFrame(source, region, limit, reusableCanvas) {
+  const canvas = reusableCanvas || document.createElement('canvas')
   try {
     const scale = Math.min(2, limit / Math.max(region.width, region.height))
     const padding = 20
-    canvas.width = Math.max(1, Math.round(region.width * scale)) + padding * 2
-    canvas.height = Math.max(1, Math.round(region.height * scale)) + padding * 2
+    const width = Math.max(1, Math.round(region.width * scale)) + padding * 2
+    const height = Math.max(1, Math.round(region.height * scale)) + padding * 2
+    if (canvas.width !== width) canvas.width = width
+    if (canvas.height !== height) canvas.height = height
     const context = canvas.getContext('2d', { willReadFrequently: true })
     if (!context) throw new Error('Unable to prepare the QR image.')
     context.imageSmoothingEnabled = scale < 1
@@ -92,15 +84,20 @@ export function readQrFrame(source, width, height, limit = 900, region = { x: 0,
     context.fillStyle = '#fff'
     context.fillRect(0, 0, canvas.width, canvas.height)
     context.drawImage(source, region.x, region.y, region.width, region.height, padding, padding, canvas.width - padding * 2, canvas.height - padding * 2)
-    const { data } = context.getImageData(0, 0, canvas.width, canvas.height)
-    if (enhance) enhanceContrast(data)
-    return decodeQrPixels(data, canvas.width, canvas.height)
-  } finally { canvas.width = 0; canvas.height = 0 }
+    return context.getImageData(0, 0, canvas.width, canvas.height)
+  } finally { if (!reusableCanvas) { canvas.width = 0; canvas.height = 0 } }
+}
+
+export function readQrFrame(source, width, height, limit = 900, region = { x: 0, y: 0, width, height }, enhance = false) {
+  const pixels = captureQrFrame(source, region, limit)
+  return decodeQrPixels(pixels.data, pixels.width, pixels.height, { enhance })
 }
 
 export async function readQrPhoto(file, { signal } = {}) {
   let image
   let release = () => {}
+  const decoder = createQrDecoder()
+  const canvas = document.createElement('canvas')
   try {
     if (signal?.aborted) throw new DOMException('Reading cancelled.', 'AbortError')
     if (typeof createImageBitmap === 'function') {
@@ -130,10 +127,11 @@ export async function readQrPhoto(file, { signal } = {}) {
     ]
     for (const { region, limit, enhance } of attempts) {
       if (signal?.aborted) throw new DOMException('Reading cancelled.', 'AbortError')
-      const code = readQrFrame(image, width, height, limit, region, enhance)
+      const pixels = captureQrFrame(image, region, limit, canvas)
+      const code = await decoder.decode(pixels, { enhance }, signal)
       if (code) return code
       await new Promise((resolve) => setTimeout(resolve, 0))
     }
     return null
-  } finally { image?.close?.(); release() }
+  } finally { decoder.dispose(); canvas.width = 0; canvas.height = 0; image?.close?.(); release() }
 }
