@@ -1,0 +1,44 @@
+body dialog.mc-modal.id-camera-dialog {
+  width: min(1080px, calc(100vw - 32px)) !important;
+  max-width: calc(100vw - 32px) !important;
+  height: min(780px, calc(100dvh - 32px), calc((100vw - 32px) * .76));
+  max-height: min(780px, calc(100dvh - 32px), calc((100vw - 32px) * .76)) !important;
+  overflow: hidden !important;
+}
+html:has(dialog.id-camera-dialog[open]) { overflow: hidden; }
+.id-camera-content { display: grid; grid-template-columns: minmax(0, 1fr) 220px; flex: 1 1 auto !important; min-height: 0; gap: 16px; padding: 18px; overflow: auto; }
+.id-camera-stage { container-type: size; position: relative; min-height: 240px; overflow: hidden; border-radius: 10px; background: #102c45; }
+.id-camera-stage :is(video, img) { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; }
+.id-camera-stage.is-review img { object-fit: contain; }
+.id-camera-status { position: absolute; inset: 0; display: grid; justify-items: center; align-content: center; gap: 12px; padding: 28px; color: #fff; text-align: center; }
+.id-camera-guide { --id-guide-ratio: .63; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: min(84%, calc(44dvh * var(--id-guide-ratio))); aspect-ratio: var(--id-guide-ratio); border: 3px solid #fff; border-radius: 12px; box-shadow: 0 0 0 9999px #071d3455; pointer-events: none; }
+.id-camera-guide.is-landscape { --id-guide-ratio: 1.586; }
+.id-camera-guide > span { position: absolute; inset: auto 0 10px; margin: auto; width: fit-content; max-width: calc(100% - 12px); padding: 4px 8px; border-radius: 5px; background: #102c45d9; color: #fff; font-size: 12px; text-align: center; }
+@supports (width: 1cqw) { .id-camera-guide { width: min(84cqw, calc(80cqh * var(--id-guide-ratio))); } }
+.id-camera-options { display: flex; flex-direction: column; gap: 14px; align-self: center; min-width: 0; color: #365873; }
+.id-camera-options > strong { display: flex; align-items: center; gap: 8px; }
+.id-camera-options p { margin: 0; font-size: 14px; line-height: 1.5; }
+.id-camera-orientation { display: flex; gap: 8px; flex-wrap: wrap; }
+.id-camera-orientation > button { flex: 1 1 80px !important; }
+.id-camera-options > label { display: grid; gap: 6px; font-size: 13px; }
+.id-camera-options .id-camera-error { padding: 9px; border-radius: 7px; background: #fff0ee; color: #a52b29; }
+@media (max-width: 767px) {
+  body dialog.mc-modal.id-camera-dialog { width: calc(100vw - 16px) !important; max-width: calc(100vw - 16px) !important; height: calc(100dvh - 16px); max-height: calc(100dvh - 16px) !important; min-height: 0; }
+  body .id-camera-dialog .mc-modal-header { min-height: 70px; padding: 12px 14px; }
+  body .id-camera-dialog .mc-modal-header h2 { font-size: 18px; }
+  body .id-camera-dialog .mc-modal-header p { font-size: 12px; }
+  .id-camera-content { display: flex; flex-direction: column; gap: 10px; padding: 10px; }
+  .id-camera-stage { flex: 1 1 auto; min-height: 170px; }
+  .id-camera-options { flex: none; align-self: stretch; gap: 8px; }
+  .id-camera-options > strong { display: none; }
+  .id-camera-options p { font-size: 12px; }
+  body .id-camera-dialog .mc-modal-actions { padding: 10px 14px max(10px, env(safe-area-inset-bottom)); }
+}
+@media (max-height: 550px) and (orientation: landscape) {
+  .id-camera-content { display: grid; grid-template-columns: minmax(0, 1fr) 190px; }
+  .id-camera-stage { min-height: 110px; }
+  .id-camera-options p { font-size: 12px; }
+  .id-camera-guide > span { display: none; }
+  body .id-camera-dialog .mc-modal-header { min-height: 60px; padding-block: 8px; }
+  body .id-camera-dialog .mc-modal-actions { padding-block: 8px; }
+}

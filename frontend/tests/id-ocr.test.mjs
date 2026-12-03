@@ -289,6 +289,33 @@ test('printed full names are suggestions that require review', () => {
   assert.equal(result.nameNeedsReview, true)
 })
 
+test('a name-only staff reading preserves a compound first name and requires review', () => {
+  const fields = parseStaffId('ANA TERESA R. SAMPLE')
+  assert.equal(fields.first_name, 'ANA TERESA')
+  assert.equal(fields.middle_initial, 'R')
+  assert.equal(fields.last_name, 'SAMPLE')
+  assert.equal(fields.staff_id_number, '')
+  assert.equal(fields.office, '')
+  assert.equal(fields.nameNeedsReview, true)
+})
+
+test('BHC staff cards connect the printed name, BHC number, office and public-health role', () => {
+  const fields = parseStaffId('ANA TERESA R. SAMPLE\nBHC-2026-00123\nPublic Health Nurse\nBarangay Health Center\nBarangay Example')
+  assert.equal(fields.first_name, 'ANA TERESA')
+  assert.equal(fields.middle_initial, 'R')
+  assert.equal(fields.last_name, 'SAMPLE')
+  assert.equal(fields.staff_id_number, 'BHC-2026-00123')
+  assert.equal(fields.office, 'Barangay Health Center')
+  assert.equal(fields.position, 'Public Health Nurse')
+})
+
+test('a heading or an isolated incomplete name does not become staff details', () => {
+  for (const text of ['PUBLIC HEALTH NURSE', 'BARANGAY HEALTH CENTER', 'ANA TERESA R.', 'CITY R. HEALTH', 'UNREADABLE PHOTO TEXT']) {
+    assert.equal(parseStaffId(text).first_name, '', text)
+    assert.equal(parseStaffId(text).last_name, '', text)
+  }
+})
+
 test('sex reaches review/autofill and only labeled phone numbers are extracted', () => {
   assert.equal(OCR_FIELD_LABELS.sex, 'Sex')
   const result = parseGovernmentId('Sex: F\nContact Number: +63 917 123 4567\nID Number: 1234567890', 'other')

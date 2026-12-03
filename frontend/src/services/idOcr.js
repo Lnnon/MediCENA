@@ -259,11 +259,11 @@ export function parseGovernmentId(text, type) {
   return result
 }
 
-const staffPositionLine = /^(?:(?:administrative|medical|dental|health|nursing|laboratory|sanitation)\s+(?:officer|assistant|aide|technologist)|pharmacist|doctor|physician|dentist|nurse|midwife|opd personnel|barangay health (?:worker|nurse))(?:\s+(?:[IVX]{1,5}|\d{1,2}))?$/i
-const staffOrganizationWords = /\b(?:name|office|department|republic|philippines|philippine|government|city|lucena|identification|employee|staff|position|designation|administrative|officer|pharmacist|doctor|nurse|midwife|signature|validity|expiration)\b/i
+const staffPositionLine = /^(?:(?:administrative|medical|dental|health|nursing|laboratory|sanitation)\s+(?:officer|assistant|aide|technologist)|pharmacist|doctor|physician|dentist|nurse|midwife|opd personnel|(?:barangay|public) health (?:worker|nurse))(?:\s+(?:[IVX]{1,5}|\d{1,2}))?$/i
+const staffOrganizationWords = /\b(?:name|office|department|republic|philippines|philippine|government|city|lucena|barangay|health|center|centre|public|identification|employee|staff|position|designation|administrative|officer|pharmacist|doctor|nurse|midwife|signature|validity|expiration)\b/i
 
 function readStaffCardLayout(lines, cleanName) {
-  const officeLine = lines.find((line) => /^c[i1l]ty\s+hea[li1]th\s+[o0]ff[i1l]ce\b/i.test(line)) || ''
+  const officeLine = lines.find((line) => /^c[i1l]ty\s+hea[li1]th\s+[o0]ff[i1l]ce\b/i.test(line) || /^(?:barangay|brgy\.?)\s+health\s+cent(?:er|re)\b/i.test(line)) || ''
   const office = officeLine && !/^city health office\b/i.test(officeLine)
     ? officeLine.replace(/^c[i1l]ty\s+hea[li1]th\s+[o0]ff[i1l]ce/i, 'City Health Office') : officeLine
   const position = lines.find((line) => staffPositionLine.test(line)) || ''
@@ -272,7 +272,7 @@ function readStaffCardLayout(lines, cleanName) {
   // headings and arbitrary unlabelled text must never become a person's name.
   for (const [index, line] of lines.entries()) {
     const localId = line.match(/\bL[ \t]*C[ \t:.-]*((?:[0-9OIl|][ \t]*){8,20})(?![A-Z0-9])/i)
-    const choId = line.match(/\bCHO[-–—][A-Z0-9][A-Z0-9–—-]{1,78}\b/i)
+    const choId = line.match(/\b(?:CHO|BHC)[-–—][A-Z0-9][A-Z0-9–—-]{1,78}\b/i)
     if (!localId && !choId) continue
     const identifier = localId ? `LC${localId[1].replace(/\s/g, '').toUpperCase().replace(/[O]/g, '0').replace(/[IL|]/g, '1')}` : choId[0].replace(/[–—]/g, '-')
     const result = { staff_id_number: identifier, office, position }
@@ -311,12 +311,16 @@ export function parseStaffId(text) {
     return ''
   }
   const parsed = parseGovernmentId(text, 'other')
-  const fullName = read('full\\s*name|employee\\s*name|cardholder\\s*name|name')
+  // A dedicated name reading may contain only the printed uppercase name.
+  // Require a dotted middle initial and surname, and always flag the split
+  // for review; arbitrary unlabelled multi-line text remains untrusted.
+  const standaloneName = lines.length === 1 && /^[\p{Lu}][\p{Lu}'-]*(?: [\p{Lu}][\p{Lu}'-]*)* \p{Lu}\. [\p{Lu}][\p{Lu} '-]{1,}$/u.test(lines[0]) && !staffOrganizationWords.test(lines[0])
+  const fullName = read('full\\s*name|employee\\s*name|cardholder\\s*name|name') || (standaloneName ? lines[0] : '')
   const suggested = splitStaffName(fullName)
   const name = (value) => /^[\p{L} .'-]{1,150}$/u.test(value || '') && !staffOrganizationWords.test(value) ? value : ''
   const layout = readStaffCardLayout(lines, name)
   const middle = name(parsed.middleName) || name(read('middle\\s*(?:name|initial)|m\\.?i\\.?'))
-  const identifier = String(text || '').match(/\b(CHO[-–—][A-Z0-9][A-Z0-9–—-]{1,78})\b/i)?.[1]?.replace(/[–—]/g, '-')
+  const identifier = String(text || '').match(/\b((?:CHO|BHC)[-–—][A-Z0-9][A-Z0-9–—-]{1,78})\b/i)?.[1]?.replace(/[–—]/g, '-')
     || read('(?:staff|employee)\\s*(?:id|number|no\\.?)|id\\s*(?:no\\.?|number)?') || layout.staff_id_number || ''
   return {
     first_name: name(read('given\\s*names?|first\\s*names?')) || name(suggested.first_name) || name(parsed.firstName) || layout.first_name || '',
@@ -325,7 +329,7 @@ export function parseStaffId(text) {
     staff_id_number: /^[A-Z0-9][A-Z0-9 /._-]{0,79}$/i.test(identifier) ? identifier : '',
     office: (read('office|unit|department') || layout.office || '').slice(0, 150),
     position: (read('position|role|designation') || layout.position || '').slice(0, 150),
-    ...(parsed.nameNeedsReview || layout.nameNeedsReview ? { nameNeedsReview: true } : {}),
+    ...(parsed.nameNeedsReview || layout.nameNeedsReview || standaloneName ? { nameNeedsReview: true } : {}),
   }
 }
 

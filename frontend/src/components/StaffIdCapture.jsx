@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Camera, FileText, IdCard, RotateCcw, RotateCw, ScanLine, UploadCloud } from 'lucide-react'
 import { recognizeIdImage, rotateIdPhoto, validateIdPhotoFile, warmIdOcrReader } from '../services/idOcrRuntime'
 import { supportsLiveCamera } from '../services/cameraCapture'
+import IdCameraDialog from './IdCameraDialog'
 
 const readLabels = [
   ['first_name', 'First Name'],
@@ -13,23 +14,19 @@ const readLabels = [
 
 export default function StaffIdCapture({ photo, details, detectedPosition, selectedRole, onPhoto, onRead, onRetake, onBusyChange, disabled = false }) {
   const [camera, setCamera] = useState(false)
-  const [cameraReady, setCameraReady] = useState(false)
   const [reading, setReading] = useState(false)
   const [notice, setNotice] = useState('')
   const [progress, setProgress] = useState(0)
   const [rawText, setRawText] = useState('')
-  const [useDeviceCamera, setUseDeviceCamera] = useState(false)
-  const video = useRef(null)
   const preview = useRef(null)
   const picker = useRef(null)
-  const nativeCamera = useRef(null)
   const job = useRef(null)
-  const liveCameraAvailable = supportsLiveCamera() && !useDeviceCamera
+  const liveCameraAvailable = supportsLiveCamera()
 
   useEffect(() => { void warmIdOcrReader().catch(() => {}) }, [])
 
   useEffect(() => {
-    if (!photo || camera || !preview.current) return undefined
+    if (!photo || !preview.current) return undefined
     const element = preview.current
     const url = URL.createObjectURL(photo)
     element.src = url
@@ -37,7 +34,7 @@ export default function StaffIdCapture({ photo, details, detectedPosition, selec
       element.removeAttribute('src')
       URL.revokeObjectURL(url)
     }
-  }, [photo, camera])
+  }, [photo])
 
   useEffect(() => () => {
     if (job.current) {
@@ -45,38 +42,6 @@ export default function StaffIdCapture({ photo, details, detectedPosition, selec
       job.current.controller.abort()
     }
   }, [])
-
-  useEffect(() => {
-    if (!camera) return undefined
-    let active = true
-    let stream
-    async function startCamera() {
-      try {
-        stream = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } },
-          audio: false,
-        })
-        if (!active) {
-          stream.getTracks().forEach((track) => track.stop())
-          return
-        }
-        video.current.srcObject = stream
-        await video.current.play()
-        if (active) setCameraReady(true)
-      } catch {
-        if (active) {
-          setCamera(false)
-          setUseDeviceCamera(true)
-          setNotice('Camera preview is unavailable. Select Take ID Photo to use your device camera, or upload a photo.')
-        }
-      }
-    }
-    void startCamera()
-    return () => {
-      active = false
-      stream?.getTracks().forEach((track) => track.stop())
-    }
-  }, [camera])
 
   async function processPhoto(file, rotation = 0) {
     if (job.current) return
@@ -132,30 +97,13 @@ export default function StaffIdCapture({ photo, details, detectedPosition, selec
     setNotice('Enter the details from your uploaded ID on the next step.')
   }
 
-  const capture = () => {
-    const frame = video.current
-    if (!frame?.videoWidth || reading) return
-    const canvas = document.createElement('canvas')
-    canvas.width = frame.videoWidth
-    canvas.height = frame.videoHeight
-    canvas.getContext('2d').drawImage(frame, 0, 0)
-    canvas.toBlob((blob) => {
-      if (blob) void processPhoto(new File([blob], 'staff-id.jpg', { type: 'image/jpeg' }))
-    }, 'image/jpeg', .93)
-  }
-
   return (
     <div className="registration-scan">
       <div className="registration-scan-source">
         <div className="registration-scan-actions">
           <button type="button" className="registration-primary" disabled={disabled || camera || reading} onClick={() => {
-            setCameraReady(false)
             setNotice('')
-            if (liveCameraAvailable) setCamera(true)
-            else {
-              setNotice('Your device camera or photo picker will open. Take a clear photo of your ID; its details will be read after you confirm the photo.')
-              nativeCamera.current?.click()
-            }
+            setCamera(true)
           }}><Camera size={18} /> {liveCameraAvailable ? 'Scan with Camera' : 'Take ID Photo'}</button>
           <button type="button" className="registration-secondary" disabled={disabled || reading} onClick={() => picker.current.click()}>
             <UploadCloud size={18} /> Upload a Photo
@@ -165,20 +113,12 @@ export default function StaffIdCapture({ photo, details, detectedPosition, selec
             if (file) void processPhoto(file)
             event.target.value = ''
           }} />
-          <input hidden type="file" ref={nativeCamera} accept="image/jpeg,image/png" capture="environment" aria-label="Take an ID photo with the device camera" onChange={(event) => {
-            const file = event.target.files?.[0]
-            event.target.value = ''
-            if (file) void processPhoto(file)
-          }} />
         </div>
         <div className="registration-id-frame">
-          {camera ? <video ref={video} muted playsInline autoPlay /> : photo
+          {photo
             ? <img ref={preview} alt="Your submitted CHO staff ID" />
             : <div><IdCard size={50} /><span>Camera preview or uploaded ID</span></div>}
         </div>
-        {camera && <button type="button" className="registration-primary registration-capture" disabled={!cameraReady || reading} onClick={capture}>
-          <ScanLine size={19} /> Capture and Read ID
-        </button>}
         {!camera && photo && !reading && <button type="button" className="registration-secondary registration-capture" disabled={disabled} onClick={() => void processPhoto(photo)}><ScanLine size={17} />Read Again</button>}
         {!camera && photo && !reading && <div className="registration-rotation-actions"><button type="button" className="registration-secondary" disabled={disabled} onClick={() => void processPhoto(photo, -1)}><RotateCcw size={17} />Rotate left</button><button type="button" className="registration-secondary" disabled={disabled} onClick={() => void processPhoto(photo, 1)}><RotateCw size={17} />Rotate right</button></div>}
         {!camera && photo && !reading && <button type="button" className="registration-secondary registration-capture" disabled={disabled} onClick={() => {
@@ -198,6 +138,10 @@ export default function StaffIdCapture({ photo, details, detectedPosition, selec
         {rawText && <details className="registration-ocr-text"><summary>Recognized text</summary><pre>{rawText}</pre></details>}
         {reading && photo && <button type="button" className="registration-secondary registration-capture" onClick={skipReading}>Enter Details Manually</button>}
       </div>
+      {camera && <IdCameraDialog title="Capture CHO staff ID" onClose={() => setCamera(false)} onCapture={(file) => {
+        setCamera(false)
+        void processPhoto(file)
+      }} />}
     </div>
   )
 }

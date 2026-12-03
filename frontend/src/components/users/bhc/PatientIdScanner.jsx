@@ -5,6 +5,7 @@ import { Camera, Upload, ScanLine, X, Loader2, RotateCcw, RotateCw, CheckCircle2
 import { ID_TYPES, OCR_FIELD_LABELS, applyIdFields, hasIdFieldConflicts, parseIdDate } from '../../../services/idOcr'
 import { recognizeIdImage, rotateIdPhoto, warmIdOcrReader } from '../../../services/idOcrRuntime'
 import { supportsLiveCamera } from '../../../services/cameraCapture'
+import IdCameraDialog from '../../IdCameraDialog'
 import './PatientIdScanner.css'
 
 const MAX_BYTES = 8 * 1024 * 1024
@@ -12,19 +13,13 @@ const previewTabs = [{ id: 'preview', label: 'Preview', icon: Eye }, { id: 'text
 
 function ScannerDialog({ formRef, onClose }) {
   const dialog = useRef(null)
-  const video = useRef(null)
   const operation = useRef(null)
   const alive = useRef(false)
   const busy = useRef(false)
   const photoRequest = useRef(0)
   const [type, setType] = useState('philhealth')
-  const [method, setMethod] = useState(null)
+  const [cameraOpen, setCameraOpen] = useState(false)
   const [image, setImage] = useState(null)
-  const [cameras, setCameras] = useState([])
-  const [device, setDevice] = useState('')
-  const [cameraAttempt, setCameraAttempt] = useState(0)
-  const [useDeviceCamera, setUseDeviceCamera] = useState(false)
-  const [ready, setReady] = useState(false)
   const [processing, setProcessing] = useState(false)
   const [progress, setProgress] = useState(0)
   const [progressText, setProgressText] = useState('Preparing ID reader')
@@ -42,8 +37,7 @@ function ScannerDialog({ formRef, onClose }) {
   const [expanded, setExpanded] = useState(false)
   const tabsId = useId()
   const fileInput = useRef(null)
-  const nativeCamera = useRef(null)
-  const liveCameraAvailable = supportsLiveCamera() && !useDeviceCamera
+  const liveCameraAvailable = supportsLiveCamera()
 
   useEffect(() => {
     alive.current = true
@@ -72,36 +66,6 @@ function ScannerDialog({ formRef, onClose }) {
     } catch { if (alive.current && request === photoRequest.current) setError('This photo is damaged, too small, or too large to read. Choose a clear ID photo.') }
     finally { bitmap?.close() }
   }
-
-  useEffect(() => {
-    if (method !== 'camera' || image) return undefined
-    let active = true
-    let stream
-    const start = async () => {
-      try {
-        if (!supportsLiveCamera()) throw new Error('secure')
-        stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: device ? { deviceId: { exact: device }, width: { ideal: 1920 }, height: { ideal: 1080 } } : { width: { ideal: 1920 }, height: { ideal: 1080 }, facingMode: { ideal: 'environment' } } })
-        if (!active) { stream.getTracks().forEach((track) => track.stop()); return }
-        video.current.srcObject = stream
-        await video.current.play()
-        const devices = await navigator.mediaDevices.enumerateDevices()
-        if (active) {
-          setCameras(devices.filter((item) => item.kind === 'videoinput')); setReady(true)
-          stream.getVideoTracks().forEach((track) => { track.onended = () => { if (active) { setReady(false); setError('Camera disconnected. Reconnect it, select another camera, or upload a photo.') } } })
-        }
-      } catch (failure) {
-        stream?.getTracks().forEach((track) => track.stop())
-        if (!active) return
-        setUseDeviceCamera(true)
-        setMethod(null)
-        setError(failure.name === 'NotAllowedError'
-          ? 'Camera preview permission was denied. Select Take ID Photo to use your device camera, or upload an image.'
-          : 'Camera preview is unavailable. Select Take ID Photo to use your device camera, or upload an image.')
-      }
-    }
-    void start()
-    return () => { active = false; stream?.getTracks().forEach((track) => track.stop()) }
-  }, [method, device, image, cameraAttempt])
 
   const readImage = async (blob, readCrop = null) => {
     if (!blob || !type) return
@@ -164,21 +128,6 @@ function ScannerDialog({ formRef, onClose }) {
     finally { busy.current = false; if (alive.current) setProcessing(false) }
   }
 
-  const capture = async () => {
-    if (!video.current?.videoWidth || !ready) return
-    const request = ++photoRequest.current
-    const canvas = document.createElement('canvas')
-    canvas.width = video.current.videoWidth; canvas.height = video.current.videoHeight
-    canvas.getContext('2d').drawImage(video.current, 0, 0)
-    const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.95))
-    canvas.width = 0; canvas.height = 0
-    if (blob && alive.current && request === photoRequest.current) {
-      setFocusText(false)
-      setZoom(100); setTab('preview')
-      setImage({ blob, url: URL.createObjectURL(blob) })
-    }
-  }
-
   const useFields = () => {
     if (!formRef.current || !review) return
     if (nameNeedsReview && !namesConfirmed) { setError('Review and confirm the suggested first and middle names before applying them.'); return }
@@ -189,19 +138,14 @@ function ScannerDialog({ formRef, onClose }) {
   }
 
   const startCamera = () => {
+    operation.current?.abort()
     setError('')
-    if (!liveCameraAvailable) {
-      nativeCamera.current?.click()
-      return
-    }
-    photoRequest.current += 1
-    setReady(false); setImage(null); setReview(null); setRecognizedText(''); setError('')
-    setMethod('camera'); setCameraAttempt((current) => current + 1)
+    setCameraOpen(true)
   }
 
   const chooseFile = () => { fileInput.current.click() }
   const changeType = (event) => { setType(event.target.value); setReview(null); setRecognizedText(''); setError(''); setNamesConfirmed(false) }
-  const choosing = !image && method !== 'camera'
+  const choosing = !image
 
   return createPortal(<dialog className={`mc-modal patient-id-dialog ${choosing ? 'is-chooser' : 'is-workspace'}`} ref={dialog} aria-labelledby="patient-id-title" onKeyDown={(event) => event.stopPropagation()} onCancel={(event) => { event.preventDefault(); onClose() }}>
     <header className="mc-modal-header patient-id-heading"><div className="patient-id-title-group">{!choosing && <span className="patient-id-title-icon"><ScanLine size={27} /></span>}<div><h2 id="patient-id-title">Scan Government ID</h2><p>Optional autofill only. {choosing ? 'Review extracted information before saving.' : 'This does not verify the ID’s authenticity.'}</p></div></div><button className="mc-modal-close" type="button" aria-label="Close ID scanner" onClick={() => onClose()}><X size={20} /></button></header>
@@ -210,18 +154,12 @@ function ScannerDialog({ formRef, onClose }) {
         {!choosing && <div className="patient-id-autofill-note"><Info size={20} /><p><strong>Autofill (optional)</strong>Select the ID type and capture or upload a clear image to extract the printed details. Review and correct the suggestions before applying them.</p></div>}
       </div>
       {error && <p className="patient-id-error" role="alert">{error}</p>}
-      <input ref={fileInput} hidden type="file" accept="image/jpeg,image/png" aria-label="Upload government ID image" onChange={(event) => { const file = event.target.files?.[0]; if (file) { setMethod('upload'); void loadPhoto(file) } event.target.value = '' }} />
-      <input ref={nativeCamera} hidden type="file" accept="image/jpeg,image/png" capture="environment" aria-label="Take a government ID photo with the device camera" onChange={(event) => {
-        const file = event.target.files?.[0]
-        event.target.value = ''
-        if (file) { setMethod('upload'); void loadPhoto(file) }
-      }} />
+      <input ref={fileInput} hidden type="file" accept="image/jpeg,image/png" aria-label="Upload government ID image" onChange={(event) => { const file = event.target.files?.[0]; if (file) void loadPhoto(file); event.target.value = '' }} />
       {choosing ? <div className="patient-id-choices">
         <button type="button" className="patient-id-choice is-camera" onClick={startCamera}><Camera size={34} /><strong>{liveCameraAvailable ? 'Use Camera' : 'Take ID Photo'}</strong><span>Take a photo of the patient’s ID<br />{liveCameraAvailable ? 'using a connected camera.' : 'with your device camera or photo picker.'}</span></button>
         <button type="button" className="patient-id-choice" onClick={chooseFile}><ImageIcon size={34} /><strong>Upload Existing Image</strong><span>Select an ID photo from<br />your computer or device.</span></button>
       </div> : <div className={`patient-id-workspace ${expanded ? 'is-expanded' : ''}`}>
         <section className="patient-id-source" aria-label="ID image">
-          {method === 'camera' && !image && <><div className="patient-id-camera"><video ref={video} autoPlay muted playsInline /><div className="patient-id-guide" /></div><p>Place your ID inside the frame. Keep the entire card visible.</p>{cameras.length > 1 && <label>Camera<select value={device} onChange={(event) => { setReady(false); setError(''); setDevice(event.target.value) }}><option value="">Default camera</option>{cameras.map((camera, index) => <option key={camera.deviceId} value={camera.deviceId}>{camera.label || `Camera ${index + 1}`}</option>)}</select></label>}<button className="mc-modal-button mc-modal-primary id-primary" type="button" disabled={!ready || processing} onClick={capture}><Camera size={16} />Capture and Read ID</button></>}
           {image && <>
             <div className="patient-id-tabs" role="tablist" aria-label="ID image and extracted text">{previewTabs.map(({ id, label, icon: Icon }, index) => <button key={id} id={`${tabsId}-${id}-tab`} role="tab" aria-selected={tab === id} aria-controls={`${tabsId}-${id}-panel`} tabIndex={tab === id ? 0 : -1} type="button" onClick={() => setTab(id)} onKeyDown={(event) => {
               const next = event.key === 'ArrowRight' ? (index + 1) % previewTabs.length : event.key === 'ArrowLeft' ? (index + previewTabs.length - 1) % previewTabs.length : null
@@ -234,7 +172,6 @@ function ScannerDialog({ formRef, onClose }) {
             <label className="patient-id-overwrite"><input type="checkbox" checked={focusText} disabled={processing} onChange={(event) => { setFocusText(event.target.checked); setTab('preview') }} />Focus on the name and birth-date area</label>{focusText && <div className="patient-id-crop-controls"><p>Include the printed labels and values in the blue box, then choose Read ID to read the selected area.</p>{[['left', 'Left'], ['top', 'Top'], ['width', 'Width'], ['height', 'Height']].map(([key, label]) => <label key={key}>{label}: {crop[key]}%<input type="range" min={key === 'left' || key === 'top' ? 0 : 10} max={key === 'left' || key === 'top' ? 90 : 100} value={crop[key]} disabled={processing} onChange={(event) => setCrop((current) => ({ ...current, [key]: Number(event.target.value) }))} /></label>)}</div>}
           </>}
           <div className="patient-id-source-actions">
-            {method === 'camera' && !image && !ready && <button className="mc-modal-button mc-modal-secondary" type="button" onClick={startCamera}>Retry camera</button>}
             {image && <button className="mc-modal-button mc-modal-primary id-primary" type="button" disabled={processing} onClick={() => readImage(image.blob, focusText ? crop : null)}>Read ID</button>}
             {image && <><button className="mc-modal-button mc-modal-secondary" type="button" disabled={processing} onClick={() => rotate(-1)}><RotateCcw size={16} />Rotate left</button><button className="mc-modal-button mc-modal-secondary" type="button" disabled={processing} onClick={() => rotate(1)}><RotateCw size={16} />Rotate right</button></>}
             {!image && <button className="mc-modal-button mc-modal-secondary" type="button" disabled={processing} onClick={chooseFile}><Upload size={16} />Upload Existing Image</button>}
@@ -252,6 +189,10 @@ function ScannerDialog({ formRef, onClose }) {
       {!choosing && <p className="patient-id-privacy">ID images stay in this browser and are discarded when you close the scanner. Only clearly printed details are suggested. Missing details stay blank.</p>}
     </div>
     {!choosing && <footer className="mc-modal-actions"><button className="mc-modal-button mc-modal-secondary" type="button" onClick={() => onClose()}>Cancel</button>{review && <button className="mc-modal-button mc-modal-primary id-primary" type="button" disabled={processing || !Object.values(review).some(Boolean) || (nameNeedsReview && !namesConfirmed)} onClick={useFields}><Check size={17} />Use Extracted Info</button>}</footer>}
+    {cameraOpen && <IdCameraDialog initialOrientation="landscape" onClose={() => setCameraOpen(false)} onCapture={(file) => {
+      setCameraOpen(false)
+      void loadPhoto(file)
+    }} />}
   </dialog>, document.body)
 }
 
